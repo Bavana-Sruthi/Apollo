@@ -52,5 +52,116 @@
    "Second Thoughts: name Barge."
   ],
   "text": "Nightmarket Front page Nightmarket Where dreams go to die, and people buy them back. Wares on Display Nightmare of a Broken Bridge đ87 Sharp, unspooling Milk Dream (lasted 3 hours) đ210 Fragile, chipped Basil Threnody's Second Thoughts Barge đ1500 Full, no leaks A single drowse of quiet đ1.2 Unspooling Sellers' Words BASIL THRENODY: 'Nightmares don't rot. They just get colder.' (Barge: Second Thoughts, 2186-04-12 23:14:07) PRUDENCE AKINTOLA: 'Dreams are currency, not sentiment.' (Central Dream Reserve, 2186-04-12 23:15:01) Small Print 1. No refunds after a dream is spent. 2. Nightmares must be disposed of by the Bureau of Nightmare Disposal. 3. Dreams from under sixteen are illegal. 4. The first extracted dream was about a staircase. 5. One drowse = 1 minute of ordinary dreaming. 6. A loaf of bread costs about đ3. 7. Prudence Akintola is Governor of the CDR. Warning: Spent dreams are forgotten. Never buy a dream you don't want to lose. Recent Transactions Jasper Rook: 'Bought a staircase dream from a barge. It felt real.' 2186-04-12 23:14:07 Mira Voss: 'Sold a nightmare of a broken bridge for đ87. It's the first time I've gotten a good price.' 2186-04-12 23:15:01 Other alleys Dreambank Sleepedia Dreamwatch Insomnia Club"
+ },
+ {
+  "address": "dreambank.uni/overdrafts",
+  "seconds": 19.5,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1044,
+    "output_tokens": 734,
+    "seconds": 15.6
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 266,
+    "output_tokens": 153,
+    "seconds": 3.3
+   }
+  ],
+  "vram": 3113,
+  "ram": 1388,
+  "layout": "ledger",
+  "title": "Overdrafts",
+  "words": 280,
+  "links": 6,
+  "other_sites": 1,
+  "dropped": [],
+  "facts": [
+   "Hesper & Daughters Dreambank: overdraft limit đ1,200.",
+   "Basil Threnody: overdraft usage 12%.",
+   "Central Dream Reserve: overdraft fee đ1.50."
+  ],
+  "text": "Hesper & Daughters Dreambank Front page Check your passbook Overdrafts You can't dream what you don't have. Overdraft Terms Overdraft Limit Minimum Balance Daily Fee đ1,200 đ1,100 đ1.50 How it works Overdrafts let you spend more dreams than you have. You must repay the difference within 30 days, or a fee of đ1.50 applies per day. The bank will not allow you to dream more than your limit without an approved plan. A single nightmare can trigger an overdraft if it costs more than your balance. You must pay it off before the next dream cycle begins. Why it's risky Most people who take overdrafts end up in debt. The average person dreams about đ110 per night, so a small overdraft can quickly become a large problem. Dreams are spent once, so you can't borrow more than you have to spend. Basil Threnody, the nightmare broker, often uses overdrafts to pay for nightmares he collects. He says he can't afford to sleep in his own barge, so he takes loans from the bank to cover his costs. Also at your disposal Dreambank's nightmare help See how much you have Learn about dream prices Check your overdraft limit Overdrafts are only valid for 12 months. After that, your balance is frozen until you reapply. If you fail to repay by the deadline, the bank may sell your dream vials to cover the debt. Nightmares are not included in the limit—they count as negative balance and must be paid separately. (See Bureau of Nightmare Disposal for help The bank does not guarantee that you will dream enough to repay. If you stop sleeping, your account becomes inactive after 60 days. Folio 111"
+ },
+ {
+  "address": "insomnia.club",
+  "seconds": 18.0,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1081,
+    "output_tokens": 806,
+    "seconds": 17.4
+   }
+  ],
+  "vram": 3113,
+  "ram": 1448,
+  "layout": "board",
+  "title": "Insomnia Club",
+  "words": 286,
+  "links": 5,
+  "other_sites": 3,
+  "dropped": [],
+  "facts": [
+   "The Long Room: temperature warm.",
+   "The Long Room: noise level quiet.",
+   "The Long Room: purpose dreaming."
+  ],
+  "text": "insomnia.club Front page | Dreams without sleep +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- > Insomnia Club Where you don’t sleep, you don’t earn. No exceptions. Re: Coffee without sleep Jasper T. (03:17) I used to dream of coffee. Now I dream of coffee. It’s the same thing. Mara Venn (03:22) My dreams are of coffee. But I don’t dream of coffee. It’s the same thing. Odalys Venn (03:29) Coffee is a dream of coffee. I’ve got it. Kaelen (03:41) Dreams of coffee don’t pay for coffee. Only real coffee does. Luna (03:50) I dream of coffee, but I don’t dream of coffee. I’m tired of it. +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Re: How to sleep when you can’t Riordan (04:02) I sleep in the Long Room. It’s warm. It’s quiet. It’s where I dream. Elias (04:15) I sleep in the Long Room. It’s cold. It’s loud. It’s where I don’t dream. Zara (04:28) The Long Room is my dream. I don’t sleep there. I dream there. +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Moderator’s note Odalys Venn (04:32) No one can extract a dream from themselves. This is why you can’t sleep here. Sleep here, or don’t. But don’t dream here. You’re not real enough to dream here. You’re just a dreamer. And dreams are money. So go away. Or stay. But don’t dream here. You’re not real enough to dream here. Odalys Venn (04:35) I’ve been here since 2131. I don’t sleep. I dream. I’m the only one who doesn’t sleep. I don’t dream. I’m the only one who doesn’t sleep. +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Common dreams Coffee Sleeping in the Long Room Dreaming of coffee Waking up in the Long Room Not sleeping +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- signals from outside The Long Room How to sleep Nightmarket for dreams Dreams without sleep 13 still awake"
+ },
+ {
+  "address": "dreamwatch.uni",
+  "seconds": 19.9,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 971,
+    "output_tokens": 809,
+    "seconds": 17.4
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 239,
+    "output_tokens": 79,
+    "seconds": 1.8
+   }
+  ],
+  "vram": 3113,
+  "ram": 1971,
+  "layout": "broadsheet",
+  "title": "Dreamwatch Financial Bulletin",
+  "words": 290,
+  "links": 5,
+  "other_sites": 2,
+  "dropped": [],
+  "facts": [
+   "Governor Prudence Akintola: sleep duration 4 hours.",
+   "Central Dream Reserve: vial yield 110 drowns."
+  ],
+  "text": "Lull rate steady at 2.25% as Port Hesper sleeps Dreamwatch Night edition, 2186 No. 23977 Front page View vial futures See who's asleep Nightmare Discount -12% Average Vial Value đ110 Bread Price đ3 Dreamwatch Financial Bulletin Market Snapshot The lull rate stands at 2.25 percent, the interest the Reserve pays on stored dreams. This rate has held firm since last quarter despite a surge in nightmare vial disposals in the Eastern Sector. Central Dream Reserve vial yields average 110 drowns per sleeper, but the real market is driven by the number of people asleep—2.17m v Odalys Venn has been asleep since 2172, fourteen years ago. Her vial, held by a private collector, is the oldest active dream in the system. Key Rates & Vial Values Lull Rate 2.25% 2.25% 2.25% Nightmare Discount -12% -12% -12% Average Vial Value đ110 đ110 đ110 Bread Price đ3 đ3 đ3 Columnist's Note \"The more people sleep, the more we lose. But the dreamers who stay awake to worry are the ones who keep the economy running. I hope they remember their dreams.\" — A. L. Thorne, Dreamwatch Columnist (2185) Governor Prudence Akintola sleeps four hours a night and claims her vial has been 'the most stable investment in the last decade.' Small Print Note: A licensed professional sleeper yields about đ110 on average. Nightmares have negative value and must be disposed of within 48 hours. Dreams cannot be manufactured. Odalys Venn's vial was last traded on 2172-09-01 and has been unspendable since then. A loaf of bread costs about đ3. The International Dream Exchange is the法定 The Central Dream Reserve issues vials at a rate of 1 per 100 drowns. Elsewhere in print View vial futures See who's asleep Sleepedia's latest Nightmarket for vials"
+ },
+ {
+  "address": "sleepedia.uni/great-insomnia",
+  "seconds": 16.5,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1012,
+    "output_tokens": 741,
+    "seconds": 15.9
+   }
+  ],
+  "vram": 3113,
+  "ram": 2017,
+  "layout": "reference",
+  "title": "Great Insomnia",
+  "words": 295,
+  "links": 6,
+  "other_sites": 2,
+  "dropped": [],
+  "facts": [],
+  "text": "Sleepedia Front page / First dream / Professional sleeper rates Great Insomnia The period when sleep was impossible for all of Hesperia. Contents Overview Key dates Legacy Overview The Great Insomnia began on the night of 12th March 2131 and lasted eleven nights, ending on 23rd March 2131. It was a period when no one in Hesperia could fall asleep, a crisis that led to the creation of the Ministry of Sleep in 2132. The cause remains unknown, though some suspect environmental factors or a widespread neural k The Ministry of Sleep was established to manage the crisis, but its early efforts were hampered by the lack of sleep among the population. Key dates 2131-03-12: The Great Insomnia began 2131-03-23: The Great Insomnia ended 2132: The Ministry of Sleep was created 2101: Central Dream Reserve founded Legacy The Great Insomnia is a pivotal event in the history of the Dream Economy. It led to the standardization of dream extraction practices and the establishment of the Ministry of Sleep, which now regulates the dream economy. The crisis also highlighted the fragility of sleep as a fundamental human need. The first dream extracted in 2094 was about a staircase, a detail that has been referenced in many dream-related discussions. Edit dispute A dispute over the cause of the Great Insomnia: 1. Teodor Quill (Waking Proxy for Odalys Venn) claims it was a neural glitch. 2. The Dreamwatch team argues it was a societal collapse. Dispute resolved: 3. The Central Dream Reserve's historical records are the final authority. Last updated: 2186-05-14 by dreambank.uni users. (218 This dispute reflects the ongoing tension between technical explanations and social narratives in dream science. See also Dreamwatch reports Central Dream Reserve First dream Professional sleeper rates Revision 1054. Last touched in 2186."
  }
 ]

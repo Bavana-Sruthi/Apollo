@@ -3,11 +3,11 @@ import re
 
 from engines.canon.engine import Canon, Ruling
 from engines.canon.recall import stems
-from engines.canon.rules import Rules
+from engines.canon.rules import Rules, checks
 from engines.loom import theme as themes
 from engines.loom.render import post_parts, weave
 from engines.weaver import prompts
-from models.drafts import Claim, FirstPageContent, PageContent, PageDraft
+from models.drafts import LINE_LIMIT, Claim, FirstPageContent, PageContent, PageDraft
 from services.address import BadAddress, normalize
 from services.archive import Archive
 from services.llm import Model, ModelProblem
@@ -22,6 +22,21 @@ def page_sentences(html: str) -> list[str]:
     """Sentences of a page, not running on from one element into the next."""
     parts = re.split(r"</(?:p|li|td|th|h[1-6]|div|blockquote|figcaption|dt|dd)>", html)
     return [sentence for part in parts for sentence in sentences(read(part)[1])]
+
+
+def _whole(lines: list[str]) -> list[str]:
+    """Repairs lines that ran into the length limit: the unfinished sentence goes, and so
+    does the rest of it, which models tend to continue in the next line."""
+    out, cut = [], False
+    for line in lines:
+        if cut and re.match(r"\s*[^A-ZÀ-Þ0-9\s]", line):
+            line = re.sub(r"^.*?(?:[.!?]\s+|$)", "", line, count=1, flags=re.S)
+        cut = len(line) >= LINE_LIMIT - 2 and not re.search(r"[.!?'\"”’)]\s*$", line)
+        if cut:
+            kept = re.match(r"(.*[.!?])\s", line, re.S)
+            line = kept[1] if kept else line.rpartition(" ")[0] + "…"
+        out.append(line)
+    return out
 
 
 def _bare(line: str) -> str:
@@ -146,6 +161,18 @@ class Weaver:
 
     def _mend(self, universe: dict, facts: list[dict], draft: PageContent) -> Ruling:
         """Cuts whatever contradicts canon out of the draft, instead of paying for another one."""
+        habits = [(re.compile(rule["write"]), rule["as"]) for rule in checks(universe["id"]).get("spelling", [])]
+
+        def spell(text: str) -> str:
+            for wrong, right in habits:
+                text = wrong.sub(right, text)
+            return text
+
+        draft.title, draft.tagline = spell(draft.title), spell(draft.tagline)
+        for detail in draft.details:
+            detail.value = spell(detail.value)
+        for block in draft.blocks:
+            block.lines = [spell(line) for line in _whole(block.lines)]
         lines = [_bare(line) for block in draft.blocks for line in block.lines]
         text = [s for line in [draft.title, draft.tagline, *lines] for s in sentences(line)]
         ruling = self.canon.review(universe, facts, [detail.claim() for detail in draft.details], text)

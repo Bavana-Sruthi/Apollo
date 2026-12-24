@@ -11,8 +11,8 @@ from benchmarks.canon import cases, world
 from engines.canon.recall import relevant
 from engines.canon.rules import Rules, quantities
 from engines.loom import theme as themes
-from engines.loom.render import LAYOUTS, weave
-from engines.weaver.engine import Weaver
+from engines.loom.render import LAYOUTS, post_parts, weave
+from engines.weaver.engine import Weaver, _whole
 from models.drafts import Block, Detail, FirstPageContent, Link, PageContent, Verdict
 from services.fake_model import FakeModel
 from services.llm import Cancelled, cancel
@@ -291,3 +291,27 @@ def test_sleepers_do_not_post_and_names_become_links(archive):
     page, _ = Weaver(archive, model, "content").visit(archive.universe(WORLD), "insomnia.club")
     assert "cannot sleep either" not in page["html"]
     assert 'Ask at <a href="elsewhere://sleepedia.uni">Sleepedia</a>.' in page["html"]
+
+
+@pytest.mark.parametrize("line, parts", [
+    ("Ada | 03:10 | Still awake.", ("Ada", "03:10", "Still awake.")),
+    ("Ada (03:10)\nStill awake.", ("Ada", "03:10", "Still awake.")),
+    ("Ada: Still awake.", ("Ada", "", "Still awake.")),
+    ("Still awake.", ("", "", "Still awake.")),
+])
+def test_the_ways_models_write_replies(line, parts):
+    assert post_parts(line) == parts
+
+
+def test_lines_cut_off_by_the_limit_end_properly():
+    whole = "One whole sentence. " * 19
+    assert _whole(["Short and unfinished", "next line"]) == ["Short and unfinished", "next line"]
+    assert _whole([whole + "It takes a second person", "awake, to do it. Then rest.", "And so on."]) == [
+        whole.strip(), "Then rest.", "And so on."]
+    assert _whole(["word " * 80 + "unfin"])[0].endswith("word…")
+
+
+def test_prices_are_written_the_way_the_world_writes_them(archive):
+    page, _ = Weaver(archive, Writer(words("Bread is 3.00 đ and a bed is đ 30.")), "content").visit(
+        archive.universe(WORLD), "dreambank.uni")
+    assert "Bread is đ3 and a bed is đ30." in page["html"]

@@ -17,6 +17,13 @@ always:
   - A loaf of bread costs about đ3.
   - A licensed professional sleeper yields about đ110 on an average night.
 
+# How things are written here, for models that forget.
+spelling:
+  - {write: '(\d[\d.,]*)\s?đ(?!\s?\d)', as: 'đ\1'}
+  - {write: 'đ\s?(\d[\d,]*)\.00\b', as: 'đ\1'}
+  - {write: 'đ\s+(\d)', as: 'đ\1'}
+  - {write: '\b([Dd])rowes\b', as: '\1rowses'}
+
 # Things nobody in this world can do or have. `unless` marks sentences that say so themselves.
 impossible:
   - when: '\b(coins?|cash|dollars?|euros?|banknotes?|gold|credit cards?)\b'

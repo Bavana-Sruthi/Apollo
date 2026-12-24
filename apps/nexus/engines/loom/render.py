@@ -87,12 +87,15 @@ def bullets(block: Block) -> str:
 
 def post_parts(line: str) -> tuple[str, str, str]:
     """Who, when and what, from `who | when | what` or, as models often write it, `who: what`."""
+    timed = re.match(r"\W*([^|:()\n]{2,40}?)\s*\(([^()]{3,20})\)[:\s]+(.+)", line, re.S)
+    if timed:
+        return timed[1], timed[2], timed[3]
     parts = cells(line)
     if len(parts) >= 3:
         return parts[0], parts[1], " ".join(parts[2:])
     if len(parts) == 2:
         return parts[0], "", parts[1]
-    who, colon, said = line.partition(": ")
+    who, colon, said = line.replace(":\n", ": ").partition(": ")
     return (who, "", said) if colon and len(who) < 40 else ("", "", line)
 
 

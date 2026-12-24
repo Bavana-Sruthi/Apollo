@@ -1,0 +1,255 @@
+[
+ {
+  "address": "dreambank.uni",
+  "seconds": 80.0,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1121,
+    "output_tokens": 841,
+    "seconds": 73.4
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 264,
+    "output_tokens": 78,
+    "seconds": 5.4
+   }
+  ],
+  "vram": 3553,
+  "ram": 2104,
+  "layout": "ledger",
+  "title": "Dreambank Account Services",
+  "words": 191,
+  "links": 6,
+  "other_sites": 3,
+  "dropped": [
+   {
+    "claim": "Central Dream Reserve: opened in 2168.",
+    "reason": "Canon already says: The Central Dream Reserve was founded in 2101."
+   },
+   {
+    "claim": "Dr. Imre Halloway: discovered the first dream.",
+    "reason": "Dr. Imre Halloway discovered the first dream but died in 2140, before the first dream was ever extracted (in 2094)"
+   }
+  ],
+  "facts": [
+   "Insomnia.club: premium service for sleep aid."
+  ],
+  "text": "Hesper & Daughters Dreambank Front page Check your dream balance Find a dream to buy Dreambank Account Services Where the value of your dreams is safe Account Services and Fees Service Fee (đ) Deposit (drowse vial) đ20 Withdrawal (drowse vial) đ20 Overdraft (drowse) đ10 per drowse Nightmare Hardship Desk Consultation đ600 Nightmares Nightmares have negative value and are not property. They must be disposed of at the Bureau of Nightmare Disposal. Basil Threnody, of Second Thoughts, is the leading broker for nightmares. Recent News The Central Dream Reserve is currently offering a special promotion: deposit đ1000 and receive a bonus dream vial. Insomnia.club now offers a premium service for those who struggle to sleep. Also at your disposal Learn more about dreams Sell your nightmares Check your dream balance Find a dream to buy Dispose of a nightmare Nightmares must be disposed of within 30 days of acquisition, or a disposal fee of đ1000 per day will be incurred. The Nightmare Hardship Desk is open from 10am to 5pm, Monday to Friday. Teodor Quill, Odalys Venn's Waking Proxy, signs all documents. If you have any concerns, please contact him. Folio 888"
+ },
+ {
+  "address": "nightmarket.uni",
+  "seconds": 65.4,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1127,
+    "output_tokens": 777,
+    "seconds": 58.8
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 256,
+    "output_tokens": 82,
+    "seconds": 5.5
+   }
+  ],
+  "vram": 3553,
+  "ram": 2142,
+  "layout": "stall",
+  "title": "Nightmarket: Unusual Second-Hand Dreams",
+  "words": 152,
+  "links": 6,
+  "other_sites": 4,
+  "dropped": [
+   {
+    "claim": "The First Dream: Subject A staircase.",
+    "reason": "The first extracted dream being about a staircase contradicts the fact that the first dream was extracted in 2094, as the facts state the first dream was about a staircase."
+   }
+  ],
+  "facts": [
+   "The First Extraction: Year 2094."
+  ],
+  "text": "Nightmarket Front page Explore More Dreams Nightmarket: Unusual Second-Hand Dreams A dream spent is a dream forgotten Today's Offerings Dream of a Sky full of Fireflies đ100 Fairly New Nightmare of a Broken Watch đ50 Used Dream of a Forgotten Melody đ80 Excellent From the Mouth of Threnody 'Each dream is a story, unique and precious.' - Basil Threnody, Broker of Nightmares (From Second Thoughts, the barge) Legal Notice Dreams are legal tender. Nightmares have negative value. Spending a dream erases it from memory. Buying dreams from anyone under sixteen is illegal. For authentic dreams, always buy from licensed vendors. For dream storage and management, visit dreambank.uni For dream analysis, consult sleepedia.uni Recent Dream Transactions Prudence Akintola 2185-10-01 Purchased a Dream of a Moonlit Garden John Doe 2185-09-30 Sold a Nightmare of a Sinking Ship Other alleys Visit Dreambank Consult Sleepedia Explore More Dreams Dispose of a Nightmare Join the Insomnia Club"
+ },
+ {
+  "address": "dreambank.uni/overdrafts",
+  "seconds": 63.9,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1156,
+    "output_tokens": 759,
+    "seconds": 57.2
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 474,
+    "output_tokens": 88,
+    "seconds": 6.1
+   }
+  ],
+  "vram": 3553,
+  "ram": 2185,
+  "layout": "ledger",
+  "title": "Overdrafts",
+  "words": 156,
+  "links": 8,
+  "other_sites": 3,
+  "dropped": [
+   {
+    "claim": null,
+    "reason": "Dreams are legal tender. There is no other currency.",
+    "sentence": "Consider using Nightmarket.uni to sell your dreams for cash to cover expenses."
+   },
+   {
+    "claim": "Basil Threnody: opened 2109.",
+    "reason": "Basil Threnody was brokering nightmares fourteen years before he was born, as he was active in 2109 according to the claim, but the current year is 2186."
+   }
+  ],
+  "facts": [
+   "Odalys Venn: net worth đ4,567,890,123.",
+   "Central Dream Reserve: location 3 Dream Avenue, Port Hesper.",
+   "Bureau of Nightmare Disposal: location 8 Nightmare Lane, Port Hesper."
+  ],
+  "text": "Hesper & Daughters Dreambank Front page Check your dream balance Find a dream to buy Overdrafts For the nights when your dreams fall short Overdraft Terms Dreamer Daily Interest Maximum Overdraft Minimum Balance Hesper & Daughters Dreambank Client 0.25đ/drowse đ1200 0 Interest accrues on the first day of the overdraft period and is charged daily. If you expect to go overdrawn, apply for an overdraft beforehand to avoid the inconvenience of a refused transaction. Late payments may incur additional fees. Consult our terms and conditions for more information. Testimonials â€śDreambank has been a lifesaver. I couldn't make ends meet without my overdraft.â€ť - Marius Dreamweaver â€śThe nightmare broker at Basil Threnody's Second Thoughts saved me from a financial nightmare.â€ť - Alaric Nightshade Also at your disposal Apply for an Overdraft Terms and Conditions Nightmare Broker Nightmarket Insomnia Club Exceeding your maximum overdraft may result in account closure. Nightmares cannot be used to repay overdrafts. Folio 111"
+ },
+ {
+  "address": "insomnia.club",
+  "seconds": 62.5,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1217,
+    "output_tokens": 745,
+    "seconds": 56.7
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 275,
+    "output_tokens": 73,
+    "seconds": 4.9
+   }
+  ],
+  "vram": 3553,
+  "ram": 2257,
+  "layout": "board",
+  "title": "Insomnia.club: A Forum for the Sleepless",
+  "words": 195,
+  "links": 6,
+  "other_sites": 2,
+  "dropped": [
+   {
+    "claim": "Odalys Venn: opened 1994.",
+    "reason": "Odalys Venn was asleep since 2172, fourteen years ago, and thus cannot have opened in 1994."
+   }
+  ],
+  "facts": [],
+  "text": "insomnia.club Front page | Join the Insomnia Club | FAQ | Success Stories +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- > Insomnia.club: A Forum for the Sleepless Join the club, find sleep aid, and share your struggles Welcome to Insomnia.club, the underground forum for those who can't sleep and can't dream. Here, you'll find support, advice, and a community that understands your struggle. Join us, and let's beat insomnia together. +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Recent Discussions Tried the new sleep aid from Dreambank. Didn't work for me. Reply John Doe 04:15 I had the same experience. Might be worth looking into other options. Reply 2 04:35, Reply 3 04:47, Reply 4 05:00 +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Success Stories Sarah Lee 02:00 Finally found a sleep aid that works! I'm getting dream vials again. Reply Mike Smith 02:25 Me too! I found a great sleep aid on Nightmarket.uni +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Insomnia.club is a premium service. We provide sleep aid recommendations, but results may vary. Joining the forum grants you access to our community and resources. For more information on pricing, visit our FAQ. By using Insomnia.club, you agree to our terms of service. +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- signals from outside Join the Insomnia Club Dreambank.uni Nightmarket.uni FAQ Success Stories 40 still awake"
+ },
+ {
+  "address": "dreamwatch.uni",
+  "seconds": 65.5,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1064,
+    "output_tokens": 767,
+    "seconds": 57.0
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 311,
+    "output_tokens": 119,
+    "seconds": 7.8
+   }
+  ],
+  "vram": 3553,
+  "ram": 2285,
+  "layout": "broadsheet",
+  "title": "Dreamwatch - Financial News",
+  "words": 175,
+  "links": 6,
+  "other_sites": 3,
+  "dropped": [
+   {
+    "claim": "International Dream Exchange: location Online.",
+    "reason": "The International Dream Exchange, also known as the Pillow, is located at 3 Dream Avenue, Port Hesper, not online."
+   }
+  ],
+  "facts": [
+   "Governor Prudence Akintola: sleep 4 hours a night.",
+   "Central Dream Reserve: function Issues vials."
+  ],
+  "text": "Lull rate, vial futures, who's asleep and who's not Dreamwatch Night edition, 2186 No. 23977 Front page Latest dream vial futures Sleepers' yields over the year Professional sleeper yield: đ110 Dreamwatch - Financial News Latest News The lull rate remains steady at 2.25%. Odalys Venn, asleep since 2172, shows no signs of waking. The Central Dream Reserve announces the launch of dream vial futures. Dream Prices Loaf of bread: đ3 Professional sleeper yield: đ110 Governor Prudence Akintola 'Dream vial futures are a bold step, but I have faith in the market.' - Governor Prudence Akintola, Central Dream Reserve Column: A Matter of Taste Some dream vial flavors are just not to everyone's liking. Last week, the International Dream Exchange saw a surge in demand for 'Endless Summer' and 'Cosmic Echo' dreams. Meanwhile, 'Quiet Night' dreams languished in the cellars. Small Print Insomnia.club offers a premium service for those who can't sleep. Dreambank.uni offers dream storage and dream loans. Elsewhere in print Insomnia.club Dreambank.uni Latest dream vial futures Sleepers' yields over the year Sleepedia's dream guide"
+ },
+ {
+  "address": "sleepedia.uni/great-insomnia",
+  "seconds": 66.1,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1140,
+    "output_tokens": 799,
+    "seconds": 60.0
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 273,
+    "output_tokens": 85,
+    "seconds": 5.5
+   }
+  ],
+  "vram": 3553,
+  "ram": 2308,
+  "layout": "reference",
+  "title": "The Great Insomnia",
+  "words": 179,
+  "links": 6,
+  "other_sites": 5,
+  "dropped": [
+   {
+    "claim": "Odalys Venn: profession Dream Journalist.",
+    "reason": "Odalys Venn has been asleep since 2172, fourteen years ago, which contradicts the profession of Dream Journalist, as being asleep does not allow one to work as a journalist."
+   }
+  ],
+  "facts": [],
+  "text": "Sleepedia Front page The Great Insomnia The event that changed the Dream Economy forever. Contents Cause and Effect Impact on Dream Science Professional Sleepers' Licensing Edit Dispute Cause and Effect The Great Insomnia took place in 2131, lasting eleven nights. The cause of the Great Insomnia has never been established. As a result, the Ministry of Sleep was created in 2132. Since then, insomniacs are closely monitored and treated. Impact on Dream Science Dream extraction technology progressed rapidly after the event. The first dream was extracted in 2094, eleven years later. The first extracted dream was about a staircase. Professional sleepers' licenses are now mandatory. Professional Sleepers' Licensing Licence Renewal Requirements Average Yield Edit Dispute Odalys Venn vs. Teodor Quill 2185-09-15 17:34 Venn claims Quill's article on 'The Great Insomnia' is inaccurate. Quote from Odalys Venn 'The truth is slipping away...'] author See also Learn more about the Ministry of Sleep Read Odalys Venn's work Find out about professional sleepers' licensing Explore the cause of the Great Insomnia Visit the Central Dream Reserve Revision 1054. Last touched in 2186."
+ },
+ {
+  "address": "quietferry.uni",
+  "seconds": 55.7,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 964,
+    "output_tokens": 678,
+    "seconds": 49.2
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 274,
+    "output_tokens": 82,
+    "seconds": 5.4
+   }
+  ],
+  "vram": 3553,
+  "ram": 2308,
+  "layout": "timetable",
+  "title": "The Quiet Ferry: Safe Transactions, Guaranteed",
+  "words": 128,
+  "links": 6,
+  "other_sites": 0,
+  "dropped": [
+   {
+    "claim": "Dr. Imre Halloway: mentor Extracted the first dream in 2094.",
+    "reason": "Dr. Imre Halloway died in 2140, having never sold a dream, which contradicts the claim that he extracted the first dream in 2094."
+   }
+  ],
+  "facts": [
+   "Dr. Arlea Quiet: founder Founded in 2153."
+  ],
+  "text": "Q5 quietferry.uni Front page Transfer a Dream Safely Store Your Dreams Meet Our Team Terms & Conditions The Quiet Ferry: Safe Transactions, Guaranteed We've never lost a dream About Us Established in 2153 by Dr. Imre Halloway's protege, Dr. Arlea Quiet, The Quiet Ferry is the safest dream brokerage in The Dream Economy. Our team of skilled dream-extractors ensure your dreams are handled with care. Testimonials đ40 dreams transferred safely - Dr. Arlea Quiet, Founder Our Services Dream Transfers đ3 Dream Safekeeping đ8 Dream Recovery (nightmares) đ10 Partners dreambank.uni sleepedia.uni Terms & Conditions We do not take responsibility for dreams lost in transit. We reserve the right to refuse service. Change here for Transfer a Dream Safely Store Your Dreams Meet Our Team Terms & Conditions Privacy Policy"
+ }
+]

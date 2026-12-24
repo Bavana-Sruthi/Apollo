@@ -1,0 +1,272 @@
+[
+ {
+  "address": "dreambank.uni",
+  "seconds": 18.2,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 993,
+    "output_tokens": 679,
+    "seconds": 16.2
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 338,
+    "output_tokens": 60,
+    "seconds": 1.1
+   }
+  ],
+  "vram": 2521,
+  "ram": 858,
+  "layout": "ledger",
+  "title": "Dreambank Uni: Terms and Conditions",
+  "words": 237,
+  "links": 6,
+  "other_sites": 4,
+  "dropped": [
+   {
+    "claim": "Basil Threnody: Nightmare Brokerage  đ1200.",
+    "reason": "Brokerage fee of đ1200 contradicts the fact that nightmares have negative value, so they cannot be sold or traded."
+   }
+  ],
+  "facts": [
+   "Dr. Imre Halloway: First Dream Extraction  2094."
+  ],
+  "text": "Hesper & Daughters Dreambank Front page View Our Vial Prices Dreambank Uni: Terms and Conditions Spend your dreams wisely Fees and Charges Fee Description đ600 Ordinary Nightmare Disposal đ1200 Nightmare Brokerage đ20 Vial Deposit Fee đ10 Withdrawal Fee The Power of Nightmares Nightmares have been a part of our economy for decades, but did you know that they can also be a source of financial hardship? The Bureau of Nightmare Disposal works tirelessly to help those in need, but it's not without its costs. Basil Threnody, owner of Second Thoughts, has this to say about the process: 'It's a dirty job, but someone's gotta do it.' Recent News Odalys Venn's Waking Proxy, Teodor Quill, has signed off on a record-breaking night's sleep, yielding a whopping đ1100! Dr. Imre Halloway's groundbreaking discovery of the first dream has paved the way for a new era in dream extraction. But what's the real cost of this innovation? Also at your disposal Learn More About Nightmares Understand the Dream Economy Stay Up-to-Date with Dreamwatch Insomnia's Latest News View Our Vial Prices By opening an account at Hesper & Daughters Dreambank, you acknowledge that you have read and understood the terms and conditions of this agreement. Nightmares are not insured and are subject to forfeiture in the event of non-payment. All vial deposits are subject to a 5% interest rate. Late payments will incur a fee of đ20 per day. Folio 888"
+ },
+ {
+  "address": "nightmarket.uni",
+  "seconds": 13.5,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1039,
+    "output_tokens": 726,
+    "seconds": 11.6
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 328,
+    "output_tokens": 61,
+    "seconds": 1.1
+   }
+  ],
+  "vram": 2523,
+  "ram": 1041,
+  "layout": "stall",
+  "title": "A Bazaar of the Unseen",
+  "words": 179,
+  "links": 7,
+  "other_sites": 4,
+  "dropped": [],
+  "facts": [
+   "Second Thoughts: Barge Owned by Basil Threnody.",
+   "Nightmarket: Marketplace First established in 2185.",
+   "Basil Threnody: Nighttime Broker One of the most prominent brokers of nightmares.",
+   "Central Dream Reserve: Authorized Issuer Issues vials of extracted dreams."
+  ],
+  "text": "Nightmarket Front page A Bazaar of the Unseen Where the Currency of the Night is Exchanged Wares of the Unseen Dreamcatcher's Delight đ100 New Staircase of the Ancients đ50 Used Forgotten Memories đ20 Damaged Ephemeral Joy đ300 Rare A Word of Wisdom A nightmare is only a burden when it's not disposed of. —Basil Threnody, Nighttime Broker Terms and Conditions All sales are final. No refunds will be issued. Dreams are non-transferable and cannot be resold. Prices are subject to change without notice. Recent Arrivals Name Time Message Basil Threnody 21:45 New batch of nightmares arrived on Second Thoughts. Anonymous 20:15 Looking for a rare dream to invest in. Links to Other Marketplaces Learn more about the Central Dream Reserve | <a href='https://dreambank.uni'>dreambank.uni</a> | đ600 Discover the latest research on nightmares at Sleepedia | <a href='https://sleepedia.uni'>sleepedia.uni</a> | đ110 Stay informed about the latest market trends at Dreamwatch | <a href='https://dreamwatch.uni'>dreamwatch.uni</a> | đ300 Find a trusted broker on insomnia.club | <a href='https://insomnia.club'>insomnia.club</a> | đ50 Other alleys Learn More About Nightmares Browse the International Dream Exchange Discover the Central Dream Reserve"
+ },
+ {
+  "address": "dreambank.uni/overdrafts",
+  "seconds": 19.8,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1057,
+    "output_tokens": 742,
+    "seconds": 12.0
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 327,
+    "output_tokens": 457,
+    "seconds": 7.0
+   }
+  ],
+  "vram": 2523,
+  "ram": 1053,
+  "layout": "ledger",
+  "title": "Overdraft Limits and Charges",
+  "words": 277,
+  "links": 5,
+  "other_sites": 1,
+  "dropped": [
+   {
+    "claim": "Basil Threnody: Nightmare Broker đ500 million.",
+    "reason": "Basil Threnody brokers nightmares from a barge named Second Thoughts, but it is not clear how much the barge is worth."
+   },
+   {
+    "claim": "Odalys Venn: Debt-ridden sleeper Indefinite.",
+    "reason": "Odalys Venn is debt-ridden, but being asleep since 2172 is not a consequence of being debt-ridden."
+   }
+  ],
+  "facts": [],
+  "text": "Hesper & Daughters Dreambank Front page View Our Vial Prices Overdraft Limits and Charges Manage your dream debt with care. Overdraft Limits and Charges Overdraft Limit Daily Interest Rate 0 0.05% đ/drowse 1,000,000 đ 0.15% đ/drowse 5,000,000 đ 0.25% đ/drowse 10,000,000 đ 0.35% đ/drowse Overdraft Fees Any amount exceeding the overdraft limit will incur the daily interest rate listed above. Unpaid overdrafts will be sold to Basil Threnody's Second Thoughts barge at a price of đ50 per vial. Basil Threnody's Nightmare Broker services can be reached at +41 22 1234567 or nightmarket.uni/Basil-Threnody. Fees may be waived for customers with a stable dream income, as confirmed by a licensed professional sleeper's account. Please contact the Nightmare Hardship Desk for more information. Nightmare Disposal Fees Ordinary Nightmares | đ600 Nightmares with high emotional value | đ1,500 Nightmares with historical significance | đ5,000 The Burden of Dreams 'I'd rather sleep than face the world again.' - Odalys Venn, The richest person alive Odalys Venn has not been awake since 2172, after being trapped in a recurring nightmare of her own making. If you're struggling with nightmares, please don't hesitate to reach out to the Nightmare Hardship Desk for support. Also at your disposal View Your Account Balance Learn More About Nightmares Contact the Nightmare Hardship Desk All dreams extracted from sleepers are subject to the Central Dream Reserve's terms and conditions. The Bureau of Nightmare Disposal reserves the right to negotiate nightmare prices. Dreams sold to Basil Threnody's Second Thoughts barge are subject to a 10% brokerage fee. Hesper & Daughters Dreambank. For more information on our services, please visit our homepage or contact our customer support team. Folio 111"
+ },
+ {
+  "address": "insomnia.club",
+  "seconds": 14.8,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1082,
+    "output_tokens": 782,
+    "seconds": 12.6
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 251,
+    "output_tokens": 76,
+    "seconds": 1.3
+   }
+  ],
+  "vram": 2523,
+  "ram": 1307,
+  "layout": "board",
+  "title": "Debating the Value of Nightmares",
+  "words": 286,
+  "links": 6,
+  "other_sites": 5,
+  "dropped": [],
+  "facts": [
+   "Governor Prudence Akintola: position Head of the Central Dream Reserve.",
+   "The Long Room: location Private residence in Port Hesper.",
+   "Nightmare Prices: price đ600."
+  ],
+  "text": "insomnia.club Front page +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- > Debating the Value of Nightmares Some people still can't afford to sleep. Re: Prices for Nightmares đ600 for an ordinary nightmare? That's extortionate. I'd rather sleep out on the streets than pay that. - anonymous I'm a licensed professional sleeper and I can tell you that đ600 is a fair price for a nightmare. It's a living. - Odalys Venn The Bureau of Nightmare Disposal has no right to charge that much. It's a racket. - anonymous ( Port Hesper Resident ) +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Nightmare Prices ( Recent ) Type Price Ordinary đ600 Supernatural đ1000 Traumatic đ2000 +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- International Dream Exchange The International Dream Exchange is a great way to diversify your portfolio. Don't be afraid to take risks. - anonymous ( Newbie ) I've lost thousands on the exchange. Don't trust anyone's advice. - Odalys Venn The exchange is rigged. Only the big players make a profit. - anonymous ( Port Hesper Resident ) +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Governor Prudence Akintola's Words of Wisdom 'A dream is not just a thing of the mind, it's a thing of value.' - Governor Prudence Akintola (From a recent speech at the Ministry of Sleep Conference) +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Small Print This site is not affiliated with the Ministry of Sleep or the Central Dream Reserve. Any advice given on this site is not to be taken seriously. The author(s) of this site are not responsible for any financial or emotional losses incurred by users. Disclaimer: All content on this site is for entertainment purposes only. +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- signals from outside Insomnia's Latest News Insomnia's Latest News The Long Room ( Private Residence ) The Central Dream Reserve ( Ministry of Sleep ) Odalys Venn's Sleep Diary 51 still awake"
+ },
+ {
+  "address": "dreamwatch.uni",
+  "seconds": 14.0,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 997,
+    "output_tokens": 753,
+    "seconds": 12.1
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 281,
+    "output_tokens": 66,
+    "seconds": 1.2
+   }
+  ],
+  "vram": 2523,
+  "ram": 1535,
+  "layout": "broadsheet",
+  "title": "Dream Market Update",
+  "words": 222,
+  "links": 7,
+  "other_sites": 5,
+  "dropped": [
+   {
+    "claim": "Central Dream Reserve: authorized issuer Yes.",
+    "reason": "Cannot be both 'authorized issuer' and 'Authorized Issuer Issues vials of extracted dreams', as 'Authorized Issuer' is a more specific title."
+   }
+  ],
+  "facts": [
+   "Lull Rate: interest rate 2.25%."
+  ],
+  "text": "The lull rate continues to hold steady, but a new player enters the market. Dreamwatch Night edition, 2186 No. 23977 Front page Lull Rate Forecast Vial Futures: đ40 - đ50 Dream Market Update Central Dream Reserve Issues New Vials The Central Dream Reserve has announced a new batch of vials containing extracted dreams, valued at đ45. Authorized Issuer Issues vials of extracted dreams. The Reserve pays interest at 2.25%. The latest vial batch is now available on the International Dream Exchange trading floor. Lull Rate and Vial Futures Lull Rate: đ2.25% Vial Futures: đ40 - đ50 Governor Akintola on the Lull Rate The lull rate is a reflection of the market's confidence in the Central Dream Reserve's ability to manage dream supply and demand. Governor Prudence Akintola, Central Dream Reserve Recent Posts New sleeper yields đ110/night. Average for licensed professionals. Insomnia Club Latest dream analysis and market trends. Small Print Dreamwatch is not affiliated with the Insomnia Club. Dreamwatch is not responsible for any lost or stolen dreams. By using Dreamwatch, you acknowledge that you have read and agreed to our terms of service. Dreamwatch is not a registered sleep clinic. Do not attempt to extract dreams from yourself. Elsewhere in print Insomnia Club Governor Akintola's Interview Dream Market Analysis Odalys Venn's Dream Extraction Contract Lull Rate Forecast Central Dream Reserve Updates"
+ },
+ {
+  "address": "sleepedia.uni/great-insomnia",
+  "seconds": 19.2,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1003,
+    "output_tokens": 1024,
+    "seconds": 16.3
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 329,
+    "output_tokens": 142,
+    "seconds": 2.3
+   }
+  ],
+  "vram": 2523,
+  "ram": 1564,
+  "layout": "reference",
+  "title": "The Great Insomnia of 2131",
+  "words": 422,
+  "links": 7,
+  "other_sites": 6,
+  "dropped": [],
+  "facts": [
+   "Odalys Venn: Occupation Editor.",
+   "International Dream Exchange: Location Uni.",
+   "Nightmarket: Location Uni."
+  ],
+  "text": "Sleepedia Front page The Great Insomnia of 2131 A period of mass wakefulness, never fully understood. Contents Causes and Consequences Key Statistics Regulations Notable Quotes Causes and Consequences The Great Insomnia of 2131 was a global phenomenon that lasted for eleven consecutive nights. Its causes remain unknown, and ongoing research has yielded no conclusive evidence. The Ministry of Sleep was established in 2132 to investigate and address the crisis, but the root causes of the Great Insomnia remain a mystery. In the aftermath of the Great Insomnia, the Ministry of Sleep implemented new regulations to ensure public safety and stability. The central authority on professional sleepers, the Central Dream Reserve, was also established to regulate the extraction and trade of dreams. The economic impact of the Great Insomnia was significant, with widespread disruption to global markets and trade. A professional sleeper's licence was introduced to regulate the industry and ensure fair compensation for sleepers. Key Statistics Date of start: 2131-02-01 Date of end: 2131-12-31 Number of nights affected: 11 Number of sleepers affected: estimated 1 billion Average nightly earnings for professional sleepers: đ110 Regulations Nightly earnings đ đ đ đ đ đ đ đ đ đ đ đ đ Professional sleepers' licence đ đ đ đ đ đ đ đ đ đ đ đ đ đ Central Dream Reserve đ đ đ đ đ đ đ đ đ đ đ đ đ đ Notable Quotes The Great Insomnia was a test of humanity's resilience. We emerged stronger and more united than ever before. The Ministry of Sleep's new regulations will ensure a stable and secure sleep economy for generations to come. I still wake up every night, haunted by the memories of those eleven long nights. The [International Dream Exchange] dreamexchange.uni is now open for business. Buy, sell, and trade dreams like never before! I've been sleeping for 10 years now. I'm not sure what's more exhausting, the sleep or the paperwork. The Central Dream Reserve is committed to transparency and fairness in the dream trade. We will not be silenced. Edit Dispute Note: The date of the Great Insomnia was corrected by editor Odalys Venn to reflect the actual start date of February 28, 2131. Dispute resolved. Editor Teodor Quill's revisions to the section on economic impact were rejected due to lack of evidence. Dispute ongoing. See also International Dream Exchange Odalys Venn's Waking Proxy Central Dream Reserve: Issuing Vials Nightmarket: Buying and Selling Dreams Dreamwatch: Monitoring Sleep Patterns The Ministry of Sleep's Official Website Revision 1054. Last touched in 2186."
+ },
+ {
+  "address": "quietferry.uni",
+  "seconds": 14.3,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 881,
+    "output_tokens": 774,
+    "seconds": 12.3
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 258,
+    "output_tokens": 76,
+    "seconds": 1.3
+   }
+  ],
+  "vram": 2523,
+  "ram": 1789,
+  "layout": "diary",
+  "title": "The Origins of the Dream Economy",
+  "words": 211,
+  "links": 6,
+  "other_sites": 5,
+  "dropped": [
+   {
+    "claim": null,
+    "reason": "Dr. Imre Halloway died in 2140.",
+    "sentence": "Halloway | 10:45 AM | 'The Nightmarket is getting crowded."
+   }
+  ],
+  "facts": [
+   "The Sleep Clinic in Port Hesper: Laid the groundwork for the Dream Economy 1995."
+  ],
+  "text": "quietferry.uni The Origins of the Dream Economy Notes on the dawn of a new currency Early Days In 2094, a breakthrough at the sleep clinic in Port Hesper changed the world. Dr. Imre Halloway extracted the first dream and laid the groundwork for the Dream Economy. The first night at the sleep clinic yielded đ110, a staggering amount for a night's work. As word spread, the demand for sleepers grew. The clinic's profits skyrocketed, and the concept of dreams as currency took hold. Pioneers of the Dream Economy Dr. Imre Halloway Professor Elara Vex, Sleep Clinic Director Dr. Kael Jensen, Expert on Dream Extraction Key Statistics Year 1: đ1,000 extracted, đ20,000 in circulation Year 2: đ10,000 extracted, đ100,000 in circulation Year 3: đ50,000 extracted, đ1,000,000 in circulation Recent Entries Name Time Message Anonymous 9:15 AM 'I sold a nightmare for đ5. Feeling a little guilty.' A Quote from Dr. Halloway ''The Dream Economy is not just about money; it's about the memories we make, the emotions we feel, and the connections we forge.''' - Dr. Imre Halloway Front page places I go More on the History of the Dream Economy Read Dr. Halloway's Latest Research Browse the Nightmarket Check your Nightmare Status Subscribe to Dr. Halloway's Blog you are visitor 006798"
+ },
+ {
+  "address": "ministry-of-sleep.uni/licences",
+  "seconds": 12.7,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1044,
+    "output_tokens": 672,
+    "seconds": 10.7
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 248,
+    "output_tokens": 83,
+    "seconds": 1.4
+   }
+  ],
+  "vram": 2523,
+  "ram": 1796,
+  "layout": "bureau",
+  "title": "Licence Renewal",
+  "words": 172,
+  "links": 7,
+  "other_sites": 6,
+  "dropped": [],
+  "facts": [
+   "Central Dream Reserve: headed by Governor Prudence Akintola 2132."
+  ],
+  "text": "Licence Office Front page Form E89-149 Licence Renewal Supervised nap every three years, please. NOTED No. 96594 1 Fees The licence renewal fee is đ550. A late payment fine of đ200 will be added if the payment is not made within 30 days. A late payment fine of đ100 will be added if the payment is not made within 60 days. 2 Licence Details Licence ID đ40,000 Renewal Date 23rd March 2186 Sleep Duration 4 hours 3 Renewal Questions Name Odalys Venn Time 10:45 AM Message What is the procedure for late payment? 4 Quote of the Day The Dream is the source of all human suffering. - Governor Prudence Akintola 5 Important Notice Please note that the Ministry of Sleep reserves the right to revoke any licence if it is deemed necessary. Late payments will be handled by the Collections Department . Please contact our office for more information. Refer to Frequently Asked Questions Sleeping Badly on Purpose Sleep Clinic in Port Hesper Nightmarket in Uni Licence Renewal Form Collections Department"
+ }
+]

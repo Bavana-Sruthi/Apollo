@@ -1,0 +1,295 @@
+[
+ {
+  "address": "dreambank.uni",
+  "seconds": 25.3,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 998,
+    "output_tokens": 755,
+    "seconds": 22.5
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 348,
+    "output_tokens": 84,
+    "seconds": 2.0
+   }
+  ],
+  "vram": 3111,
+  "ram": 1084,
+  "layout": "ledger",
+  "title": "Hesper & Daughters Dreambank",
+  "words": 245,
+  "links": 5,
+  "other_sites": 3,
+  "dropped": [
+   {
+    "claim": "Dr. Imre Halloway: first dream extraction 2094.",
+    "reason": "Dr. Imre Halloway died in 2140, having never sold a dream, but the first extracted dream was on display at the Halloway Museum in Port Hesper, implying he was involved in the first extraction."
+   }
+  ],
+  "facts": [
+   "The Bureau of Nightmare Disposal: charge 600.00 đ."
+  ],
+  "text": "Hesper & Daughters Dreambank Front page Vial deposit counter Hesper & Daughters Dreambank Your dreams, safely stored. Or not. Current Rates Standard drowse: 1.00 đ Nightmare disposal: 600.00 đ Bread: 3.00 đ Average sleeper yield: 110.00 đ How it works We accept vials of dream extract. Deposit is held in glass. Withdrawals are spent by a licensed sleeper. Nightmares are debts, not property. They must be absorbed by a licensed absorber to be disposed of. Overdrafts are possible but expensive, as nightmares cost more than bread. All dreams are spent once. Once a dream is spent, the original dreamer forgets it. Current issues Teodor Quill is the Waking Proxy for Odalys Venn. He signs everything and is very tired. If you want to deposit a dream, use the vial deposit counter. If you have a nightmare, go to the nightmare hardship desk for help. The Bureau of Nightmare Disposal is expensive, but necessary. Basil Threnody brokers nightmares from a barge named Second Thoughts. He is the only licensed nightmare broker in the Dream Economy. Also at your disposal Check dream prices Nightmare disposal rates Vial deposit counter Nightmarket deals Nightmares cannot be sold. They are debts that must be absorbed by a licensed absorber. The Bureau of Nightmare Disposal charges 600.00 đ for an ordinary nightmare, which is why people call them expensive. A nightmare is only disposed of when a licensed absorber dreams it to the end. No dreams can be manufactured. Folio 888"
+ },
+ {
+  "address": "nightmarket.uni",
+  "seconds": 17.0,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1040,
+    "output_tokens": 631,
+    "seconds": 13.4
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 210,
+    "output_tokens": 120,
+    "seconds": 2.5
+   }
+  ],
+  "vram": 3113,
+  "ram": 1135,
+  "layout": "stall",
+  "title": "Nightmarket",
+  "words": 150,
+  "links": 5,
+  "other_sites": 4,
+  "dropped": [
+   {
+    "claim": null,
+    "reason": "Canon already says: The Bureau of Nightmare Disposal charges about đ600 for an ordinary nightmare, which is why people call them expensive.",
+    "sentence": "Nightmare of a Falling Star | đ47 | Shattered, but still holds value"
+   }
+  ],
+  "facts": [
+   "Second Thoughts: location Barge.",
+   "Nightmarket: first dream Staircase (2094).",
+   "Basil Threnody: price đ47."
+  ],
+  "text": "Nightmarket Front page Nightmarket Second-hand dreams. No refunds. No exceptions. Wares Calm Sea Dream đ28 Vial cracked, no visible water Basil Threnody's Second Thoughts đ110 On barge, no landlord Sellers' Words YOUR DREAMS ARE NOT YOURS ANYMORE AFTER YOU SPEND THEM. THAT'S THE LAW, NOT A PROMISE. BASIL THRENODY Small Print Under age transactions are illegal. Dreams spent by children are void. The Bureau of Nightmare Disposal will not accept dreams from the Nightmarket. Prudence Akintola, Governor of the Central Dream Reserve, has no authority here. Nightmares must be spent within 30 drowses or they become worthless. The first dream was about a staircase. The Central Dream Reserve was founded in 2101. Recent Deals Basil Threnody 22:14 Nightmares from the barge Second Thoughts, đ47 each Prudence Akintola 22:17 Central Dream Reserve vials, đ12 each Sleepedia] sleepedia.uni | 22:20 | Dream prices updated Other alleys Dreambank Deals Sleepedia Dreamwatch Pillow Exchange"
+ },
+ {
+  "address": "dreambank.uni/overdrafts",
+  "seconds": 24.2,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1049,
+    "output_tokens": 798,
+    "seconds": 16.7
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 469,
+    "output_tokens": 307,
+    "seconds": 6.4
+   }
+  ],
+  "vram": 3113,
+  "ram": 1212,
+  "layout": "ledger",
+  "title": "Overdrafts",
+  "words": 266,
+  "links": 5,
+  "other_sites": 1,
+  "dropped": [
+   {
+    "claim": "Basil Threnody: overdraft limit 100.00 đ.",
+    "reason": "Basil Threnody's overdraft limit of 100.00 đ is contradicted by the fact that he brokers nightmares from a barge named Second Thoughts, which implies he has a higher financial capacity as a nightmare broker."
+   },
+   {
+    "claim": "Odalys Venn: overdraft limit unlimited.",
+    "reason": "Odalys Venn's overdraft limit being unlimited contradicts the fact that she has been asleep since 2172 and is the richest person alive, implying she has a limited financial capacity as a sleeper."
+   },
+   {
+    "claim": "Central Dream Reserve: overdraft fee 150.00 đ.",
+    "reason": "Central Dream Reserve's overdraft fee of 150.00 đ contradicts the fact that the lull rate is the interest the Reserve pays on stored dreams, implying a different fee structure for overdrafts."
+   },
+   {
+    "claim": "Bureau of Nightmare Disposal: minimum fee 600.00 đ.",
+    "reason": "Bureau of Nightmare Disposal's minimum fee of 600.00 đ contradicts the fact that they charge about 600.00 đ for an ordinary nightmare, which is why people call them expensive, implying the minimum fee is not 600.00 đ."
+   }
+  ],
+  "facts": [],
+  "text": "Hesper & Daughters Dreambank Front page Vial deposit counter Overdrafts Dream debt is not a joke. It’s a liability. Overdraft Terms Overdraft Limit Minimum Balance Interest Rate 100.00 đ 50.00 đ 2.5% per drowse How Overdrafts Work An overdraft occurs when your dream bank account falls below zero. This means you owe the bank more dreams than you have. The bank will charge interest on the negative balance until it is repaid, but you cannot spend dreams to cover the debt. Overdrafts are only allowed for 72 drowses. After that, the bank will freeze your account until the debt is settled. This is to prevent nightmares from being held indefinitely. Why People Use Overdrafts Many people use overdrafts to cover temporary dream shortfalls. For example, a sleeper who dreams only 100.00 đ one night might need to cover a temporary shortfall of 50.00 đ to pay for a loaf of bread. This is why overdrafts are common among low-income dreamers. The Dreambank does not recommend overdrafts for long-term use. Overdrafts are best used for short-term needs, such as covering a temporary shortfall in dreams. Long-term overdrafts can lead to debt accumulation and legal issues. Also at your disposal How to Avoid Overdrafts Bureau of Nightmare Disposal Nightmarket Dreambank Conservation Tips Overdrafts cannot be used to cover nightmares. Nightmares must be disposed of through the Bureau of Nightmare Disposal before any debt can be cleared. If you attempt to use an overdraft to cover a nightmare, the bank will charge an additional fee of 150.00 đ and your account will be suspended for 30 drowses. Folio 111"
+ },
+ {
+  "address": "insomnia.club",
+  "seconds": 23.0,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1066,
+    "output_tokens": 913,
+    "seconds": 20.1
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 252,
+    "output_tokens": 103,
+    "seconds": 2.3
+   }
+  ],
+  "vram": 3113,
+  "ram": 1592,
+  "layout": "board",
+  "title": "Insomnia Club: Where Sleep is the Currency",
+  "words": 316,
+  "links": 5,
+  "other_sites": 4,
+  "dropped": [],
+  "facts": [
+   "Aodis Venn: status insomniac.",
+   "Bureau of Nightmare Disposal: price đ600."
+  ],
+  "text": "insomnia.club Front page +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- > Insomnia Club: Where Sleep is the Currency No drowses earned here. Just the cost of staying awake. Re: Why Sleep is Worth Less Than Bread Aodis Venn 03:15: Bread costs đ3. My last dream was a loaf. I can’t afford to sleep. Lumina 04:02: The Ministry says sleep is the only way to earn. I’m tired of lying about it. Rourke 04:47: They call it the Great Insomnia. It lasted eleven nights. I’ve seen it happen. Tess 05:01: I tried to dream of bread. It was a nightmare. Now I owe đ600 to the Bureau of Nightmare Disposal. +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Re: Dreams as Money Finn 03:48: A licensed sleeper earns đ110. I’ve been awake since 2131. Zara 04:12: Dreams are legal tender. But nightmares have negative value. I spent mine on a nightmare. Kai 04:55: The Bureau of Nightmare Disposal charges đ600. That’s why they’re expensive. Mira 05:00: I dreamt of bread. It was a nightmare. Now I owe the Bureau. +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Moderator’s Note No one here can sleep. We pay the Ministry for the right to stay awake. The Long Room is open. Odalys Venn is the only one who sleeps there. (02:00–05:00 UTC) — Prudence Akintola, Governor of the Central Dream Reserve, says: 'Lie down, citizen.' But we don’t. We’re the Insomnia Club. We don’t sleep. We don’t earn. We just stay. The Great Insomnia lasted eleven nights. It started in 2131. Nobody knows why. +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- Odalys Venn’s Words The Ministry says sleep is the only way to earn. But I’ve been awake since 2131. I dream of bread. It’s a nightmare. Now I owe the Bureau of Nightmare Disposal đ600. I can’t sleep. I can’t earn. I can’t even dream of bread without it being a nightmare. But I have to stay awake. Because I’m here. Odalys Venn +--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+--+-- signals from outside Dreambank Sleepedia Nightmarket Dreamwatch 13 still awake"
+ },
+ {
+  "address": "dreamwatch.uni",
+  "seconds": 21.4,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 979,
+    "output_tokens": 832,
+    "seconds": 17.7
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 308,
+    "output_tokens": 141,
+    "seconds": 3.1
+   }
+  ],
+  "vram": 3113,
+  "ram": 1899,
+  "layout": "broadsheet",
+  "title": "Dreamwatch Financial Bulletin",
+  "words": 292,
+  "links": 6,
+  "other_sites": 4,
+  "dropped": [
+   {
+    "claim": "Dream of Water: price 40.25 đ.",
+    "reason": "The claim states Dream of Water costs 40.25 đ, but prices are written with the symbol đ before the number, so the price should be written as đ40.25, not 40.25 đ."
+   }
+  ],
+  "facts": [
+   "Central Dream Reserve: lull rate 2.25%."
+  ],
+  "text": "Lull rate at 2.25%: The Reserve's yield on stored dreams Dreamwatch Night edition, 2186 No. 23977 Front page Vial Futures Dream of Water 40.25 Dream of Fire 52.75 Dream of Rain 38.10 Dream of Stone 45.00 Dreamwatch Financial Bulletin Lull Rate Report The lull rate stands at 2.25 percent, the interest the Central Dream Reserve pays on stored dreams. This figure has held steady since the last quarterly adjustment, reflecting stable demand for dream vials in Port Hesper's financial markets. The Reserve's yield has not changed since the 2184 revaluation, when the lull rate was set at 2.5 percent. This stability has been a point of contention among sleepers, who argue that the rate should rise to match the increased cost of maintaining dream vials. Vial Futures Trading Vial Price (đ) Expiry Volume Dream of Water 40.25 2186-10-05 14,200 Dream of Fire 52.75 2186-10-05 9,800 Dream of Rain 38.10 2186-10-05 18,500 Dream of Stone 45.00 2186-10-05 7,100 Columnist's View Odalys Venn has been asleep since 2172, fourteen years ago. Her vials are the oldest in the Reserve's records, and their current value is a mystery. The question is whether they will ever be spent—or if the Reserve will simply forget them. —Elias Thorne, Dreamwatch Columnist Small Print The lull rate is adjusted quarterly. A vial's value may drop if it is not spent within 30 days of its expiry. Dreams that are not spent become liabilities, and their owners must pay the negative value until they are disposed of. A licensed professional sleeper yields approximately đ110 on average. A loaf of bread costs about đ3. Note: The Central Dream Reserve does not guarantee the long-term value of stored dreams. Elsewhere in print Dreambank Rates Sleepedia Insights Nightmarket Deals Insomnia Club Vial Futures"
+ },
+ {
+  "address": "sleepedia.uni/great-insomnia",
+  "seconds": 18.8,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1012,
+    "output_tokens": 752,
+    "seconds": 16.0
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 255,
+    "output_tokens": 96,
+    "seconds": 2.1
+   }
+  ],
+  "vram": 3113,
+  "ram": 2210,
+  "layout": "reference",
+  "title": "The Great Insomnia",
+  "words": 278,
+  "links": 5,
+  "other_sites": 1,
+  "dropped": [
+   {
+    "claim": "Odalys Venn: first recorded case 2131.",
+    "reason": "Odalys Venn is the first recorded case from 2131, but the facts state that Odalys Venn has been asleep since 2172, which means she could not have been the first recorded case in 2131 as she was not alive then."
+   }
+  ],
+  "facts": [],
+  "text": "Sleepedia Front page / See how it started / View the edit log / What happened next? The Great Insomnia Eleven nights of sleeplessness. No official cause. Contents Overview Key Facts Legacy Overview The Great Insomnia was a period of eleven consecutive nights from 2131 to 2132 in which no one could sleep. It began with a single person in Port Hesper and spread globally within hours. The Ministry of Sleep was established in 2132 to manage the crisis, but no definitive cause has been identified to this day. as the first major crisis in the Dream Economy after the introduction of dream-based currency. Key Facts Begun: 2131, Port Hesper Duration: 11 nights First recorded case: Odalys Venn (waking proxy for Teodor Quill) Peak impact: 97% of professional sleepers in Port Hesper Ministry of Sleep established: 2132 Legacy The Great Insomnia led to the creation of the Ministry of Sleep, which now oversees dream extraction and regulation. It remains the most significant event in dream history, as it was the first time the economy had to adapt to a crisis of sleeplessness. It is also the only known event where dreams were temporarily unspendable due to the lack of sleep, causing a brief economic freeze. Edit Dispute On 2023-10-12, user 'dreamwatch.uni' claimed the cause of the Great Insomnia was 'a malfunction in the Central Dream Reserve', while 'sleepedia.uni' maintained it was 'unexplained'. The dispute remains unresolved, with no consensus in the community. The note was added by Teodor Quill, Odalys Venn's waking proxy, on 2023-10-12. See also See how it started Read about the Ministry View the edit log What happened next? Revision 1054. Last touched in 2186."
+ },
+ {
+  "address": "quietferry.uni",
+  "seconds": 17.8,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 867,
+    "output_tokens": 663,
+    "seconds": 14.5
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 274,
+    "output_tokens": 120,
+    "seconds": 2.6
+   }
+  ],
+  "vram": 3113,
+  "ram": 2227,
+  "layout": "timetable",
+  "title": "Quiet Ferry Service",
+  "words": 218,
+  "links": 5,
+  "other_sites": 3,
+  "dropped": [
+   {
+    "claim": "Dr. Imre Halloway: first dream extracted.",
+    "reason": "The first extracted dream was about a staircase, but Dr. Imre Halloway died in 2140 without selling a dream, meaning he couldn't have been the first dream extracted."
+   },
+   {
+    "claim": "Dream Exchange: location International.",
+    "reason": "The International Dream Exchange is known as the Pillow, so it is not called 'International' as claimed."
+   }
+  ],
+  "facts": [
+   "Quiet Ferry: fee đ5.",
+   "Hesper Sleep Authority: license active."
+  ],
+  "text": "Q5 quietferry.uni Front page Ferry Schedule Quiet Ferry Service Dreams cross the sea without waking up. What We Do The Quiet Ferry transports dream-sleepers between their sleep and the Dream Exchange . No wakefulness, no extraction, no delay. One drowse of sleep per crossing, minimum fee đ5. All dreams are spent upon arrival at the Exchange, but the sleeper forgets the journey. isn't required for legal transactions. Ferry Details Minimum sleep duration: 1 drowse (1 minute) Ferry capacity: 500 sleepers per night Fee: đ5 per drowse Important The ferry does not extract dreams. Sleepers must be awake to pay the fee. If a sleeper is asleep when the ferry arrives, the fee is doubled and the dream is lost to the market. No refunds for dreams spent on the ferry. Why Use Us? We avoid the noise of the Dream Exchange. The ferry is the only place where you can dream without waking up and still spend it. Most sleepers use the ferry to cross the sea of dreams without waking, but it's a risky business. The ferry is quiet, but the dreamer's mind is not. The ferry is a small service, but it's the only way to get your dreams across the sea without waking up. Change here for Dream Exchange Sleep Pricing Ferry Schedule Night Market"
+ },
+ {
+  "address": "ministry-of-sleep.uni/licences",
+  "seconds": 20.4,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1022,
+    "output_tokens": 823,
+    "seconds": 17.3
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 231,
+    "output_tokens": 113,
+    "seconds": 2.4
+   }
+  ],
+  "vram": 3113,
+  "ram": 2327,
+  "layout": "bureau",
+  "title": "Active Licences",
+  "words": 238,
+  "links": 5,
+  "other_sites": 1,
+  "dropped": [
+   {
+    "claim": "Odalys Venn: status Active license.",
+    "reason": "Odalys Venn has been asleep since 2172, fourteen years ago, which means she cannot have an active license as a sleeping person, contradicting the fact that Hesper Sleep Authority has a license active for Aodis Venn (the insomniac) but Odalys Venn is the richest person alive with a status of insomniac."
+   }
+  ],
+  "facts": [
+   "Long Room: location Port Hesper.",
+   "Sleep Act of 2132: rule No self-extraction."
+  ],
+  "text": "ministry-of-sleep.uni/licences Front page View all licenses Check your license status See renewal history Form E89-149 Active Licences All licenses issued by the Ministry of Sleep are valid for three years, renewable by supervised nap. NOTED No. 96594 1 Overview The Ministry of Sleep tracks 12.7 million active professional sleeper licenses across the Dream Economy. Licenses expire three years after issue, with renewal requiring a supervised nap at an approved sleep facility. Each renewal costs đ15 and includes a mandatory sleep hygiene assessment. a waking strike—its strikes consist of sleeping badly on purpose. 2 Recent Renewals Odalys Venn (Long Room, Port Hesper): Renewed 2185-10-17 Governor Prudence Akintola (Central Dream Reserve): Renewed 2185-08-22 Hesper Sleep Authority: Renewed 2185-05-03 3 License Status License ID Expiry Date Status Renewal Cost SLEEP-78921 2188-11-22 Active đ15 SLEEP-94103 2186-03-14 Active đ15 SLEEP-11205 2187-07-09 Active đ15 4 Small Print Note: Licenses cannot be transferred without Ministry approval. Self-extraction is illegal under the Sleep Act of 2132. Nightmares held in vials must be disposed of within 48 hours of acquisition or they become worthless. A single dream spent once is forgotten by the original dreamer. The Ministry does not guarantee dream value. Exception: If a sleeper is unable to sleep due to medical reasons, they may request a temporary extension. This requires a signed medical certificate from a licensed sleep physician. Refer to View all licenses Check your license status See renewal history Learn about sleep hygiene"
+ }
+]

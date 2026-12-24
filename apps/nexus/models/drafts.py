@@ -22,7 +22,8 @@ class PageDraft(BaseModel):
 # Without a limit, a small model can get stuck repeating itself inside one string.
 Short = Annotated[str, Field(max_length=90)]
 Middling = Annotated[str, Field(max_length=180)]
-Line = Annotated[str, Field(max_length=330)]
+LINE_LIMIT = 400
+Line = Annotated[str, Field(max_length=LINE_LIMIT)]
 
 
 class Block(BaseModel):
@@ -59,7 +60,7 @@ class PageContent(BaseModel):
 
 
 class _Site(BaseModel):
-    site_name: Short
+    site_name: Short = Field(description="What people call the site, not its address")
     site_description: Middling = Field(description="What the whole site is, in one sentence")
     site_kind: Literal["bank", "encyclopedia", "market", "shop", "news", "forum", "office", "personal", "venue", "service"]
 
