@@ -1,0 +1,38 @@
+[
+ {
+  "model": "mistral:7b-instruct",
+  "address": "dreambank.uni",
+  "seconds": 606.5,
+  "stages": [
+   [
+    "weaver",
+    331.8,
+    8650
+   ],
+   [
+    "canon",
+    51.5,
+    4136
+   ],
+   [
+    "weaver",
+    196.2,
+    8906
+   ],
+   [
+    "canon",
+    24.7,
+    4723
+   ]
+  ],
+  "error": null,
+  "vram": 2221,
+  "ram": 5520,
+  "words": 125,
+  "links": 3,
+  "other_sites": 3,
+  "text": "Hesper & Daughters Dreambank Hesper & Daughters Dreambank provides the essential banking services for the Dream Economy. Open a current account, deposit your vials, or take out an overdraft. Visit our nightmare hardship desk if you're finding things tough. To make a deposit, simply bring your vials to any of our branches during quiet hours (20:00-11:00). Overdrafts can be arranged by appointment. If you require a nightmare hardship loan, please visit our nightmare hardship desk at hardship.uni . Learn more about the Dream Economy at sleepedia.uni or browse unusual second-hand dreams at nightmarket.uni . Late nights are charged an additional đ2 per minute, and we accept dreams up to đ50,000 in value. Overdrafts attract a đ5 monthly fee and an interest rate of 2.25 percent.",
+  "css": "body { background: #d9d9d9; font-family: Georgia, 'Times New Roman', serif; color: #333; } body, h1, h2, h3, h4, h5, h6, p, ul, li, a { margin: 0; padding: 0; } ul, ol { list-style: none; } a { text-decoration: none; color: #337ab7; } a:hover { text-decoration: underline; } .border { border: 1px solid #6c757d; padding: 10px; } .heading { font-size: 1.5em; font-weight: bold; margin-bottom: 10px; } .body-text { font-size: 1.1em; line-height: 1.5; } .footnote { font-size: .8em; color: #6c757d; margin: 10px 0; }",
+  "html": "<div class=\"border\">\n  <h1 class=\"heading\">Hesper &amp; Daughters Dreambank</h1>\n  <p class=\"body-text\">Hesper &amp; Daughters Dreambank provides the essential banking services for the Dream Economy. Open a current account, deposit your vials, or take out an overdraft. Visit our nightmare hardship desk if you're finding things tough.</p>\n  <p class=\"body-text\">To make a deposit, simply bring your vials to any of our branches during quiet hours (20:00-11:00). Overdrafts can be arranged by appointment. If you require a nightmare hardship loan, please visit our nightmare hardship desk at <a href=\"elsewhere://hardship.uni\">hardship.uni</a>.</p>\n  <p class=\"body-text\">Learn more about the Dream Economy at <a href=\"elsewhere://sleepedia.uni\">sleepedia.uni</a> or browse unusual second-hand dreams at <a href=\"elsewhere://nightmarket.uni\">nightmarket.uni</a>.</p>\n  <p class=\"footnote\">Late nights are charged an additional đ2 per minute, and we accept dreams up to đ50,000 in value. Overdrafts attract a đ5 monthly fee and an interest rate of 2.25 percent.</p>\n</div>"
+ }
+]

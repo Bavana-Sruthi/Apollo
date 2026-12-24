@@ -4,8 +4,8 @@ A browser for internets that do not exist. Each universe has its own laws,
 history and websites. A page is written the first time someone opens its address,
 then saved, so it is the same every time after that.
 
-Built so far (Milestone 01): the portal, the browser shell, one handcrafted
-universe (U-00001, The Dream Economy), and the WEAVER, CANON and ARCHIVE engines.
+Built so far (Milestone 01.5): the portal, the browser shell, one handcrafted
+universe (U-00001, The Dream Economy), and the WEAVER, LOOM, CANON and ARCHIVE engines.
 
 ## Run it
 
@@ -27,23 +27,20 @@ cd apps/browser && npm install && npm run dev
 
 Open http://localhost:3000 (use `localhost`, not `127.0.0.1`).
 
-A new page takes minutes on a small GPU. Reopening a saved page is instant and
-works without Ollama. http://localhost:8000/health says whether the model is ready.
+A new page takes about 20 seconds on a 4 GB laptop GPU, and pages written ahead
+of time open at once. Reopening a saved page is instant and works without Ollama. http://localhost:8000/health says whether the model is ready.
 
 ## The model
 
 Set in `.env`, then restart NEXUS:
 
 - `WEAVER_MODEL` writes pages and `CANON_MODEL` checks them. `qwen3:4b` is a
-  starting point; a larger model writes better pages if it fits in memory. Using
-  the same model for both avoids reloading it.
-- `OLLAMA_NUM_CTX` is how much of the world the model sees. WEAVER trims what it
-  sends to fit.
-- A 4B model is a weak CANON judge. In tests it caught all 13 planted
-  contradictions, but also rejected 9 of 20 harmless claims. The page is
-  still saved; those claims just do not become canon.
-- If the GPU runs out of memory while loading, NEXUS runs that request on the
-  processor instead, which is slower.
+  the default because it fits a 4 GB GPU entirely. Models that do not fit are
+  several times slower: see [the measurements](docs/benchmarks-01.5.md).
+- `OLLAMA_NUM_CTX` and `OLLAMA_GPU_LAYERS` decide whether it fits. If it does not,
+  NEXUS lets Ollama split the work, and as a last resort uses the processor.
+- `PREFETCH_PAGES` is how many links of the page being read are written ahead of
+  time. This keeps the GPU busy while you read. 0 turns it off.
 
 Providers live in `services/providers`. Each only turns a request into streamed
 text. Validation, retries and call records are shared, in `services/llm.py`. A paid
@@ -63,14 +60,24 @@ already running on port 8000 first.
 
 1. The browser asks NEXUS (`apps/nexus/api`) to visit an address.
 2. If ARCHIVE (`services/archive.py`, PostgreSQL) has the page, it is returned.
-3. Otherwise WEAVER (`engines/weaver`) writes it from the universe's canon, the
-   linking page, and what other pages have said. This happens in the background,
-   one page at a time, while the browser keeps asking and shows the progress.
-4. The HTML and CSS are sanitized. No scripts, forms or external files survive.
-5. CANON (`engines/canon`) checks it, by rule and then by model. A conflict gets
-   one rewrite. Claims still in conflict are not added to canon, though the page's
-   own text may still mention them.
-6. Page, links and facts are saved in one transaction.
+3. Otherwise WEAVER (`engines/weaver`) has the model write the page's words as
+   JSON, from the laws, the facts that matter to this page, and the link that led
+   here. This happens in the background, one page at a time, while the browser
+   keeps asking and shows the progress.
+4. CANON (`engines/canon`) checks the words. Rules settle most claims for free; the
+   model is asked only about claims they cannot settle. Lines that contradict canon
+   are cut out.
+5. LOOM (`engines/loom`) lays the words out as one of nine kinds of website. A
+   site's look is chosen when its first page is written and never changes.
+6. The HTML and CSS are sanitized. No scripts, forms or external files survive.
+7. Page, links and facts are saved in one transaction.
+
+In quiet moments WEAVER writes the likeliest next pages, starting with a link the
+pointer rests on, and stops as soon as somebody asks for something else. Those
+drafts, and the facts in them, are not part of the world until someone opens them.
+
+Every page has editions. A new one says things differently, but facts are only
+ever added, so nothing other pages rely on changes, and old editions are kept.
 
 The browser shows pages in a sandboxed iframe with no script permission and a
 content security policy that blocks all loading.
@@ -79,7 +86,8 @@ content security policy that blocks all loading.
 
 Authored universes live in `universes/handcrafted/*.yaml` and are loaded once, when
 NEXUS first sees their ID. Later edits to the file do not change a universe that
-already exists.
+already exists. `universes/canon/*.yaml` holds the checks CANON can make without a
+model. Those are read from disk each time and can be improved freely.
 
 Universes are stored in the `elsewhere_archive` Docker volume.
 **`docker compose down -v` deletes them all.** Plain `down` does not.
@@ -90,6 +98,7 @@ Universes are stored in the `elsewhere_archive` Docker volume.
 cd apps/nexus && uv run pytest       # engines; uses its own database
 cd apps/nexus && uv run pytest -m live   # asks the real Ollama one question
 cd apps/browser && npm run e2e       # visits, restarts everything, compares
+cd apps/browser && npm run offline   # real model, no internet; see e2e/offline.mjs
 ```
 
-Only the `live` test calls a model. The browser test restarts the Postgres container.
+Only `live` and `offline` call a model. Benchmarks are in `apps/nexus/benchmarks`. The browser test restarts the Postgres container.

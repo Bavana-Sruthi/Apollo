@@ -315,3 +315,8 @@ def test_prices_are_written_the_way_the_world_writes_them(archive):
     page, _ = Weaver(archive, Writer(words("Bread is 3.00 đ and a bed is đ 30.")), "content").visit(
         archive.universe(WORLD), "dreambank.uni")
     assert "Bread is đ3 and a bed is đ30." in page["html"]
+
+
+def test_a_page_named_after_its_site_is_headed_by_its_tagline():
+    look = {"layout": "ledger", "palette": "tea", "type": "plain", "seed": 1, "nav": []}
+    assert "<h1>As agreed</h1>" in weave("a.uni", "Moth Bank", 1, look, words(title="Moth Bank"))[0]

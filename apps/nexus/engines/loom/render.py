@@ -356,6 +356,9 @@ def _link_mentions(content: PageContent, names: dict[str, str]) -> PageContent:
 def weave(address: str, site_name: str, year: int, theme: dict, content: PageContent,
           names: dict[str, str] | None = None) -> tuple[str, str]:
     """The page's HTML and CSS. `names` are things worth linking when the text mentions them."""
+    if content.tagline and content.title.strip().lower() == site_name.strip().lower():
+        # Models name front pages after the site, which every layout already shows.
+        content = content.model_copy(update={"title": content.tagline, "tagline": ""})
     here = {name: target for name, target in (names or {}).items() if target != address}
     content = _link_mentions(content, here | {link.label: link.address for link in content.links if len(link.label) > 3})
     sheet = Sheet(address, site_name, year, theme, content, chance("page", address))
