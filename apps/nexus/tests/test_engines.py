@@ -11,7 +11,8 @@ from api.main import create_app
 from engines.weaver.engine import Weaver
 from models.drafts import Claim, Conflict, PageDraft, Verdict
 from services.fake_model import FakeModel
-from services.llm import Claude, ModelProblem, cost_of
+from services.llm import ModelProblem, create_model
+from services.providers.claude import cost_of
 from services.settings import Settings
 
 WORLD = "U-00001"
@@ -19,6 +20,8 @@ WORLD = "U-00001"
 
 class Scripted:
     """Gives prepared answers in order and remembers what it was asked."""
+
+    max_prompt_chars = None
 
     def __init__(self, drafts, verdicts=()):
         self.drafts, self.verdicts, self.prompts = list(drafts), list(verdicts), []
@@ -117,7 +120,9 @@ def test_events_cannot_be_rewritten(archive):
 
 
 def test_spend_cap_stops_calls(archive):
-    claude = Claude(Settings(_env_file=None, anthropic_api_key="unused", daily_spend_cap_usd=0.5), archive)
+    claude = create_model(Settings(
+        _env_file=None, model_provider="anthropic", weaver_model="claude-sonnet-5-6", canon_model="claude-haiku-5-5",
+        anthropic_api_key="unused", daily_spend_cap_usd=0.5), archive)
     archive.record_call("weaver", "claude-sonnet-5-6", 1, 1, Decimal("0.5"))
     with pytest.raises(ModelProblem) as problem:
         claude.ask("weaver", "", "", PageDraft)

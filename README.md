@@ -9,11 +9,13 @@ universe (U-00001, The Dream Economy), and the WEAVER, CANON and ARCHIVE engines
 
 ## Run it
 
-Needs Docker, Node 20.19 or later, and [uv](https://docs.astral.sh/uv/).
+Needs Docker, Node 20.19 or later, [uv](https://docs.astral.sh/uv/) and
+[Ollama](https://ollama.com/download). Everything runs on this computer. After
+the downloads it needs no internet, account or API key.
 
 ```sh
 cp .env.example .env
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+ollama pull qwen3:4b
 docker compose up -d --wait
 
 # one terminal
@@ -25,9 +27,34 @@ cd apps/browser && npm install && npm run dev
 
 Open http://localhost:3000 (use `localhost`, not `127.0.0.1`).
 
-New pages cost money. `DAILY_SPEND_CAP_USD` in `.env` stops new model calls once
-the day's recorded spend reaches it, so one page can overshoot slightly. Every
-call is recorded in the `model_calls` table. Reopening a saved page is free.
+A new page takes minutes on a small GPU. Reopening a saved page is instant and
+works without Ollama. http://localhost:8000/health says whether the model is ready.
+
+## The model
+
+Set in `.env`, then restart NEXUS:
+
+- `WEAVER_MODEL` writes pages and `CANON_MODEL` checks them. `qwen3:4b` is a
+  starting point; a larger model writes better pages if it fits in memory. Using
+  the same model for both avoids reloading it.
+- `OLLAMA_NUM_CTX` is how much of the world the model sees. WEAVER trims what it
+  sends to fit.
+- If the GPU runs out of memory while loading, NEXUS runs that request on the
+  processor instead, which is slower.
+
+Providers live in `services/providers`. Each only turns a request into streamed
+text. Validation, retries and call records are shared, in `services/llm.py`. A paid
+Anthropic provider is included but off; `.env.example` shows how to turn it on.
+Nothing falls back to it, and Ollama's cloud-hosted models are refused.
+
+### NEXUS in Docker
+
+```sh
+docker compose --profile docker up -d --build --wait
+```
+
+It reaches Ollama on the host at `host.docker.internal:11434`. Stop any NEXUS
+already running on port 8000 first.
 
 ## How a page is made
 
@@ -57,7 +84,8 @@ Universes are stored in the `elsewhere_archive` Docker volume.
 
 ```sh
 cd apps/nexus && uv run pytest       # engines; uses its own database
+cd apps/nexus && uv run pytest -m live   # asks the real Ollama one question
 cd apps/browser && npm run e2e       # visits, restarts everything, compares
 ```
 
-Neither calls a model. The second one restarts the Postgres container.
+Only the `live` test calls a model. The browser test restarts the Postgres container.

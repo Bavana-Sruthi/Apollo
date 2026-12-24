@@ -18,5 +18,31 @@ services:
       timeout: 3s
       retries: 20
 
+  # Optional: NEXUS in a container, with `docker compose --profile docker up`.
+  # Ollama stays on the host, where it can use the GPU.
+  nexus:
+    profiles: [docker]
+    build:
+      context: .
+      dockerfile: apps/nexus/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      archive:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-elsewhere}:${POSTGRES_PASSWORD:-elsewhere}@archive:5432/${POSTGRES_DB:-elsewhere}
+      # Not OLLAMA_BASE_URL: in .env that is the address as seen from the host.
+      OLLAMA_BASE_URL: ${OLLAMA_DOCKER_URL:-http://host.docker.internal:11434}
+      MODEL_PROVIDER: ollama
+      WEAVER_MODEL: ${WEAVER_MODEL:-qwen3:4b}
+      CANON_MODEL: ${CANON_MODEL:-qwen3:4b}
+      MODEL_ATTEMPTS: ${MODEL_ATTEMPTS:-2}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-8192}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-300}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8000:8000"
+
 volumes:
   archive:

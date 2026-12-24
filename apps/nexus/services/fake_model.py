@@ -1,4 +1,4 @@
-"""Stands in for Claude in tests. Pages carry a random mark, so seeing the same
+"""Stands in for the model in tests. Pages carry a random mark, so seeing the same
 mark twice proves a page was stored rather than written again."""
 import re
 import secrets
@@ -9,6 +9,11 @@ HOSTS = ["dreambank.uni", "sleepedia.uni", "nightmarket.uni", "dreamwatch.uni"]
 
 
 class FakeModel:
+    max_prompt_chars = None
+
+    def status(self):
+        return {"provider": "fake", "state": "ready"}
+
     def ask(self, purpose, system, prompt, shape):
         if shape is Verdict:
             return Verdict(conflicts=[]), "fake"

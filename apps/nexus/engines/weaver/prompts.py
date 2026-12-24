@@ -1,3 +1,5 @@
+from math import ceil
+
 from services.sanitize import SCHEME, read
 
 CRAFT = """You write single web pages for the internet of a fictional world. The reader is \
@@ -51,7 +53,22 @@ def system(universe: dict, founding: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def request(address: str, around: dict, discovered: list[dict], source: dict | None, complaints: list[dict]) -> str:
+def request(address: str, around: dict, discovered: list[dict], source: dict | None, complaints: list[dict],
+            room: int | None = None) -> str:
+    """Everything known that bears on the page, cut down evenly if it is over `room` characters."""
+    for share in (1, 0.6, 0.35, 0.15):
+        text = _request(address, around, discovered, source, complaints, share)
+        if room is None or len(text) <= room:
+            break
+    return text
+
+
+def _request(address: str, around: dict, discovered: list[dict], source: dict | None, complaints: list[dict],
+             share: float) -> str:
+    def some(whole):
+        """The start of a text or list."""
+        return whole[:ceil(len(whole) * share)]
+
     parts = [f"Write the page at <address>{address}</address>."]
     site, sibling = around["site"], around["sibling"]
     if site:
@@ -63,18 +80,18 @@ def request(address: str, around: dict, discovered: list[dict], source: dict | N
     if sibling:
         parts.append(
             f"Another page of the same site is {sibling['address']} ({sibling['title']}). Reuse its header, "
-            f"navigation and stylesheet, adding rules as needed.\n<site_css>\n{sibling['css']}\n</site_css>\n"
-            f"<site_html>\n{sibling['html'].replace(SCHEME, 'https://')}\n</site_html>")
+            f"navigation and stylesheet, adding rules as needed.\n<site_css>\n{some(sibling['css'])}\n</site_css>\n"
+            f"<site_html>\n{some(sibling['html'].replace(SCHEME, 'https://'))}\n</site_html>")
     if around["inbound"]:
         parts.append("Pages that already link here, and the words they use:\n" + "\n".join(
             f"- {link['address']} ({link['title']}): \"{link['label']}\"" for link in around["inbound"]))
     if source:
         parts.append(f"The reader is arriving from {source['address']}, which says:\n"
-                     f"<previous_page>\n{read(source['html'])[1][:3000]}\n</previous_page>")
+                     f"<previous_page>\n{some(read(source['html'])[1][:3000])}\n</previous_page>")
     if around["pages"]:
-        parts.append("Pages that exist:\n" + "\n".join(f"- {p['address']}: {p['title']}" for p in around["pages"]))
+        parts.append("Pages that exist:\n" + "\n".join(f"- {p['address']}: {p['title']}" for p in some(around["pages"])))
     if discovered:
-        parts.append("Facts established by other pages:\n" + "\n".join(f"- {f['statement']}" for f in discovered))
+        parts.append("Facts established by other pages:\n" + "\n".join(f"- {f['statement']}" for f in some(discovered)))
     if complaints:
         parts.append("An earlier draft of this page contradicted canon. Do not repeat these mistakes:\n" + "\n".join(
             f"- {c['claim'] or 'In the page text'}: {c['reason']}" for c in complaints))

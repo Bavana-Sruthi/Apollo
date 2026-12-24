@@ -38,10 +38,12 @@ class Weaver:
                           source["title"] if source else ""])
         related = self.archive.discovered_facts(universe_id, about, address.partition("/")[0])
         system = prompts.system(universe, founding)
+        limit = self.model.max_prompt_chars
+        room = limit - len(system) if limit else None
 
         ruling = None
         for _ in range(2):  # one retry if the draft contradicts canon
-            prompt = prompts.request(address, around, related, source, ruling.rejected if ruling else [])
+            prompt = prompts.request(address, around, related, source, ruling.rejected if ruling else [], room)
             draft, model = self.model.ask("weaver", system, prompt, PageDraft)
             html = clean_html(draft.html, address)
             links, text = read(html)

@@ -10,7 +10,12 @@ const POLICY = "default-src 'none'; style-src 'unsafe-inline'";
 
 const ADVICE: Record<string, string> = {
   no_credentials:
-    "New pages are written by Claude, and NEXUS has no credentials for it. Add ANTHROPIC_API_KEY to the .env file, restart NEXUS, then try again. Pages already discovered still open.",
+    "NEXUS is set to a cloud model without credentials. Set MODEL_PROVIDER=ollama in the .env file to use a local one, then restart NEXUS.",
+  offline: "New pages are written on this computer by Ollama. Start it, then try again. Pages already discovered still open.",
+  model_missing: "Run that command once, then try again. Pages already discovered still open.",
+  out_of_memory: "Close some programs, or choose a smaller model in the .env file, then try again.",
+  timeout: "It may still be loading, or this computer may be busy. Try again in a moment.",
+  bad_answer: "Local models sometimes lose the thread. Trying again usually works.",
   spend_cap:
     "Pages already discovered still open. To write more today, raise DAILY_SPEND_CAP_USD in the .env file and restart NEXUS.",
   unreachable: "Start NEXUS, then try again.",

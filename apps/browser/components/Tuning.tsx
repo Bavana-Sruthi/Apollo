@@ -26,8 +26,8 @@ export default function Tuning({ address }: { address: string }) {
           Tuning in {address}
         </h2>
         <p className="mt-4 max-w-[52ch] text-xl">
-          Nobody from here has opened this page before. The first look can take a
-          minute. After that it stays as you found it.
+          Nobody from here has opened this page before. The first look can take
+          several minutes. After that it stays as you found it.
         </p>
       </div>
     </div>

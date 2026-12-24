@@ -1,103 +1,133 @@
-"""The only place that talks to Claude."""
+"""How the engines talk to a language model, whichever one it is.
+
+A provider turns one request into streamed text. Everything that should behave the
+same for all of them (validation, retries, the spend cap, the record of calls)
+happens here.
+"""
+import logging
+import time
+from collections.abc import Iterator
+from dataclasses import dataclass
 from decimal import Decimal
 from typing import Protocol, TypeVar
 
-import anthropic
 from pydantic import BaseModel, ValidationError
 
 from services.archive import Archive
 from services.settings import Settings
 
 T = TypeVar("T", bound=BaseModel)
-
-# USD per million tokens: input, 5-minute cache write, cache read, output.
-# https://platform.claude.com/docs/en/about-claude/pricing (December 2026)
-SONNET = ("2", "2.5", "0.1", "10")
-PRICES = {
-    "claude-sonnet-5-6": SONNET,
-    "claude-sonnet-5-5": SONNET,
-    "claude-sonnet-5": ("2", "2.5", "0.2", "10"),
-    "claude-haiku-5-5": ("0.1", "0.125", "0.01", "0.5"),
-    "claude-opus-5-6": ("4", "5", "0.2", "20"),
-}
-UNKNOWN_PRICE = ("10", "12.5", "1", "50")  # Overestimate, so the cap still holds.
+log = logging.getLogger("uvicorn.error")
 
 
 class ModelProblem(Exception):
     """A page could not be written. `code` is what the browser shows a message for."""
 
-    def __init__(self, code: str, message: str):
+    def __init__(self, code: str, message: str, retry: bool = False):
         super().__init__(message)
         self.code = code
+        self.retry = retry  # whether asking again could help
 
 
 class Model(Protocol):
+    """What the engines use."""
+
+    # Most characters of system and prompt together, or None if it is not a concern.
+    max_prompt_chars: int | None
+
     def ask(self, purpose: str, system: str, prompt: str, shape: type[T]) -> tuple[T, str]:
         """Returns the parsed answer and the name of the model that gave it."""
 
-
-def cost_of(model: str, usage) -> Decimal:
-    price = [Decimal(p) for p in PRICES.get(model, UNKNOWN_PRICE)]
-    tokens = (usage.input_tokens, usage.cache_creation_input_tokens or 0,
-              usage.cache_read_input_tokens or 0, usage.output_tokens)
-    return sum((n * p for n, p in zip(tokens, price)), Decimal(0)) / 1_000_000
+    def status(self) -> dict:
+        """Whether it can answer right now: {"state": "ready" | <problem code>, ...}"""
 
 
-class Claude:
-    def __init__(self, settings: Settings, archive: Archive):
-        self.settings = settings
+@dataclass
+class Request:
+    purpose: str  # "weaver" or "canon"
+    system: str
+    prompt: str
+    shape: type[BaseModel]
+
+
+@dataclass
+class Reply:
+    """Ends a provider's stream. Says what the call used, even if the text is no good."""
+
+    model: str
+    input_tokens: int
+    output_tokens: int
+    cost: Decimal = Decimal(0)
+    problem: ModelProblem | None = None
+
+
+class Provider(Protocol):
+    paid: bool
+    max_prompt_chars: int | None
+
+    def stream(self, request: Request) -> Iterator[str | Reply]:
+        """Yields the JSON answer piece by piece, then one Reply. Raises ModelProblem."""
+
+    def status(self) -> dict: ...
+
+
+class LanguageModel:
+    def __init__(self, provider: Provider, archive: Archive, attempts: int, daily_cap: Decimal, pause: float = 2):
+        self.provider = provider
         self.archive = archive
-        # With no key set, the SDK looks for an `ant auth login` profile.
-        self.client = anthropic.Anthropic(api_key=settings.anthropic_api_key or None)
+        self.attempts = attempts
+        self.daily_cap = daily_cap
+        self.pause = pause
+        self.max_prompt_chars = provider.max_prompt_chars
+
+    def status(self) -> dict:
+        return self.provider.status()
 
     def ask(self, purpose: str, system: str, prompt: str, shape: type[T]) -> tuple[T, str]:
-        cap = Decimal(str(self.settings.daily_spend_cap_usd))
-        if self.archive.spent_today() >= cap:
-            raise ModelProblem("spend_cap", f"Today's ${cap} spend cap is used up. It resets at 00:00 UTC.")
+        correction = ""
+        for attempt in range(1, self.attempts + 1):
+            try:
+                return self._once(Request(purpose, system, prompt + correction, shape))
+            except ModelProblem as problem:
+                log.warning("%s attempt %d/%d: %s", purpose, attempt, self.attempts, problem)
+                if not problem.retry or attempt == self.attempts:
+                    raise
+                if problem.code == "bad_answer":
+                    correction = f"\n\nYour previous answer could not be used. {problem} Answer again, correctly."
+                else:
+                    time.sleep(self.pause)
+        raise AssertionError("unreachable: attempts is at least 1")
 
-        writing = purpose == "weaver"
-        # A Sonnet request that is declined is retried server-side on the default
-        # fallback model. Haiku has no server-side fallback.
-        fallback = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"} if writing else {}
-        try:
-            with self.client.beta.messages.stream(
-                model=self.settings.weaver_model if writing else self.settings.canon_model,
-                max_tokens=32000 if writing else 8000,
-                system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-                messages=[{"role": "user", "content": prompt}],
-                output_config={
-                    "effort": "medium" if writing else "low",
-                    "format": {"type": "json_schema", "schema": anthropic.transform_schema(shape)},
-                },
-                **fallback,
-            ) as stream:
-                response = stream.get_final_message()
-        except anthropic.AuthenticationError as error:
-            raise ModelProblem("no_credentials", "The Anthropic API rejected the credentials.") from error
-        except anthropic.RateLimitError as error:
-            raise ModelProblem("busy", "The Anthropic API is rate limiting requests.") from error
-        except anthropic.APIStatusError as error:
-            raise ModelProblem("model_error", f"Anthropic API error {error.status_code}: {error.message}") from error
-        except anthropic.APIConnectionError as error:
-            raise ModelProblem("offline", "Could not reach the Anthropic API.") from error
-        except TypeError as error:
-            if "authentication method" not in str(error):
-                raise
-            raise ModelProblem("no_credentials", "No Anthropic credentials are configured.") from error
-
-        # Billed whether or not the answer is usable.
-        parts = [p for p in response.usage.iterations or [] if hasattr(p, "input_tokens")] or [response.usage]
+    def _once(self, request: Request) -> tuple[BaseModel, str]:
+        if self.provider.paid and self.archive.spent_today() >= self.daily_cap:
+            raise ModelProblem("spend_cap", f"Today's ${self.daily_cap} spend cap is used up. It resets at 00:00 UTC.")
+        text, reply = [], None
+        for piece in self.provider.stream(request):
+            if isinstance(piece, Reply):
+                reply = piece
+            else:
+                text.append(piece)
+        if reply is None:
+            raise ModelProblem("model_error", "The model stopped before it finished.", retry=True)
         self.archive.record_call(
-            purpose, response.model,
-            sum(p.input_tokens + (p.cache_creation_input_tokens or 0) + (p.cache_read_input_tokens or 0)
-                for p in parts),
-            sum(p.output_tokens for p in parts),
-            sum((cost_of(getattr(p, "model", None) or response.model, p) for p in parts), Decimal(0)))
-
-        if response.stop_reason != "end_turn":
-            raise ModelProblem("model_error", f"The model stopped early ({response.stop_reason}).")
-        text = next((b.text for b in reversed(response.content) if b.type == "text"), "")
+            request.purpose, reply.model, reply.input_tokens, reply.output_tokens, reply.cost)
+        if reply.problem:
+            raise reply.problem
         try:
-            return shape.model_validate_json(text), response.model
+            return request.shape.model_validate_json("".join(text)), reply.model
         except ValidationError as error:
-            raise ModelProblem("model_error", "The model's answer was malformed.") from error
+            wrong = "; ".join(f"{'.'.join(map(str, e['loc'])) or 'answer'}: {e['msg']}" for e in error.errors()[:3])
+            raise ModelProblem("bad_answer", f"The model's answer was malformed ({wrong}).", retry=True) from error
+
+
+def create_model(settings: Settings, archive: Archive) -> LanguageModel:
+    # Imported here so that a provider's own dependencies stay optional.
+    if settings.model_provider == "ollama":
+        from services.providers.ollama import Ollama as Chosen
+    else:
+        try:
+            from services.providers.claude import Claude as Chosen
+        except ModuleNotFoundError as error:
+            raise RuntimeError("MODEL_PROVIDER=anthropic needs `uv sync --extra anthropic`") from error
+    return LanguageModel(Chosen(settings), archive, settings.model_attempts,
+                         Decimal(str(settings.daily_spend_cap_usd)))

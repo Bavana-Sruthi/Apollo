@@ -10,10 +10,11 @@ from engines.weaver.engine import Weaver
 from services.address import BadAddress, normalize
 from services.archive import Archive
 from services.fake_model import FakeModel
-from services.llm import Claude, Model, ModelProblem
+from services.llm import Model, ModelProblem, create_model
 from services.settings import Settings, settings as default_settings
 
-STATUS = {"no_credentials": 503, "offline": 503, "busy": 503, "spend_cap": 429}
+STATUS = {"no_credentials": 503, "offline": 503, "model_missing": 503, "out_of_memory": 503, "busy": 503,
+          "timeout": 504, "spend_cap": 429}
 
 
 class Visit(BaseModel):
@@ -27,8 +28,8 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         archive.open()
-        app.state.weaver = Weaver(
-            archive, model or (FakeModel() if settings.nexus_fake_model else Claude(settings, archive)))
+        chosen = model or (FakeModel() if settings.nexus_fake_model else create_model(settings, archive))
+        app.state.weaver = Weaver(archive, chosen)
         yield
         archive.close()
 
@@ -53,7 +54,8 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     @app.get("/health")
     def health():
         archive.spent_today()
-        return {"status": "ok"}
+        # Saved pages open without a model, so a missing one is reported but is not a failure.
+        return {"status": "ok", "model": app.state.weaver.model.status()}
 
     @app.get("/universes")
     def universes():

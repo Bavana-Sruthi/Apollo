@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+**/.venv
+**/node_modules
+**/.next
+**/.next-e2e
+**/__pycache__
+**/.pytest_cache
