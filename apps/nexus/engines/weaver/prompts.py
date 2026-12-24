@@ -1,5 +1,8 @@
 from math import ceil
 
+from engines.canon.recall import relevant
+from engines.canon.rules import checks
+from engines.loom.theme import chance
 from services.sanitize import SCHEME, read
 
 CRAFT = """You write single web pages for the internet of a fictional world. The reader is \
@@ -103,3 +106,78 @@ def _request(address: str, around: dict, discovered: list[dict], source: dict | 
                  + (f" It shares only its look and navigation with {sibling['address']}. Its heading, text, tables "
                     "and claims must all be new, and go into the detail its own address promises." if sibling else ""))
     return "\n\n".join(parts)
+
+
+# For models that write only the words. Short, because a small GPU reads and writes slowly.
+
+WORDS = """You write the words of web pages for the internet of a fictional world. The reader is really \
+browsing it. Someone else does the design.
+- Write what would really be at the address: its purpose, its owner, its clutter. Finished copy only.
+- Be specific and dry. Invent new named people, exact prices, times and places.
+- Hide one odd thing worth finding: a grudge, an exception, a sad line in the small print.
+- 200 to 300 words in all. Mix block kinds. A text line is two or three full sentences.
+- Mention other sites by name inside your lines. Give links real addresses, inventing paths freely.
+- The laws and facts are true. Use them in passing, as locals would. Never explain or contradict them.
+- Never mention fiction, AI or universes."""
+
+HINTS = {
+    "ledger": "a table of terms or charges, a text, and a notice with small print that matters",
+    "reference": "texts under plain headings, a list, and a notice recording an edit dispute",
+    "stall": "a table of wares with columns for item, price and condition, a quote from a seller, and a notice",
+    "broadsheet": "a news text, a table of figures, a quote, and a short columnist's text with a grudge",
+    "board": "a posts block with five short replies that disagree, a second posts block, and a notice from a moderator",
+    "bureau": "a list of requirements, a table of fees or hours, and a notice with an absurd exception",
+    "diary": "two texts in the first person, a list, and a quote someone once said to the writer",
+    "placard": "texts describing what is on show, a table of hours or prices, and a notice",
+    "timetable": "a table of times and places, a text, and a notice about a disruption",
+}
+
+
+def words_system(universe: dict) -> str:
+    world = universe["genesis"]
+    return "\n".join([WORDS, "", f"THE WORLD: {universe['name']}. The year is {universe['year']}.", world["premise"].strip(),
+                      "", "Laws:", *(f"- {law}" for law in world["laws"]), "", "Voice:", world["voice"].strip()])
+
+
+def words_request(universe: dict, address: str, around: dict, facts: list[dict], source: dict | None,
+                  complaints: list[dict], layout: str | None, previous: list[dict] | None = None) -> str:
+    """`previous` is given for a new edition: the facts the page has already established."""
+    site, sibling, world = around["site"], around["sibling"], universe["genesis"]
+    labels = [link["label"] for link in around["inbound"]]
+    about = " ".join([address.replace("/", " ").replace("-", " ").replace(".", " "), *labels,
+                      site["description"] if site else ""])
+    parts = []
+    if site:
+        parts.append(f"Site: {site['name']}. {site['description']} {site['style_notes']}".strip())
+    if sibling:
+        parts.append(f"Its front page is already written: \"{sibling['title']}\". Do not repeat what is there.")
+    if around["inbound"]:
+        parts.append("Links that lead here: " + "; ".join(
+            f"\"{link['label']}\" on {link['address']}" for link in around["inbound"][:3]))
+    if source and (near := _near(read(source["html"])[1], labels)):
+        parts.append(f"The reader just read: \"{near}\"")
+    cast = [*(f"{i['name']}: {i['role']}" for i in world["institutions"]),
+            *(f"{p['name']}: {p['role']}" for p in world["people"])]
+    chosen = relevant(cast, about, 2)
+    chosen += [one for one in chance("cast", address).sample(cast, 2) if one not in chosen]
+    known = relevant([fact["statement"] for fact in facts], about, 9)
+    known += [line for line in checks(universe["id"]).get("always", []) if line not in known]
+    parts.append("True things that may be useful:\n" + "\n".join(f"- {line}" for line in [*known, *chosen]))
+    if around["others"]:
+        parts.append("Other sites: " + ", ".join(f"{s['host']} ({s['name']})" for s in around["others"][:8]))
+    if previous is not None:
+        parts.append("This is a new edition of an old page: new words, same purpose."
+                     + ("".join(f"\n- Still true: {fact['statement']}" for fact in previous)))
+    if complaints:
+        parts.append("Your last draft was wrong about these:\n" + "\n".join(f"- {c['reason']}" for c in complaints[:4]))
+    parts.append(f"Write the page at <address>{address}</address>"
+                 + ("." if site else ". Nobody has visited this site before, so decide what it is.")
+                 + (f" Good blocks for it: {HINTS[layout]}." if layout else "")
+                 + " Link to two other sites and to two more pages of this one.")
+    return "\n\n".join(parts)
+
+
+def _near(text: str, labels: list[str], reach: int = 160) -> str:
+    """The part of the previous page around the link that was followed."""
+    at = next((text.find(label) for label in labels if label and label in text), -1)
+    return text[max(0, at - reach):at + reach].strip() if at >= 0 else ""

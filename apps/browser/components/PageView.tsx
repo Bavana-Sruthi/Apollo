@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { NexusError, visit, type WebPage } from "@/lib/nexus";
+import { expectVisit, NexusError, visit, type WebPage, writeEdition } from "@/lib/nexus";
 import { type Entry, useSession } from "@/stores/session";
+import Editions from "./Editions";
 import Tuning from "./Tuning";
 
 const SCHEME = "elsewhere://";
+/** How long a pointer rests on a link before it counts as interest. */
+const REST = 250;
 const POLICY = "default-src 'none'; style-src 'unsafe-inline'";
 
 const ADVICE: Record<string, string> = {
@@ -31,15 +34,21 @@ export default function PageView({
   reality,
   entry,
   onHover,
+  editionsOpen,
+  closeEditions,
 }: {
   reality: string;
   entry: Entry;
   onHover: (address: string) => void;
+  editionsOpen: boolean;
+  closeEditions: () => void;
 }) {
   const { go, openTab, arrived } = useSession.getState();
   const [page, setPage] = useState<WebPage | null>(null);
   const [problem, setProblem] = useState<NexusError | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [rewriting, setRewriting] = useState(false);
+  const [failure, setFailure] = useState("");
   const { address, source } = entry;
 
   useEffect(() => {
@@ -85,7 +94,26 @@ export default function PageView({
       </div>
     );
   }
-  if (!page || !document) return <Tuning reality={reality} address={address} />;
+  if (!page || !document || rewriting)
+    return <Tuning reality={reality} address={address} again={rewriting} />;
+
+  function show(next: WebPage) {
+    setPage(next);
+    setFailure("");
+    arrived(reality, address, next.address, next.title);
+    closeEditions();
+  }
+
+  async function rewrite() {
+    setRewriting(true);
+    try {
+      show(await writeEdition(reality, page!.address, page!.edition));
+    } catch (error) {
+      setFailure(error instanceof NexusError ? error.message : "That did not work.");
+    } finally {
+      setRewriting(false);
+    }
+  }
 
   function wire(frame: HTMLIFrameElement) {
     const inside = frame.contentDocument;
@@ -109,21 +137,37 @@ export default function PageView({
     };
     inside.addEventListener("click", follow);
     inside.addEventListener("auxclick", follow);
+    let resting: ReturnType<typeof setTimeout> | undefined;
     const point = (event: Event) => {
       const href = linkAt(event)?.getAttribute("href") ?? "";
-      onHover(href.startsWith(SCHEME) ? href.slice(SCHEME.length) : "");
+      const target = href.startsWith(SCHEME) ? href.slice(SCHEME.length) : "";
+      onHover(target);
+      clearTimeout(resting);
+      if (target && target !== address)
+        resting = setTimeout(() => expectVisit(reality, target, address), REST);
     };
     inside.addEventListener("mouseover", point);
     inside.addEventListener("focusin", point);
   }
 
   return (
-    <iframe
-      title={page.title}
-      sandbox="allow-same-origin"
-      srcDoc={document}
-      className="block h-full w-full border-0 bg-white"
-      onLoad={(event) => wire(event.currentTarget)}
-    />
+    <>
+      <iframe
+        title={page.title}
+        sandbox="allow-same-origin"
+        srcDoc={document}
+        className="block h-full w-full border-0 bg-white"
+        onLoad={(event) => wire(event.currentTarget)}
+      />
+      {editionsOpen && (
+        <Editions
+          reality={reality}
+          page={page}
+          failure={failure}
+          onPage={show}
+          onRewrite={rewrite}
+        />
+      )}
+    </>
   );
 }

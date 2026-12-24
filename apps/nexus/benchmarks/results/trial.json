@@ -1,0 +1,56 @@
+[
+ {
+  "address": "dreambank.uni",
+  "seconds": 22.4,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 998,
+    "output_tokens": 750,
+    "seconds": 19.5
+   },
+   {
+    "purpose": "canon",
+    "input_tokens": 259,
+    "output_tokens": 91,
+    "seconds": 2.0
+   }
+  ],
+  "vram": 3111,
+  "ram": 1083,
+  "layout": "ledger",
+  "title": "Hesper & Daughters Dreambank",
+  "words": 304,
+  "links": 5,
+  "other_sites": 2,
+  "dropped": [],
+  "facts": [
+   "Bureau of Nightmare Disposal: price đ600."
+  ],
+  "text": "Hesper & Daughters Dreambank Front page Check your passbook Hesper & Daughters Dreambank Your dreams, your money, your sleep Dreambank Terms & Charges Drowse (dream minute): 1 drowse = 1 minute of ordinary dreaming Nightmare disposal: đ600 per nightmare (Bureau of Nightmare Disposal) Overdraft: 10 drowses per day Vial deposit: 2 drowses per vial Average sleeper yield: đ110 per night How We Work We accept dreams in vials, issue new vials, and manage nightmares. All transactions are recorded in your passbook. Teodor Quill signs every transaction as your waking proxy. Dr. Imre Halloway extracted the first dream in 2094, and we still honor that legacy. Nightmares are legal debt, not property, since 2158. They must be disposed of by a licensed absorber to end the debt. Small Print Matters Every dream is spent once. When you spend a dream, the original dreamer forgets it. Nightmares have negative value. Whoever holds one owes its worth until it is disposed of. Dreams cannot be manufactured. Every synthetic dream ever tried has come out blank. Nobody can extract a dream from themselves—it takes a second person, awa Dreams cannot be manufactured. Every synthetic dream ever tried has come out blank. Nobody can extract a dream from themselves—it takes a second person, awake. Also at your disposal See how dreams work Find a nightmare absorber Check your passbook Basil Threnody's nightmares The Bureau of Nightmare Disposal charges đ600 for an ordinary nightmare. This is why many call them expensive. Nightmares must be disposed of by a licensed absorber to avoid being a debt forever. A nightmare is only disposed of when the absorber dreams it to the end. Do not try to handle nightmares yourself—this is illegal and a Do not try to handle nightmares yourself—this is illegal and a serious risk to your mental health. Folio 888"
+ },
+ {
+  "address": "nightmarket.uni",
+  "seconds": 17.4,
+  "calls": [
+   {
+    "purpose": "weaver",
+    "input_tokens": 1004,
+    "output_tokens": 786,
+    "seconds": 16.8
+   }
+  ],
+  "vram": 3111,
+  "ram": 1083,
+  "layout": "stall",
+  "title": "Nightmarket",
+  "words": 199,
+  "links": 5,
+  "other_sites": 4,
+  "dropped": [],
+  "facts": [
+   "Second Thoughts: name Barge."
+  ],
+  "text": "Nightmarket Front page Nightmarket Where dreams go to die, and people buy them back. Wares on Display Nightmare of a Broken Bridge đ87 Sharp, unspooling Milk Dream (lasted 3 hours) đ210 Fragile, chipped Basil Threnody's Second Thoughts Barge đ1500 Full, no leaks A single drowse of quiet đ1.2 Unspooling Sellers' Words BASIL THRENODY: 'Nightmares don't rot. They just get colder.' (Barge: Second Thoughts, 2186-04-12 23:14:07) PRUDENCE AKINTOLA: 'Dreams are currency, not sentiment.' (Central Dream Reserve, 2186-04-12 23:15:01) Small Print 1. No refunds after a dream is spent. 2. Nightmares must be disposed of by the Bureau of Nightmare Disposal. 3. Dreams from under sixteen are illegal. 4. The first extracted dream was about a staircase. 5. One drowse = 1 minute of ordinary dreaming. 6. A loaf of bread costs about đ3. 7. Prudence Akintola is Governor of the CDR. Warning: Spent dreams are forgotten. Never buy a dream you don't want to lose. Recent Transactions Jasper Rook: 'Bought a staircase dream from a barge. It felt real.' 2186-04-12 23:14:07 Mira Voss: 'Sold a nightmare of a broken bridge for đ87. It's the first time I've gotten a good price.' 2186-04-12 23:15:01 Other alleys Dreambank Sleepedia Dreamwatch Insomnia Club"
+ }
+]

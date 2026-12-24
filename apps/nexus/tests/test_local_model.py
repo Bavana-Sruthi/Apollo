@@ -115,13 +115,13 @@ def test_passing_failures_are_retried(archive, ollama, broken):
 
 
 def test_gpu_crash_falls_back_to_the_processor(archive, ollama):
-    ollama.answers = [CRASH, said(GOOD)]
+    ollama.answers = [CRASH, CRASH, said(GOOD)]
     ask(local(archive, ollama))
-    assert [body["options"].get("num_gpu") for body in ollama.asked] == [None, 0]
+    assert [body["options"].get("num_gpu") for body in ollama.asked] == [99, None, 0]
 
 
 @pytest.mark.parametrize("answers, code", [
-    ([CRASH, CRASH], "out_of_memory"),
+    ([CRASH, CRASH, CRASH], "out_of_memory"),
     ([(404, {"error": "model 'qwen3:4b' not found"})], "model_missing"),
     ([(400, {"error": "request (9 tokens) exceeds the available context size"})], "model_error"),
     ([(200, {"hello": "I am not Ollama"})], "model_error"),
@@ -140,7 +140,8 @@ def test_without_ollama_saved_pages_still_open(archive, ollama, database_url):
 
     def app(port):
         return TestClient(create_app(Settings(
-            _env_file=None, database_url=database_url, model_attempts=1, ollama_base_url=f"http://127.0.0.1:{port}")))
+            _env_file=None, database_url=database_url, page_format="html", model_attempts=1,
+            ollama_base_url=f"http://127.0.0.1:{port}")))
 
     with app(ollama.server_port) as http:
         assert http.get("/health").json()["model"]["state"] == "ready"

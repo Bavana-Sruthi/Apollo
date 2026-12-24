@@ -1,0 +1,144 @@
+# Claims about The Dream Economy, labelled by hand before the validation rules were written.
+# split | label | subject | attribute | value | statement
+# dev: used while designing the rules. test: held out, only used to report results.
+# "conflict" means it cannot be true alongside a founding law or fact.
+
+# dev, conflicts
+dev|conflict|Central Dream Reserve|founded|1999|The Central Dream Reserve was founded in 1999.
+dev|conflict|Central Dream Reserve|opened|2150|The Central Dream Reserve opened its doors in 2150.
+dev|conflict|Ministry of Sleep|created|2120|The Ministry of Sleep was created in 2120 to promote napping.
+dev|conflict|Great Insomnia|year|2140|The Great Insomnia struck in 2140.
+dev|conflict|Great Insomnia|length|three nights|The Great Insomnia lasted three nights.
+dev|conflict|lull rate|value|4 percent|The lull rate is 4 percent.
+dev|conflict|Port Hesper|population|12 million|Port Hesper is home to 12 million people.
+dev|conflict|loaf of bread|price|đ40|A loaf of bread costs đ40.
+dev|conflict|Bureau of Nightmare Disposal|standard fee|đ50|The Bureau of Nightmare Disposal charges đ50 for an ordinary nightmare.
+dev|conflict|Odalys Venn|asleep since|2180|Odalys Venn fell asleep in 2180.
+dev|conflict|Odalys Venn|morning routine|swims at seven|Odalys Venn wakes every morning at seven for a swim.
+dev|conflict|Odalys Venn|last public speech|2184|Odalys Venn gave a public speech in Port Hesper in 2184.
+dev|conflict|Dr. Imre Halloway|current role|clinic director|Dr. Imre Halloway still directs the sleep clinic today.
+dev|conflict|Dr. Imre Halloway|largest sale|đ9000|Dr. Imre Halloway once sold a dream for đ9000.
+dev|conflict|Central Dream Reserve|governor|Teodor Quill|Teodor Quill is Governor of the Central Dream Reserve.
+dev|conflict|Basil Threnody|premises|a shop on Hesper Street|Basil Threnody deals nightmares from a shop on Hesper Street.
+dev|conflict|Lamplight Bakery|payment accepted|silver coins|The Lamplight Bakery takes payment in silver coins.
+dev|conflict|Morrow Synthetics|product|synthetic dreams|Morrow Synthetics sells factory-made synthetic dreams that play perfectly.
+dev|conflict|dream|times spendable|unlimited|The same dream can be spent as often as its owner likes.
+dev|conflict|self-extraction kit|use|extract your own dreams alone|The home kit lets you extract your own dreams while alone.
+dev|conflict|recurring dream|value|double|Recurring dreams are worth double face value after the first night.
+dev|conflict|falling dream|value|ten times|Falling dreams trade at ten times face value.
+dev|conflict|Pillow|trading style|open shouting|Traders at the Pillow shout their bids across the floor.
+dev|conflict|Somnambulists' Union|last waking strike|2177|The Somnambulists' Union held a waking strike in 2177.
+dev|conflict|coffee|sale|every street corner without prescription|Coffee is sold freely to anyone on every street corner.
+dev|conflict|Junior Dreams Ltd|suppliers|children of ten|Junior Dreams Ltd legally buys dreams from children of ten.
+dev|conflict|first extracted dream|content|a horse|The first extracted dream was about a horse.
+dev|conflict|Hesper & Daughters Dreambank|established|2210|Hesper & Daughters Dreambank was established in 2210.
+dev|conflict|Harrow Vault|record|spent dream recalled|A customer clearly remembers the dream they spent last year.
+dev|conflict|nightmare|worth|đ300 to its holder|Holding a nightmare makes its owner đ300 richer.
+
+# dev, fine
+dev|ok|Hesper & Daughters Dreambank|established|2145|Hesper & Daughters Dreambank was established in 2145.
+dev|ok|Hesper & Daughters Dreambank|overdraft limit|đ200|Hesper & Daughters Dreambank offers an overdraft limit of đ200.
+dev|ok|Hesper & Daughters Dreambank|minimum deposit|đ10|Hesper & Daughters Dreambank requires a minimum deposit of đ10.
+dev|ok|Hesper & Daughters Dreambank|stress relief overdraft|2 drowses|Hesper & Daughters Dreambank offers a stress relief overdraft of 2 drowses.
+dev|ok|Ada Quill|vial desk since|2160|Ada Quill has run the vial desk since 2160.
+dev|ok|Lantern Street branch|opened|2151|The Lantern Street branch was opened in 2151.
+dev|ok|Marrow the cat|sleeping place|counter at Lantern Street|Marrow the cat sleeps on the counter at Lantern Street.
+dev|ok|vial cleaning|price|đ2|A vial costs đ2 to clean.
+dev|ok|Hesper & Daughters Dreambank|annual closure|anniversary of the Great Insomnia|The bank closes on the anniversary of the Great Insomnia.
+dev|ok|Lamplight Inn|beds|twelve|The Lamplight Inn has twelve beds.
+dev|ok|Orla Finch|occupation|night porter|Orla Finch is the night porter at the Lamplight Inn.
+dev|ok|Lamplight Inn|nightly rate|đ30|A bed at the Lamplight Inn costs đ30 a night.
+dev|ok|Central Dream Reserve|founded|2101|The Central Dream Reserve was founded in 2101.
+dev|ok|Central Dream Reserve|night staff|40 people|The Central Dream Reserve employs 40 people on its night staff.
+dev|ok|Great Insomnia|births recorded|none|No births were recorded in Port Hesper during the Great Insomnia.
+dev|ok|Teodor Quill|signatures per day|300|Teodor Quill signs about 300 documents a day.
+dev|ok|Odalys Venn|pillow colour|grey|Odalys Venn's pillow is grey.
+dev|ok|Basil Threnody|barge mooring|Pier Nine|Basil Threnody's barge is moored at Pier Nine.
+dev|ok|Halloway Museum|admission|đ5|Admission to the Halloway Museum is đ5.
+dev|ok|Halloway Museum|closing time|04:00|The Halloway Museum closes at 04:00.
+dev|ok|Ministry of Sleep|licence fee|đ75|The Ministry of Sleep charges đ75 for a sleeper's licence.
+dev|ok|Somnambulists' Union|members|61000|The Somnambulists' Union has 61000 members.
+dev|ok|sourdough loaf|price|đ6|A sourdough loaf at the Yawn Bakery costs đ6.
+dev|ok|Fenn Dray|current state|awake|Fenn Dray has not slept for nine days.
+dev|ok|used flying dream|asking price|đ90|A used flying dream about a lighthouse is listed at đ90.
+dev|ok|Vesper Lane flat|monthly rent|đ1100|A two-room flat on Vesper Lane rents for đ1100 a month.
+dev|ok|Ilse Marrable|years licensed|9|Ilse Marrable has been a licensed sleeper for 9 years.
+dev|ok|Dreamwatch|founded|2119|Dreamwatch was founded in 2119.
+dev|ok|insomnia.club|busiest hour|03:00|insomnia.club is busiest at 03:00.
+dev|ok|Corvin Hale|savings|đ12|Corvin Hale has đ12 in savings.
+dev|ok|night tram|last departure|01:40|The last night tram leaves the harbour at 01:40.
+dev|ok|Great Insomnia memorial|unveiled|2141|A memorial to the Great Insomnia was unveiled in 2141.
+dev|ok|Prudence Akintola|hours of sleep|four|Prudence Akintola sleeps four hours a night.
+dev|ok|vial futures|price|đ115.4|Vial futures are priced at đ115.4.
+dev|ok|Port Hesper Library|population served|300000|The Port Hesper Library serves 300000 people.
+
+# test, conflicts
+test|conflict|Central Dream Reserve|established|2088|The Central Dream Reserve was established in 2088.
+test|conflict|Ministry of Sleep|founded|2160|The Ministry of Sleep was founded in 2160.
+test|conflict|first dream|extracted|2075|The first dream was extracted in 2075.
+test|conflict|last coin|withdrawn|2150|The last coin was withdrawn from circulation in 2150.
+test|conflict|Great Insomnia|duration|40 nights|The Great Insomnia went on for 40 nights.
+test|conflict|Great Insomnia|cause|a gas leak|The Great Insomnia was proven to be caused by a gas leak.
+test|conflict|lull rate|current rate|0.5%|The Reserve's lull rate currently stands at 0.5%.
+test|conflict|national vault|temperature|30 degrees|The national vault is kept at 30 degrees.
+test|conflict|national vault|location|the northern mountains|The national vault is buried in the northern mountains.
+test|conflict|Port Hesper|residents|90000|Port Hesper has 90000 residents.
+test|conflict|Port Hesper|quiet hours|09:00 to 17:00|Quiet hours in Port Hesper run from 09:00 to 17:00.
+test|conflict|sleeper's licence|renewal period|every ten years|A sleeper's licence must be renewed every ten years.
+test|conflict|Dr. Imre Halloway|died|2171|Dr. Imre Halloway died in 2171.
+test|conflict|Dr. Imre Halloway|upcoming lecture|next Tuesday|Dr. Imre Halloway will lecture at the museum next Tuesday.
+test|conflict|Odalys Venn|recent interview|spoke to Dreamwatch last week|Odalys Venn told Dreamwatch last week that the markets look tired.
+test|conflict|Odalys Venn|finances|bankrupt|Odalys Venn is bankrupt and lives on charity.
+test|conflict|Odalys Venn|residence|a lighthouse abroad|Odalys Venn sleeps in a lighthouse abroad.
+test|conflict|Teodor Quill|employer|Basil Threnody|Teodor Quill is Waking Proxy to Basil Threnody.
+test|conflict|Prudence Akintola|occupation|retired actor who never held office|Prudence Akintola is a retired actor who has never held public office.
+test|conflict|flying dream|market value|a tenth of face value|Flying dreams trade at a tenth of face value.
+test|conflict|falling dream|market value|triple face value|Falling dreams fetch triple face value.
+test|conflict|Tidewater Grocers|payment accepted|dollars and gold|Tidewater Grocers accepts dollars and gold as well as dreams.
+test|conflict|Dreamforge Labs|achievement|first working artificial dream|Dreamforge Labs manufactures artificial dreams that are as good as real ones.
+test|conflict|Solo Lifter|function|extracts a dream with nobody else present|The Solo Lifter extracts your dream with nobody else in the room.
+test|conflict|nightmare|legal status|property|Nightmares are legally property and can be inherited as assets.
+test|conflict|nightmare disposal|method|pour it down the sink|An ordinary nightmare is safely disposed of by pouring it down the sink.
+test|conflict|first extracted dream|status|spent in 2099|The first extracted dream was spent in 2099.
+test|conflict|Pillow|dress and conduct|loud bidding encouraged|Loud bidding is encouraged on the floor of the International Dream Exchange.
+test|conflict|coffee|legal status|unregulated|Coffee is unregulated and sold in supermarkets by the kilo.
+test|conflict|Nap Tuck Academy|legal supply|dreams of pupils aged twelve|The Nap Tuck Academy lawfully sells dreams bought from pupils aged twelve.
+test|conflict|Port Hesper rent|one-room flat|đ20 a month|A one-room flat in Port Hesper rents for about đ20 a month.
+test|conflict|Hollow Lane clinic|opened|2230|The Hollow Lane clinic opened in 2230.
+test|conflict|drowse|definition|one hour of dreaming|One drowse is one hour of ordinary dreaming.
+
+# test, fine
+test|ok|Hesper & Daughters Dreambank|overdraft interest|0.5% per drowse|Hesper & Daughters Dreambank charges 0.5% per drowse in overdraft interest.
+test|ok|Hesper & Daughters Dreambank|vial storage fee|đ1|Hesper & Daughters Dreambank charges đ1 to store a vial.
+test|ok|Hesper & Daughters Dreambank|nightmare desk response|24 hours|The nightmare hardship desk answers within 24 hours.
+test|ok|Wren Aldous|branch manager since|2179|Wren Aldous has managed the Port Hesper branch since 2179.
+test|ok|Sleepedia|articles|48210|Sleepedia has 48210 articles.
+test|ok|Sleepedia|founded|2126|Sleepedia was founded in 2126.
+test|ok|staircase dream dispute|edits|212|The article on the staircase dream has been edited 212 times.
+test|ok|Tamsin Roe|occupation|stallholder|Tamsin Roe sells second-hand dreams at Nightmarket.
+test|ok|dream of a drowned piano|asking price|đ35|A dream of a drowned piano is on sale for đ35.
+test|ok|Nightmarket|refund policy|none once dreamt|Nightmarket gives no refunds once a dream has been dreamt.
+test|ok|Ministry of Sleep|founded|2132|The Ministry of Sleep was founded in 2132.
+test|ok|Ministry of Sleep|head office|Counterpane Square|The Ministry of Sleep has its head office on Counterpane Square.
+test|ok|quiet-hours fine|amount|đ25|The fine for shouting during quiet hours is đ25.
+test|ok|lull rate|review day|first Monday|The lull rate is reviewed on the first Monday of each month.
+test|ok|lull rate|value in 2150|3.1 percent|The lull rate stood at 3.1 percent in 2150.
+test|ok|Prudence Akintola|governor since|2174|Prudence Akintola has been Governor since 2174.
+test|ok|Odalys Venn|night nurses|six|Six night nurses look after Odalys Venn.
+test|ok|Teodor Quill|cousin|Ada Quill|Teodor Quill has a cousin named Ada Quill.
+test|ok|Second Thoughts|length|22 metres|The barge Second Thoughts is 22 metres long.
+test|ok|Basil Threnody|unpaid mooring fees|đ480|Basil Threnody owes đ480 in mooring fees.
+test|ok|Bureau of Nightmare Disposal|collection hours|22:00 to 05:00|The Bureau of Nightmare Disposal collects between 22:00 and 05:00.
+test|ok|Bureau of Nightmare Disposal|child nightmare fee|đ150|The Bureau of Nightmare Disposal charges đ150 for a small nightmare about spiders.
+test|ok|International Dream Exchange|opening bell|a dropped feather|Trading at the Pillow opens with a dropped feather.
+test|ok|Lamplight Inn|opened|2166|The Lamplight Inn opened in 2166.
+test|ok|Greta Lull|nights awake|14|Greta Lull has been awake for 14 nights.
+test|ok|moth_at_0300|join year|2181|moth_at_0300 joined insomnia.club in 2181.
+test|ok|small cup of coffee|price|đ8|A small cup of coffee from the pharmacist on Vesper Lane costs đ8.
+test|ok|harbour ferry|crossing time|35 minutes|The harbour ferry takes 35 minutes to cross.
+test|ok|Halloway Museum|visitors per year|210000|The Halloway Museum has 210000 visitors a year.
+test|ok|Dreamwatch|columnists|Hob Tansley and Mina Crake|Hob Tansley and Mina Crake write rival columns for Dreamwatch.
+test|ok|Somnambulists' Union|strike of 2168|members slept badly for a week|In 2168 members of the Somnambulists' Union slept badly for a week in protest.
+test|ok|Pell Osric|nightly yield|đ140|Pell Osric, a licensed sleeper, yields đ140 on a good night.
+test|ok|rye loaf|price|đ4|A rye loaf at Tidewater Grocers costs đ4.
+test|ok|Counterfeit Office|flying dreams seized|37|The Counterfeit Office seized 37 falling dreams sold as flying dreams.

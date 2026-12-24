@@ -1,0 +1,49 @@
+# Checks CANON can make in U-00001 without asking a model. Read from disk, never stored,
+# so they can be improved without touching the universe itself.
+
+# Other names for the subjects of founding facts.
+aliases:
+  Central Dream Reserve: [Reserve, the Reserve]
+  International Dream Exchange: [Pillow, the Pillow]
+  Imre Halloway: [Dr. Imre Halloway, Doctor Halloway, Halloway]
+  Prudence Akintola: [Governor Prudence Akintola, Governor Akintola]
+  dream: [first dream]
+  sleeper's licence: [professional sleeper's licence]
+  Port Hesper rent: [one-room flat in Port Hesper]
+
+# What every page needs to get right, whatever it is about. These are founding facts.
+always:
+  - Prices are written with the symbol đ before the number, as in đ40.
+  - A loaf of bread costs about đ3.
+  - A licensed professional sleeper yields about đ110 on an average night.
+
+# Things nobody in this world can do or have. `unless` marks sentences that say so themselves.
+impossible:
+  - when: '\b(coins?|cash|dollars?|euros?|banknotes?|gold|credit cards?)\b'
+    unless: '\b(last coin|withdrawn|buried|museum|no|not|never|nobody|old|before 2109|until 2109|refus\w+|gold(en)? (leaf|letter\w*|frame\w*|thread\w*|colou?r\w*))\b'
+    law: Dreams are legal tender. There is no other currency.
+  - when: '\b(synthetic|artificial|factory-made|man-made|manufactured|lab-grown)\b.{0,30}\bdreams?\b'
+    unless: '\b(blank|no|not|never|cannot|fail\w*|fake|fraud\w*|illegal|counterfeit|warning|ban\w*)\b'
+    law: Dreams cannot be manufactured. Every synthetic dream ever tried has come out blank.
+  - when: '\bextract\w*\b.{0,40}\b(your own|their own|yourself|themselves|himself|herself|alone|by yourself|nobody else)\b'
+    unless: '\b(no|not|never|cannot|nobody can|impossible|illegal|warning)\b'
+    law: Nobody can extract a dream from themselves. It takes a second person, awake.
+  - when: '\b(spen[dt]|used?)\b.{0,40}\b(twice|many times|as often as|again and again|unlimited|repeatedly)\b'
+    unless: '\b(no|not|never|cannot|nobody|fraud\w*|illegal|accused)\b'
+    law: A dream can be spent once.
+  - when: '\b(dreams?)\b.{0,60}\b(from|of)\b.{0,20}\b(child(ren)?|pupils?|minors?|infants?|babies)\b'
+    unless: '\b(illegal|no|not|never|ban\w*|prohibit\w*|fined?|arrest\w*|over sixteen|about)\b'
+    law: Buying dreams from anyone under sixteen is illegal.
+
+# What someone's condition rules out. Years after `since` count, and so does the present tense.
+conditions:
+  - who: Odalys Venn
+    since: 2172
+    cannot: '\b(wakes?|woke|awoke|said|says|told|spoke|speaks|signed|signs|visit\w*|attend\w*|announc\w*|gave|walks?|swims?|dined|wrote|writes)\b'
+    unless: '\b(proxy|before 2172|on (their|her|his) behalf|asleep|has not|never|if|when)\b'
+    law: Odalys Venn has been asleep since 2172.
+  - who: Imre Halloway
+    since: 2140
+    cannot: '\b(is|directs|says|works|lives|teaches|still|today|will|tomorrow|next)\b'
+    unless: '\b(museum|named|named after|portrait|statue|remembered|grave|buried|is on display|is held)\b'
+    law: Dr. Imre Halloway died in 2140.

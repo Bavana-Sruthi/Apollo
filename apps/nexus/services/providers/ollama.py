@@ -16,13 +16,19 @@ def describe(shape: type[BaseModel]) -> str:
     def fields(node: dict, indent: str) -> list[str]:
         lines = []
         for name, field in node["properties"].items():
-            lines.append(f"{indent}- {name}: {field.get('description') or field['type']}")
+            about = field.get("description") or " or ".join(field.get("enum", [])) or field["type"]
+            lines.append(f"{indent}- {name}: {about}" + _amount(field))
             item = field.get("items", {}).get("$ref")
             if item:
                 lines += fields(schema["$defs"][item.rsplit("/", 1)[1]], indent + "  ")
         return lines
 
     return "Answer with one JSON object with these fields:\n" + "\n".join(fields(schema, ""))
+
+
+def _amount(field: dict) -> str:
+    least, most = field.get("minItems"), field.get("maxItems")
+    return f" ({least or 0} to {most})" if most else ""
 
 
 class Ollama:
@@ -37,6 +43,8 @@ class Ollama:
         self.max_output = {"weaver": self.context * 3 // 8, "canon": self.context // 8}
         # About 4 characters per token in prose, nearer 3 in HTML.
         self.max_prompt_chars = (self.context - self.max_output["weaver"]) * 3
+        self.layers = {"num_gpu": settings.ollama_gpu_layers}
+        self.keep_alive = settings.ollama_keep_alive
         self.silence = settings.ollama_timeout_seconds
         self.url = settings.ollama_base_url.rstrip("/")
         # The read timeout is for silence between pieces, which includes loading the model.
@@ -44,19 +52,19 @@ class Ollama:
                                    timeout=httpx.Timeout(self.silence, connect=5))
 
     def stream(self, request: Request) -> Iterator[str | Reply]:
-        started = False
-        try:
-            for piece in self._chat(request, {}):
-                started = True
-                yield piece
-        except _RunnerCrashed as crash:
-            if started:
-                raise
-            # Usually too little memory for the GPU. The processor is slower but needs less.
+        # A crash is usually too little memory for the GPU, so each step asks less of it.
+        for layers in (self.layers, {}, {"num_gpu": 0}):
+            started = False
             try:
-                yield from self._chat(request, {"num_gpu": 0})
+                for piece in self._chat(request, layers):
+                    started = True
+                    yield piece
+                return
             except _RunnerCrashed:
-                raise crash from None
+                if started or layers == {"num_gpu": 0}:
+                    raise
+                if layers:
+                    self.layers = {}  # it will not fit next time either
 
     def _chat(self, request: Request, options: dict) -> Iterator[str | Reply]:
         model = self.models[request.purpose]
@@ -68,6 +76,7 @@ class Ollama:
             "think": False,
             # Without this, Ollama quietly drops the start of a prompt that is too long.
             "truncate": False,
+            "keep_alive": self.keep_alive,
             "options": {"num_ctx": self.context, "num_predict": self.max_output[request.purpose], **options},
         }
         try:
