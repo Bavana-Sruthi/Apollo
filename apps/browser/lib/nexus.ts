@@ -1,3 +1,5 @@
+import { create } from "zustand";
+
 const NEXUS = process.env.NEXT_PUBLIC_NEXUS_URL ?? "http://localhost:8000";
 
 export type Reality = {
@@ -73,6 +75,36 @@ export const getReality = (id: string) =>
 export const getHistory = (id: string) =>
   call<HistoryEntry[]>(`/universes/${id}/history`);
 
+export type Progress = {
+  stage: "waiting" | "weaver" | "canon";
+  characters: number;
+};
+
+/** How far along the pages being written are, by `${reality} ${address}`. */
+export const useProgress = create<Record<string, Progress | undefined>>()(
+  () => ({}),
+);
+
+/** NEXUS answers within seconds, so a page that takes minutes is asked for repeatedly. */
+async function fetchPage(id: string, address: string, source?: string) {
+  let dropped = 0;
+  for (;;) {
+    try {
+      const answer = await call<WebPage | { writing: Progress }>(
+        `/universes/${id}/visit`,
+        { address, source },
+      );
+      if (!("writing" in answer)) return answer;
+      dropped = 0;
+      useProgress.setState({ [`${id} ${address}`]: answer.writing });
+    } catch (error) {
+      const lost = error instanceof NexusError && error.code === "unreachable";
+      if (!lost || ++dropped > 3) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  }
+}
+
 const underway = new Map<string, Promise<WebPage>>();
 
 /** Joins an identical visit already in flight, so it is only recorded once. */
@@ -80,10 +112,10 @@ export function visit(id: string, address: string, source?: string) {
   const key = `${id} ${address}`;
   let request = underway.get(key);
   if (!request) {
-    request = call<WebPage>(`/universes/${id}/visit`, {
-      address,
-      source,
-    }).finally(() => underway.delete(key));
+    request = fetchPage(id, address, source).finally(() => {
+      underway.delete(key);
+      useProgress.setState({ [key]: undefined });
+    });
     underway.set(key, request);
   }
   return request;

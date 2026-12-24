@@ -85,7 +85,7 @@ export default function PageView({
       </div>
     );
   }
-  if (!page || !document) return <Tuning address={address} />;
+  if (!page || !document) return <Tuning reality={reality} address={address} />;
 
   function wire(frame: HTMLIFrameElement) {
     const inside = frame.contentDocument;

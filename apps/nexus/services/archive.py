@@ -146,6 +146,9 @@ class Archive:
                     """SELECT p.address, p.title, l.label FROM links l JOIN pages p ON p.id = l.page_id
                        WHERE p.universe_id = %s AND l.target_address = %s ORDER BY p.id LIMIT 8""",
                     (universe_id, address)).fetchall(),
+                "others": db.execute(
+                    """SELECT host, name, description FROM sites WHERE universe_id = %s AND host <> %s
+                       ORDER BY id LIMIT 12""", (universe_id, host)).fetchall(),
                 "pages": db.execute(
                     """SELECT address, title FROM pages WHERE universe_id = %s ORDER BY id DESC LIMIT 40""",
                     (universe_id,)).fetchall(),

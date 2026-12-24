@@ -20,6 +20,8 @@ class PageDraft(BaseModel):
 class Conflict(BaseModel):
     claim: int = Field(description="Number of the claim at fault, or -1 if it is in the page text only")
     reason: str = Field(description="What it says and which law or fact it contradicts, in one sentence")
+    # Small models list claims only to clear them, so the decision is asked for after the reason.
+    contradicts: bool = Field(description="true if both cannot be true, false if they can")
 
 
 class Verdict(BaseModel):

@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     # Only used by the optional anthropic provider.
     anthropic_api_key: str = ""
     daily_spend_cap_usd: float = 1.00
+    # How long a request waits for a page before answering with its progress.
+    visit_wait_seconds: float = 10
     browser_origin: str = "http://localhost:3000"
     # Test runs only: writes placeholder pages without calling a model.
     nexus_fake_model: bool = False

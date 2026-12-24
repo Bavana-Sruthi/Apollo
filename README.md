@@ -39,6 +39,9 @@ Set in `.env`, then restart NEXUS:
   the same model for both avoids reloading it.
 - `OLLAMA_NUM_CTX` is how much of the world the model sees. WEAVER trims what it
   sends to fit.
+- A 4B model is a weak CANON judge. In tests it caught all 13 planted
+  contradictions, but also rejected 9 of 20 harmless claims. The page is
+  still saved; those claims just do not become canon.
 - If the GPU runs out of memory while loading, NEXUS runs that request on the
   processor instead, which is slower.
 
@@ -61,7 +64,8 @@ already running on port 8000 first.
 1. The browser asks NEXUS (`apps/nexus/api`) to visit an address.
 2. If ARCHIVE (`services/archive.py`, PostgreSQL) has the page, it is returned.
 3. Otherwise WEAVER (`engines/weaver`) writes it from the universe's canon, the
-   linking page, and what other pages have said.
+   linking page, and what other pages have said. This happens in the background,
+   one page at a time, while the browser keeps asking and shows the progress.
 4. The HTML and CSS are sanitized. No scripts, forms or external files survive.
 5. CANON (`engines/canon`) checks it, by rule and then by model. A conflict gets
    one rewrite. Claims still in conflict are not added to canon, though the page's

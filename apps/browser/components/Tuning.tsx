@@ -1,4 +1,22 @@
-export default function Tuning({ address }: { address: string }) {
+import { type Progress, useProgress } from "@/lib/nexus";
+
+function describe(progress?: Progress) {
+  if (!progress) return "Listening.";
+  if (progress.stage === "waiting") return "Another page is coming in first.";
+  if (progress.stage === "canon") return "Checking it against what is known.";
+  return progress.characters
+    ? `${progress.characters.toLocaleString("en")} characters received.`
+    : "Listening.";
+}
+
+export default function Tuning({
+  reality,
+  address,
+}: {
+  reality: string;
+  address: string;
+}) {
+  const progress = useProgress((all) => all[`${reality} ${address}`]);
   return (
     <div
       role="status"
@@ -29,6 +47,7 @@ export default function Tuning({ address }: { address: string }) {
           Nobody from here has opened this page before. The first look can take
           several minutes. After that it stays as you found it.
         </p>
+        <p className="mt-4 text-xl italic">{describe(progress)}</p>
       </div>
     </div>
   );

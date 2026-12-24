@@ -10,6 +10,7 @@ HOSTS = ["dreambank.uni", "sleepedia.uni", "nightmarket.uni", "dreamwatch.uni"]
 
 class FakeModel:
     max_prompt_chars = None
+    progress = {"stage": "weaver", "characters": 0}
 
     def status(self):
         return {"provider": "fake", "state": "ready"}

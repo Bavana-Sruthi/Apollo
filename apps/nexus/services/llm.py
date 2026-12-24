@@ -34,6 +34,8 @@ class Model(Protocol):
 
     # Most characters of system and prompt together, or None if it is not a concern.
     max_prompt_chars: int | None
+    # What the current call is for, and how much of its answer has arrived.
+    progress: dict
 
     def ask(self, purpose: str, system: str, prompt: str, shape: type[T]) -> tuple[T, str]:
         """Returns the parsed answer and the name of the model that gave it."""
@@ -79,6 +81,7 @@ class LanguageModel:
         self.daily_cap = daily_cap
         self.pause = pause
         self.max_prompt_chars = provider.max_prompt_chars
+        self.progress = {"stage": "weaver", "characters": 0}
 
     def status(self) -> dict:
         return self.provider.status()
@@ -102,11 +105,13 @@ class LanguageModel:
         if self.provider.paid and self.archive.spent_today() >= self.daily_cap:
             raise ModelProblem("spend_cap", f"Today's ${self.daily_cap} spend cap is used up. It resets at 00:00 UTC.")
         text, reply = [], None
+        self.progress = {"stage": request.purpose, "characters": 0}
         for piece in self.provider.stream(request):
             if isinstance(piece, Reply):
                 reply = piece
             else:
                 text.append(piece)
+                self.progress["characters"] += len(piece)
         if reply is None:
             raise ModelProblem("model_error", "The model stopped before it finished.", retry=True)
         self.archive.record_call(

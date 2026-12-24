@@ -95,4 +95,11 @@ def _request(address: str, around: dict, discovered: list[dict], source: dict | 
     if complaints:
         parts.append("An earlier draft of this page contradicted canon. Do not repeat these mistakes:\n" + "\n".join(
             f"- {c['claim'] or 'In the page text'}: {c['reason']}" for c in complaints))
+    if around["others"]:
+        parts.append("Other sites on this internet that you can link to:\n" + "\n".join(
+            f"- https://{s['host']} ({s['name']}): {s['description']}" for s in around["others"]))
+    # Last, because small models follow what they read last.
+    parts.append(f"Now write {address}, with links to at least two other sites inside its text."
+                 + (f" It shares only its look and navigation with {sibling['address']}. Its heading, text, tables "
+                    "and claims must all be new, and go into the detail its own address promises." if sibling else ""))
     return "\n\n".join(parts)

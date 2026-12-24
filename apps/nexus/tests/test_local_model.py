@@ -82,7 +82,7 @@ def test_request_is_structured_and_never_truncated(archive, ollama):
     assert sent["model"] == "other:1b" and sent["options"]["num_ctx"] == 16384
     assert sent["format"] == Verdict.model_json_schema()
     assert sent["truncate"] is False
-    assert "contradicts" in sent["messages"][1]["content"]  # a field description
+    assert "which law or fact it contradicts" in sent["messages"][1]["content"]  # a field description
 
 
 def test_fields_are_described_to_the_model():
@@ -164,7 +164,7 @@ def test_wrong_kind_of_model_is_refused_at_startup(archive, options):
 
 def test_prompt_is_cut_to_fit_but_keeps_its_task():
     page = {"address": "a.uni", "title": "A", "css": "c" * 9000, "html": "<p>" + "h" * 9000}
-    around = {"site": None, "sibling": page, "inbound": [], "pages": [page] * 40}
+    around = {"site": None, "sibling": page, "inbound": [], "others": [], "pages": [page] * 40}
     facts = [{"statement": "A fact."}] * 40
     complaint = [{"claim": None, "reason": "No coffee houses"}]
     whole = prompts.request("a.uni/b", around, facts, page, complaint)

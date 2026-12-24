@@ -53,6 +53,8 @@ class Canon:
         verdict, _ = self.model.ask("canon", SYSTEM, self._prompt(universe, statements, open_claims, text), Verdict)
         at_fault = {}
         for conflict in verdict.conflicts:
+            if not conflict.contradicts:
+                continue
             if 0 <= conflict.claim < len(open_claims):
                 at_fault[conflict.claim] = conflict.reason
             else:

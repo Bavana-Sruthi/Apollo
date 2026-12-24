@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from engines.weaver.desk import Desk
 from engines.weaver.engine import Weaver
 from services.address import BadAddress, normalize
 from services.archive import Archive
@@ -29,7 +30,8 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     async def lifespan(app: FastAPI):
         archive.open()
         chosen = model or (FakeModel() if settings.nexus_fake_model else create_model(settings, archive))
-        app.state.weaver = Weaver(archive, chosen)
+        app.state.model = chosen
+        app.state.desk = Desk(Weaver(archive, chosen), settings.visit_wait_seconds)
         yield
         archive.close()
 
@@ -55,7 +57,7 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     def health():
         archive.spent_today()
         # Saved pages open without a model, so a missing one is reported but is not a failure.
-        return {"status": "ok", "model": app.state.weaver.model.status()}
+        return {"status": "ok", "model": app.state.model.status()}
 
     @app.get("/universes")
     def universes():
@@ -71,11 +73,15 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     def history(universe_id: str):
         return archive.history(known(universe_id)["id"])
 
-    # Plain `def`: runs in a worker thread, and finishes even if the reader leaves.
+    # A page that is still being written answers 202 with its progress. Ask again to keep
+    # waiting. It gets finished and saved even if the reader leaves.
     @app.post("/universes/{universe_id}/visit")
     def visit(universe_id: str, body: Visit):
         source = normalize(body.source) if body.source else None
-        page, discovered = app.state.weaver.visit(known(universe_id), normalize(body.address), source)
+        result = app.state.desk.visit(known(universe_id), normalize(body.address), source)
+        if isinstance(result, dict):
+            return JSONResponse({"writing": result}, 202)
+        page, discovered = result
         fields = ("address", "title", "site_name", "css", "html", "created_at")
         return {**{key: page[key] for key in fields}, "discovered": discovered}
 

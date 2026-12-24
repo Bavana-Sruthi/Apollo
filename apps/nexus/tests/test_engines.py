@@ -85,7 +85,8 @@ def test_conflict_is_retried_and_the_better_draft_kept(archive):
 
 def test_stubborn_conflicts_are_dropped_but_the_page_survives(archive):
     bad = draft(("Vault Nine", "opened", "2999"), ("Coffee House", "owner", "Ada"), ("Moon", "colour", "blue"))
-    verdict = Verdict(conflicts=[Conflict(claim=0, reason="No coffee houses")])
+    verdict = Verdict(conflicts=[Conflict(claim=0, reason="No coffee houses", contradicts=True),
+                                 Conflict(claim=1, reason="Moons may be blue", contradicts=False)])
     page, _ = visit(archive, Scripted([bad, bad], [verdict, verdict]))
     assert page["html"]
     assert discovered(archive) == {"Moon colour blue"}
@@ -110,7 +111,7 @@ def test_prompt_carries_what_other_pages_said(archive):
     visit(archive, Scripted([draft(("Vault Nine", "keeper", "Ada"))]))
     model = Scripted([draft()])
     visit(archive, model, "dreambank.uni/loans", "dreambank.uni")
-    for expected in ("Vault Nine keeper Ada", '"loans"', "<previous_page>", "<site_css>", "Oxblood"):
+    for expected in ("Vault Nine keeper Ada", '"loans"', "<previous_page>", "<site_css>", "Oxblood", "https://sleepedia.uni"):
         assert expected in model.prompts[0]
 
 
@@ -144,3 +145,53 @@ def test_http(archive, database_url):
         assert http.get(f"/universes/{WORLD}/history").json()[0]["address"] == "dreambank.uni"
         assert http.post(f"/universes/{WORLD}/visit", json={"address": "no"}).json()["code"] == "bad_address"
         assert http.get("/universes/U-99999").status_code == 404
+
+
+def test_slow_page_reports_progress_and_is_written_once(archive, database_url):
+    finish, calls = threading.Event(), []
+
+    class Slow(FakeModel):
+        def ask(self, purpose, *rest):
+            if purpose == "weaver":
+                calls.append(1)
+                assert finish.wait(20)
+            return super().ask(purpose, *rest)
+
+    settings = Settings(_env_file=None, database_url=database_url, visit_wait_seconds=0.2)
+    with TestClient(create_app(settings, Slow())) as http:
+        def go(address):
+            return http.post(f"/universes/{WORLD}/visit", json={"address": address})
+
+        for _ in range(3):
+            reply = go("dreambank.uni")
+            assert reply.status_code == 202 and reply.json()["writing"]["stage"] == "weaver"
+        assert go("sleepedia.uni").json()["writing"]["stage"] == "waiting"
+        finish.set()
+        for address in ("dreambank.uni", "sleepedia.uni"):
+            while (reply := go(address)).status_code == 202:
+                pass
+            assert reply.json()["discovered"]
+        assert len(calls) == 2 and len(archive.history(WORLD)) == 2
+
+
+def test_failure_in_the_background_is_reported_then_forgotten(archive, database_url):
+    class Failing(FakeModel):
+        broken = True
+
+        def ask(self, *asked):
+            threading.Event().wait(0.3)
+            if self.broken:
+                raise ModelProblem("offline", "Could not reach Ollama.")
+            return super().ask(*asked)
+
+    model = Failing()
+    settings = Settings(_env_file=None, database_url=database_url, visit_wait_seconds=0.1)
+    with TestClient(create_app(settings, model)) as http:
+        def settle():
+            while (reply := http.post(f"/universes/{WORLD}/visit", json={"address": "a.uni"})).status_code == 202:
+                pass
+            return reply
+
+        assert settle().json()["code"] == "offline"
+        model.broken = False
+        assert settle().status_code == 200
