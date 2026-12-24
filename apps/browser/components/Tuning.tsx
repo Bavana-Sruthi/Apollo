@@ -1,0 +1,35 @@
+export default function Tuning({ address }: { address: string }) {
+  return (
+    <div
+      role="status"
+      className="tuning font-engraved text-line flex h-full flex-col justify-center gap-10 bg-chart px-8 sm:px-16"
+    >
+      <div className="relative h-16" aria-hidden>
+        <div
+          className="absolute inset-x-0 bottom-0 h-8 opacity-70"
+          style={{
+            background:
+              "repeating-linear-gradient(90deg, var(--color-line) 0 1px, transparent 1px 12px)",
+          }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-14 opacity-70"
+          style={{
+            background:
+              "repeating-linear-gradient(90deg, var(--color-line) 0 1.5px, transparent 1.5px 60px)",
+          }}
+        />
+        <div className="needle absolute -top-2 -bottom-3 w-[3px] bg-signal" />
+      </div>
+      <div>
+        <h2 className="text-4xl text-balance break-words italic sm:text-5xl">
+          Tuning in {address}
+        </h2>
+        <p className="mt-4 max-w-[52ch] text-xl">
+          Nobody from here has opened this page before. The first look can take a
+          minute. After that it stays as you found it.
+        </p>
+      </div>
+    </div>
+  );
+}

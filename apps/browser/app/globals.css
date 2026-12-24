@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* A cyanotype star chart, read through an enamelled instrument. */
+@theme {
+  --color-chart: #0f3158;
+  --color-chart-deep: #0a2443;
+  --color-line: #cfe0e6;
+  --color-enamel: #dfdccd;
+  --color-enamel-dark: #c6c2af;
+  --color-ink: #14294a;
+  --color-signal: #f0652b;
+  --color-signal-ink: #a5370b;
+  --font-engraved: "IM Fell Double Pica", "Palatino Linotype", Georgia, serif;
+  --font-dial: "Martian Mono", Consolas, monospace;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--color-chart);
+  color: var(--color-line);
+  font-family: var(--font-engraved);
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+/* Saved pages arrive before this shows, so only new ones are seen being tuned in. */
+.tuning {
+  animation: appear 200ms 300ms both;
+}
+
+.needle {
+  animation: sweep 5s ease-in-out infinite alternate;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  0% {
+    left: 6%;
+  }
+  35% {
+    left: 58%;
+  }
+  50% {
+    left: 41%;
+  }
+  80% {
+    left: 88%;
+  }
+  100% {
+    left: 72%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .needle {
+    animation: none;
+    left: 50%;
+  }
+}

@@ -1,0 +1,132 @@
+id: U-00001
+name: The Dream Economy
+tagline: Dreams are currency. Sleeping is a profession.
+year: 2186
+seed: 48291
+stability: 0.94
+entry_address: dreambank.uni
+
+premise: >
+  In 2094 a sleep clinic in Port Hesper learned to lift a dream out of a sleeper
+  and keep it in glass. Within a generation dreams had replaced money. People
+  now sleep for a living, save what they dream, and lie awake worrying about it.
+
+laws:
+  - Dreams can be extracted from a sleeper and stored in glass vials.
+  - Dreams are legal tender. There is no other currency.
+  - The unit of account is the drowse. One drowse is one minute of ordinary dreaming.
+  - Nightmares have negative value. Whoever holds one owes its worth until it is disposed of.
+  - A dream can be spent once. Spending it means someone else dreams it, and the original dreamer forgets it.
+  - Dreams cannot be manufactured. Every synthetic dream ever tried has come out blank.
+  - Nobody can extract a dream from themselves. It takes a second person, awake.
+
+institutions:
+  - {name: Central Dream Reserve, role: Issues vials, sets the lull rate, keeps the national vault under Port Hesper}
+  - {name: Ministry of Sleep, role: Licenses professional sleepers and enforces quiet hours}
+  - {name: International Dream Exchange, role: The trading floor, known as the Pillow. Trades in whispers}
+  - {name: Somnambulists' Union, role: Represents professional sleepers and has never held a waking strike}
+  - {name: Bureau of Nightmare Disposal, role: Takes nightmares away, for a fee}
+
+people:
+  - {name: Odalys Venn, role: The richest person alive. Has not been awake since 2172}
+  - {name: Teodor Quill, role: Odalys Venn's Waking Proxy. Signs everything and is very tired}
+  - {name: Dr. Imre Halloway, role: Extracted the first dream}
+  - {name: Governor Prudence Akintola, role: Heads the Central Dream Reserve. Sleeps four hours a night, which is controversial}
+  - {name: Basil Threnody, role: Nightmare broker. Deals from a barge because no landlord will have him}
+
+history:
+  - {year: 2094, event: Dr. Imre Halloway extracts the first dream, a dream about a staircase}
+  - {year: 2101, event: The Central Dream Reserve is founded}
+  - {year: 2109, event: The last coin is withdrawn. It is buried with a small ceremony}
+  - {year: 2131, event: "The Great Insomnia. Eleven nights in which almost nobody in Port Hesper slept, and the economy stopped"}
+  - {year: 2132, event: The Ministry of Sleep is created in response}
+  - {year: 2158, event: Nightmares are ruled to be debt, not property}
+  - {year: 2172, event: Odalys Venn goes to sleep and does not get up}
+
+voice: >
+  Everyone in this world finds it ordinary. Nobody explains that dreams are money,
+  just as nobody here explains that paper is. The comedy is in bureaucratic calm,
+  small print and petty grievance. The sadness is that spent dreams are forgotten.
+  Write specific, dry and human. Never wink at the reader.
+
+style: >
+  The internet of Port Hesper was built by people who are usually drowsy or
+  asleep, for reading in dim rooms. Common habits are low glare, soft edges,
+  quiet-hours notices and opening times given at night. Beyond that, every site
+  has its own budget, decade and taste, and most have not been redesigned lately.
+
+sites:
+  - host: dreambank.uni
+    name: Hesper & Daughters Dreambank
+    description: High-street bank. Current accounts, vial deposit, overdrafts, a nightmare hardship desk.
+    style_notes: >
+      An old private bank's printed passbook. Oxblood and pale ledger green on cream,
+      ruled columns, engraved-looking borders, serif type, tiny footnotes that matter.
+  - host: sleepedia.uni
+    name: Sleepedia
+    description: The encyclopedia of dream science, edited by volunteers between naps.
+    style_notes: >
+      A dense reference work. Narrow measure, numbered notes, wide margins with
+      marginalia, muted slate on grey paper. Edit disputes are visible and petty.
+  - host: nightmarket.uni
+    name: Nightmarket
+    description: Marketplace for unusual second-hand dreams. No refunds once dreamt.
+    style_notes: >
+      A street market after dark. Black ground, hand-painted price cards in clashing
+      sodium orange, magenta and chalk white, crooked layout, sellers shouting in capitals.
+  - host: dreamwatch.uni
+    name: Dreamwatch
+    description: Financial news. Lull rate, vial futures, who is asleep and who is not.
+    style_notes: >
+      A financial broadsheet with a ticker. Pale blue newsprint, heavy
+      condensed headlines, tables of figures, columnists with feuds.
+  - host: insomnia.club
+    name: insomnia.club
+    description: Underground forum for people who cannot sleep and so cannot earn.
+    style_notes: >
+      A hand-built forum from decades ago. Monospace, green-black, nested replies, ASCII
+      dividers, signatures, timestamps between 02:00 and 05:00. Tender under the jokes.
+
+# subject | attribute | value | statement
+facts:
+  - [dream, first extracted, "2094", "The first dream was extracted in 2094."]
+  - [first extracted dream, content, a staircase, "The first extracted dream was about a staircase."]
+  - [first extracted dream, location, Halloway Museum, "The first extracted dream is on display, unspent, at the Halloway Museum in Port Hesper."]
+  - [drowse, definition, one minute of ordinary dreaming, "One drowse is one minute of ordinary dreaming."]
+  - [drowse, symbol, "đ", "Prices are written with the symbol đ before the number, as in đ40."]
+  - [loaf of bread, price, "đ3", "A loaf of bread costs about đ3."]
+  - [Port Hesper rent, monthly price, "đ900", "A one-room flat in Port Hesper rents for about đ900 a month."]
+  - [professional sleeper, average nightly yield, "đ110", "A licensed professional sleeper yields about đ110 on an average night."]
+  - [Port Hesper, role, financial capital, "Port Hesper is the financial capital of the world."]
+  - [Port Hesper, population, 4 million, "About 4 million people live in Port Hesper."]
+  - [Port Hesper, quiet hours, 20:00 to 11:00, "Quiet hours in Port Hesper run from 20:00 to 11:00."]
+  - [Central Dream Reserve, founded, "2101", "The Central Dream Reserve was founded in 2101."]
+  - [Central Dream Reserve, governor, Prudence Akintola, "Prudence Akintola is Governor of the Central Dream Reserve."]
+  - [Central Dream Reserve, vault location, under Port Hesper, "The national vault lies under Port Hesper and is kept at 4 degrees."]
+  - [lull rate, definition, interest on stored dreams, "The lull rate is the interest the Reserve pays on stored dreams."]
+  - [lull rate, current value, 2.25 percent, "The lull rate stands at 2.25 percent."]
+  - [Ministry of Sleep, founded, "2132", "The Ministry of Sleep was created in 2132, after the Great Insomnia."]
+  - [Ministry of Sleep, motto, "Lie down, citizen", "The motto of the Ministry of Sleep is 'Lie down, citizen'."]
+  - [sleeper's licence, renewal, every three years, "A professional sleeper's licence is renewed every three years by a supervised nap."]
+  - [International Dream Exchange, nickname, the Pillow, "The International Dream Exchange is known as the Pillow."]
+  - [International Dream Exchange, trading rule, whispering only, "Traders at the Pillow may only whisper. Raising your voice suspends trading."]
+  - [last coin, withdrawn, "2109", "The last coin was withdrawn in 2109 and buried with a small ceremony."]
+  - [Great Insomnia, year, "2131", "The Great Insomnia took place in 2131."]
+  - [Great Insomnia, duration, eleven nights, "The Great Insomnia lasted eleven nights."]
+  - [Great Insomnia, cause, never established, "The cause of the Great Insomnia has never been established."]
+  - [nightmare, legal status, debt, "Nightmares have been legally debt, not property, since 2158."]
+  - [nightmare, disposal method, dreamt by a licensed absorber, "A nightmare is only disposed of when a licensed absorber dreams it to the end."]
+  - [nightmare, disposal fee, "đ600", "The Bureau of Nightmare Disposal charges about đ600 for an ordinary nightmare, which is why people call them expensive."]
+  - [recurring dream, value, one tenth, "Recurring dreams are worth a tenth of face value after the first night."]
+  - [flying dream, value, triple, "Flying dreams trade at about three times face value and are often counterfeited with falling dreams."]
+  - [falling dream, value, half, "Falling dreams trade at about half of face value."]
+  - [Odalys Venn, asleep since, "2172", "Odalys Venn has been asleep since 2172, fourteen years ago."]
+  - [Odalys Venn, status, richest person alive, "Odalys Venn is the richest person alive."]
+  - [Odalys Venn, residence, "the Long Room, Port Hesper", "Odalys Venn sleeps in the Long Room, a private residence in Port Hesper."]
+  - [Teodor Quill, occupation, Waking Proxy to Odalys Venn, "Teodor Quill is Waking Proxy to Odalys Venn and signs on their behalf."]
+  - [Imre Halloway, died, "2140", "Dr. Imre Halloway died in 2140, having never sold a dream."]
+  - [Basil Threnody, premises, the barge Second Thoughts, "Basil Threnody brokers nightmares from a barge named Second Thoughts."]
+  - [Somnambulists' Union, waking strikes held, none, "The Somnambulists' Union has never held a waking strike. Its strikes consist of sleeping badly on purpose."]
+  - [spent dream, effect on dreamer, forgotten, "When a dream is spent, the person who dreamt it forgets it."]
+  - [children's dreams, trade status, illegal under sixteen, "Buying dreams from anyone under sixteen is illegal."]
+  - [coffee, legal status, controlled, "Coffee is a controlled substance, sold by pharmacists in small cups."]

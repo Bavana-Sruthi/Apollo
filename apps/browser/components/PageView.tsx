@@ -1,0 +1,124 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { NexusError, visit, type WebPage } from "@/lib/nexus";
+import { type Entry, useSession } from "@/stores/session";
+import Tuning from "./Tuning";
+
+const SCHEME = "elsewhere://";
+const POLICY = "default-src 'none'; style-src 'unsafe-inline'";
+
+const ADVICE: Record<string, string> = {
+  no_credentials:
+    "New pages are written by Claude, and NEXUS has no credentials for it. Add ANTHROPIC_API_KEY to the .env file, restart NEXUS, then try again. Pages already discovered still open.",
+  spend_cap:
+    "Pages already discovered still open. To write more today, raise DAILY_SPEND_CAP_USD in the .env file and restart NEXUS.",
+  unreachable: "Start NEXUS, then try again.",
+};
+
+/**
+ * Shows one address. Mount it with a key per address.
+ *
+ * The frame gets same-origin access so clicks can be handled from out here, and
+ * deliberately no allow-scripts: the two together would undo the sandbox.
+ */
+export default function PageView({
+  reality,
+  entry,
+  onHover,
+}: {
+  reality: string;
+  entry: Entry;
+  onHover: (address: string) => void;
+}) {
+  const { go, openTab, arrived } = useSession.getState();
+  const [page, setPage] = useState<WebPage | null>(null);
+  const [problem, setProblem] = useState<NexusError | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const { address, source } = entry;
+
+  useEffect(() => {
+    let current = true;
+    visit(reality, address, source).then(
+      (found) => {
+        if (!current) return;
+        setPage(found);
+        arrived(reality, address, found.address, found.title);
+      },
+      (error) => current && setProblem(error),
+    );
+    return () => {
+      current = false;
+    };
+  }, [reality, address, source, attempt, arrived]);
+
+  const document = useMemo(
+    () =>
+      page &&
+      `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
+        `<meta http-equiv="Content-Security-Policy" content="${POLICY}">` +
+        `<meta name="viewport" content="width=device-width">` +
+        `<style>${page.css}</style></head><body>${page.html}</body></html>`,
+    [page],
+  );
+
+  if (problem) {
+    return (
+      <div className="h-full overflow-auto bg-chart p-8 font-engraved text-line sm:p-16" role="alert">
+        <h2 className="text-4xl italic">{address} did not come through</h2>
+        <p className="mt-5 max-w-[60ch] text-xl">{problem.message}</p>
+        <p className="mt-3 max-w-[60ch] text-xl">{ADVICE[problem.code]}</p>
+        <button
+          className="mt-8 bg-signal px-6 py-3 text-xl text-chart-deep hover:bg-line"
+          onClick={() => {
+            setProblem(null);
+            setAttempt(attempt + 1);
+          }}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (!page || !document) return <Tuning address={address} />;
+
+  function wire(frame: HTMLIFrameElement) {
+    const inside = frame.contentDocument;
+    if (!inside) return;
+    const linkAt = (event: Event) =>
+      (event.target as Element | null)?.closest?.("a[href]") ?? null;
+
+    const follow = (event: MouseEvent) => {
+      const link = linkAt(event);
+      if (!link) return;
+      event.preventDefault();
+      const href = link.getAttribute("href")!;
+      if (href.startsWith("#")) {
+        inside.getElementById(href.slice(1))?.scrollIntoView();
+      } else if (href.startsWith(SCHEME)) {
+        const next = href.slice(SCHEME.length);
+        if (event.button === 1 || event.ctrlKey || event.metaKey)
+          openTab(next, address, false);
+        else if (event.button === 0) go(next, address);
+      }
+    };
+    inside.addEventListener("click", follow);
+    inside.addEventListener("auxclick", follow);
+    const point = (event: Event) => {
+      const href = linkAt(event)?.getAttribute("href") ?? "";
+      onHover(href.startsWith(SCHEME) ? href.slice(SCHEME.length) : "");
+    };
+    inside.addEventListener("mouseover", point);
+    inside.addEventListener("focusin", point);
+  }
+
+  return (
+    <iframe
+      title={page.title}
+      sandbox="allow-same-origin"
+      srcDoc={document}
+      className="block h-full w-full border-0 bg-white"
+      onLoad={(event) => wire(event.currentTarget)}
+    />
+  );
+}

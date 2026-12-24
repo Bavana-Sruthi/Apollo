@@ -1,0 +1,22 @@
+name: elsewhere
+
+services:
+  archive:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-elsewhere}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-elsewhere}
+      POSTGRES_DB: ${POSTGRES_DB:-elsewhere}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - archive:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  archive:

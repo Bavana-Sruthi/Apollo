@@ -1,0 +1,199 @@
+"use client";
+
+import { type FormEvent, useEffect, useState } from "react";
+import {
+  getHistory,
+  getReality,
+  type HistoryEntry,
+  type RealityDetail,
+} from "@/lib/nexus";
+import { useSession } from "@/stores/session";
+import PageView from "./PageView";
+
+const control =
+  "grid h-9 min-w-9 place-items-center border border-ink/50 px-2 hover:bg-ink hover:text-enamel disabled:pointer-events-none disabled:opacity-40";
+
+const Arrow = ({ flip = false }) => (
+  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden
+    className={flip ? "-scale-x-100" : ""}>
+    <path d="M17 10H4m6-6-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" />
+  </svg>
+);
+
+export default function Shell({ reality }: { reality: string }) {
+  const session = useSession((state) => state.sessions[reality]);
+  const { go, step, openTab, closeTab, selectTab, leave } =
+    useSession.getState();
+  const [detail, setDetail] = useState<RealityDetail | null>(null);
+  const [history, setHistory] = useState<HistoryEntry[] | null>(null);
+  const [hover, setHover] = useState("");
+  const [note, setNote] = useState("");
+
+  useEffect(() => {
+    getReality(reality).then(setDetail, () => {});
+  }, [reality]);
+
+  const tab = session.tabs.find(({ id }) => id === session.active)!;
+  const entry = tab.entries[tab.index];
+
+  function navigate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const asked = String(new FormData(event.currentTarget).get("address"))
+      .trim()
+      .toLowerCase()
+      .replace(/^[a-z]+:\/\//, "")
+      .replace(/\/+$/, "");
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(asked)) {
+      setNote("");
+      go(asked);
+    } else {
+      setNote(
+        "That is not an address. Search is not built yet, so try something like dreambank.uni.",
+      );
+    }
+  }
+
+  async function toggleHistory() {
+    if (history) return setHistory(null);
+    try {
+      setHistory(await getHistory(reality));
+    } catch {
+      setNote("History could not be read because NEXUS is not answering.");
+    }
+  }
+
+  return (
+    <div className="flex h-dvh flex-col bg-enamel font-dial text-xs text-ink">
+      <div className="flex items-end gap-1 overflow-x-auto bg-enamel-dark px-2 pt-2">
+        {session.tabs.map((each) => {
+          const at = each.entries[each.index];
+          const active = each.id === session.active;
+          return (
+            <div
+              key={each.id}
+              className={`flex max-w-60 min-w-32 shrink-0 items-center border border-b-0 border-ink/40 ${active ? "bg-enamel" : "bg-enamel-dark"}`}
+            >
+              <button
+                className="min-w-0 flex-1 truncate px-3 py-2.5 text-left"
+                aria-current={active ? "page" : undefined}
+                title={at.title ?? at.address}
+                onClick={() => selectTab(each.id)}
+              >
+                {at.title ?? at.address}
+              </button>
+              {session.tabs.length > 1 && (
+                <button
+                  className="px-2.5 py-2.5 hover:text-signal-ink"
+                  aria-label={`Close ${at.title ?? at.address}`}
+                  onClick={() => closeTab(each.id)}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          );
+        })}
+        <button
+          className="shrink-0 px-3 py-2.5 hover:text-signal-ink"
+          aria-label="New tab"
+          disabled={!detail}
+          onClick={() => detail && openTab(detail.entry_address)}
+        >
+          +
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 border-b border-ink/40 p-2">
+        <button className={control} aria-label="Back" disabled={tab.index === 0}
+          onClick={() => step(-1)}>
+          <Arrow />
+        </button>
+        <button className={control} aria-label="Forward"
+          disabled={tab.index === tab.entries.length - 1} onClick={() => step(1)}>
+          <Arrow flip />
+        </button>
+        <form
+          onSubmit={navigate}
+          className="order-last flex h-9 min-w-0 basis-full items-center border border-ink/50 bg-white/60 focus-within:border-signal-ink sm:order-none sm:flex-1 sm:basis-0"
+        >
+          <span className="border-r border-ink/30 px-3 whitespace-nowrap">{reality}</span>
+          <input
+            key={`${tab.id} ${tab.index} ${entry.address}`}
+            name="address"
+            aria-label="Address"
+            defaultValue={entry.address}
+            list="sites"
+            spellCheck={false}
+            autoCapitalize="none"
+            autoComplete="off"
+            onFocus={(event) => event.currentTarget.select()}
+            className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none"
+          />
+          <datalist id="sites">
+            {detail?.sites.map((site) => (
+              <option key={site.host} value={site.host}>
+                {site.name}
+              </option>
+            ))}
+          </datalist>
+        </form>
+        <button className={control} aria-expanded={!!history} onClick={toggleHistory}>
+          History
+        </button>
+        <button className={control} onClick={leave}>
+          Leave
+        </button>
+      </div>
+      {note && (
+        <p role="alert" className="border-b border-ink/40 px-4 py-2">
+          {note}
+        </p>
+      )}
+
+      <div className="relative min-h-0 flex-1">
+        <PageView
+          key={`${tab.id} ${tab.index} ${entry.address}`}
+          reality={reality}
+          entry={entry}
+          onHover={setHover}
+        />
+        {history && (
+          <aside
+            aria-label="History"
+            className="absolute inset-y-0 right-0 w-full max-w-sm overflow-auto border-l border-ink/40 bg-enamel p-4"
+          >
+            <h2 className="mb-3 font-engraved text-2xl italic">Where you have been</h2>
+            <ol>
+              {history.map((past, i) => (
+                <li key={i} className="border-t border-ink/25">
+                  <button
+                    className="block w-full py-2.5 text-left hover:text-signal-ink"
+                    onClick={() => {
+                      go(past.address);
+                      setHistory(null);
+                    }}
+                  >
+                    <span className="block font-engraved text-lg leading-tight">{past.title}</span>
+                    <span className="block truncate">{past.address}</span>
+                    <time dateTime={past.visited_at}>
+                      {new Date(past.visited_at).toLocaleString()}
+                    </time>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </aside>
+        )}
+      </div>
+
+      <footer className="flex justify-between gap-4 border-t border-ink/40 px-3 py-1.5">
+        <span className="truncate">{hover || detail?.name}</span>
+        {detail && (
+          <span className="shrink-0">
+            {detail.year}, stability {detail.stability.toFixed(2)}
+          </span>
+        )}
+      </footer>
+    </div>
+  );
+}
