@@ -11,6 +11,9 @@ aliases:
   sleeper's licence: [professional sleeper's licence]
   Port Hesper rent: [one-room flat in Port Hesper]
 
+# What money is counted in, so that "forty drowses" is understood as a price.
+money: [drowse, drowses]
+
 # What every page needs to get right, whatever it is about. These are founding facts.
 always:
   - Prices are written with the symbol đ before the number, as in đ40.
