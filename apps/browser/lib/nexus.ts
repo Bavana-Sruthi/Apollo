@@ -1,6 +1,8 @@
 import { create } from "zustand";
 
-const NEXUS = process.env.NEXT_PUBLIC_NEXUS_URL ?? "http://localhost:8000";
+/** NEXUS serves this application itself, except during development. */
+const NEXUS =
+  process.env.NEXT_PUBLIC_NEXUS_URL ?? (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "");
 
 export type Identity = {
   /** ground, ink, accent, second, panel */

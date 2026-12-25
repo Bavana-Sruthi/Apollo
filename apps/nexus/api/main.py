@@ -7,8 +7,10 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from api.guard import Guard, policy
 from engines.anomaly.engine import Anomaly
 from engines.chronos.engine import Chronos
 from engines.echo.engine import Echo, Nobody
@@ -129,6 +131,8 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     app = FastAPI(title="NEXUS", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=[settings.browser_origin],
                        allow_methods=["GET", "POST"], allow_headers=["content-type"])
+    interface = settings.interface
+    app.add_middleware(Guard, origin=settings.browser_origin, hosts=settings.also_known_as, csp=policy(interface) if interface.is_dir() else "")
 
     @app.exception_handler(ModelProblem)
     def model_problem(_: Request, problem: ModelProblem):
@@ -400,6 +404,9 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
             raise HTTPException(404, "There is no such edition")
         return seen(known(universe_id), existing(universe_id, body.address))
 
+    # Last, so that nothing above is hidden by it. Without it, as in development, NEXUS is only an API.
+    if interface.is_dir():
+        app.mount("/", StaticFiles(directory=interface, html=True))
     return app
 
 

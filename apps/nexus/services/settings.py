@@ -41,7 +41,11 @@ class Settings(BaseSettings):
     multiverse_seed: int | None = None
     # How long a request waits for a page before answering with its progress.
     visit_wait_seconds: float = 10
+    # Where the interface runs during development. Otherwise NEXUS serves it itself, from `interface`.
     browser_origin: str = "http://localhost:3000"
+    interface: Path = ROOT / "apps" / "browser" / "out"
+    # Other names NEXUS answers to, such as that of a container. As JSON: ["nexus"]
+    also_known_as: list[str] = []
     # Test runs only: writes placeholder pages without calling a model.
     nexus_fake_model: bool = False
 

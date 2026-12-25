@@ -1,10 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // The end-to-end run builds beside a running dev server, not over it.
-  distDir: process.env.NEXT_DIST_DIR || ".next",
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Everything here runs in the browser, so `next build` makes plain files (in `out`) that NEXUS serves
+  // itself. No Node is needed to run ELSEWHERE. See docs/polaris-spec.md.
+  output: "export",
   turbopack: {
     rules: {
       "*.css": {
