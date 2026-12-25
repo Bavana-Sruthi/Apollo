@@ -125,6 +125,14 @@ def section(block: Block, extra: str = "") -> str:
     return f'<section class="b {block.kind} {extra}">{heading(block)}{body(block)}</section>'
 
 
+def mark(sheet: Sheet, dice: Random, size: int, usual=ornament.emblem) -> str:
+    """The site's emblem. Half the sites of a found universe carry its sigil."""
+    drawn = usual(dice, size)
+    if "sigil" in sheet.theme and dice.random() < 0.5:
+        return ornament.sigil(sheet.theme["sigil"], size)
+    return drawn
+
+
 def navigation(sheet: Sheet, between: str = "") -> str:
     items = [link("Front page", sheet.host), *(link(label, address) for label, address in sheet.theme["nav"])]
     return f"<nav>{between.join(items)}</nav>"
@@ -142,7 +150,7 @@ def ledger(s: Sheet):
     notes = [b for b in c.blocks if b.kind == "notice"]
     main = "".join(section(b) for b in c.blocks if b.kind != "notice")
     small = "".join(f"<li>{inline(line)}</li>" for b in notes for line in b.lines)
-    html = (f'<div class="book"><header>{ornament.rosette(dice, 104)}<p class="site">{escape(s.site_name)}</p>'
+    html = (f'<div class="book"><header>{mark(s, dice, 104, ornament.rosette)}<p class="site">{escape(s.site_name)}</p>'
             f"{navigation(s)}</header><h1>{inline(c.title)}</h1><p class=\"tag\">{inline(c.tagline)}</p>{main}"
             f"{onward(s, 'Also at your disposal')}"
             f'{f"<footer><ol>{small}</ol></footer>" if small else ""}'
@@ -275,7 +283,7 @@ def bureau(s: Sheet):
     parts = "".join(f'<section class="b {b.kind}"><div class="no">{n}</div><div>{heading(b)}{body(b)}</div></section>'
                     for n, b in enumerate(c.blocks, 1))
     verdict = s.dice.choice(("RECEIVED", "NOTED", "PENDING", "COPY", "FILED"))
-    html = (f'<div class="form"><header><div>{ornament.emblem(dice, 60)}</div><div><p class="site">{escape(s.site_name)}</p>'
+    html = (f'<div class="form"><header><div>{mark(s, dice, 60)}</div><div><p class="site">{escape(s.site_name)}</p>'
             f"{navigation(s)}</div><p class=\"code\">Form<br><b>{code}</b></p></header>"
             f'<div class="top"><div><h1>{inline(c.title)}</h1><p class="tag">{inline(c.tagline)}</p></div>'
             f"{ornament.stamp(s.dice, verdict)}</div>{parts}{onward(s, 'Refer to')}</div>")
@@ -292,7 +300,7 @@ def diary(s: Sheet):
     c, dice = s.content, s.site_dice()
     main = "".join(f'<section class="b {b.kind}" style="margin-left:{s.dice.choice((0, 0, 1.5, 3))}rem">{heading(b)}{body(b)}</section>'
                    for b in c.blocks)
-    html = (f'<div class="leaf"><header>{ornament.emblem(dice, 76)}<p class="site">{escape(s.site_name)}</p></header>'
+    html = (f'<div class="leaf"><header>{mark(s, dice, 76)}<p class="site">{escape(s.site_name)}</p></header>'
             f'<h1>{inline(c.title)}</h1><p class="tag">{inline(c.tagline)}</p>{main}</div>'
             f'<div class="side">{navigation(s)}{onward(s, "places I go")}<p class="count">you are visitor<br>'
             f"<b>{s.dice.randrange(12, 9000):06}</b></p></div>")
@@ -309,7 +317,7 @@ def placard(s: Sheet):
     main = "".join(f'<section class="b {b.kind}"><p class="num">{chr(96 + n)}.</p><div>{heading(b)}{body(b)}</div></section>'
                    for n, b in enumerate(c.blocks, 1))
     html = (f'<header><p class="site">{escape(s.site_name)}</p>{navigation(s)}</header><div class="door">'
-            f"{ornament.emblem(dice, 150)}<h1>{inline(c.title)}</h1><p class=\"tag\">{inline(c.tagline)}</p></div>"
+            f"{mark(s, dice, 150)}<h1>{inline(c.title)}</h1><p class=\"tag\">{inline(c.tagline)}</p></div>"
             f"{main}{onward(s, 'Leaving by')}")
     return html, """
 body{line-height:1.65;font-size:1.05rem}header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;padding:1.2rem clamp(1rem,6vw,6rem)}.site{margin:0;font:400 1.2rem var(--display)}nav{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem}
@@ -363,8 +371,19 @@ def weave(address: str, site_name: str, year: int, theme: dict, content: PageCon
     content = _link_mentions(content, here | {link.label: link.address for link in content.links if len(link.label) > 3})
     sheet = Sheet(address, site_name, year, theme, content, chance("page", address))
     html, css = LAYOUTS[theme["layout"]](sheet)
-    ground, ink, accent, second, panel = PALETTES[theme["palette"]]
+    ground, ink, accent, second, panel = theme.get("colours") or PALETTES[theme["palette"]]
     display, text = TYPE[theme["type"]]
     variables = (f"body{{--ground:{ground};--ink:{ink};--accent:{accent};--second:{second};--panel:{panel};"
                  f"--display:{display};--text:{text}}}")
-    return html, variables + BASE + css
+    return html, variables + BASE + css + _habits(theme.get("habits"))
+
+
+def _habits(habits: dict | None) -> str:
+    """What every site of one universe has in common, whatever its layout."""
+    if not habits:
+        return ""
+    band = habits["band"].format(a="var(--accent)", b="var(--second)")
+    corner = habits["corner"]
+    return (f"\nhtml{{border-top:9px solid;border-image:repeating-linear-gradient({band}) 9}}"
+            f"h1,h2,.site{{{habits['heading']}}}main a,p a,li a{{text-decoration:{habits['links']}}}"
+            + (f".card,.book,.form,.notice,.contents,table,.scroll,.door{{border-radius:{corner}px}}" if corner else ""))

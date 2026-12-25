@@ -46,28 +46,65 @@ class Archive:
             facts, sites = world.pop("facts"), world.pop("sites")
             columns = ("id", "name", "tagline", "year", "seed", "stability", "entry_address")
             row = {key: world.pop(key) for key in columns}
-            with self.pool.connection() as db:
-                added = db.execute(
-                    """INSERT INTO universes (id, name, tagline, year, seed, stability, entry_address, genesis)
-                       VALUES (%(id)s, %(name)s, %(tagline)s, %(year)s, %(seed)s, %(stability)s,
-                               %(entry_address)s, %(genesis)s)
-                       ON CONFLICT DO NOTHING RETURNING id""",
-                    {**row, "genesis": Jsonb(world)},
-                ).fetchone()
-                if not added:
-                    continue
-                with db.cursor() as cursor:
-                    cursor.executemany(
-                        """INSERT INTO sites (universe_id, host, name, description, style_notes)
-                           VALUES (%s, %s, %s, %s, %s)""",
-                        [(row["id"], s["host"], s["name"], s["description"], s["style_notes"]) for s in sites],
-                    )
-                    cursor.executemany(
-                        """INSERT INTO facts (universe_id, subject, attribute, value, statement)
-                           VALUES (%s, %s, %s, %s, %s)""",
-                        [(row["id"], *map(str, fact)) for fact in facts],
-                    )
-                self._event(db, row["id"], "universe.created", {"source": path.name})
+            self.add_universe({**row, "genesis": world}, sites, facts, path.name)
+
+    def add_universe(self, row: dict, sites: list[dict], facts: list, source: str) -> bool:
+        """The whole universe or none of it. False if its place is taken."""
+        with self.pool.connection() as db:
+            added = db.execute(
+                """INSERT INTO universes (id, name, tagline, year, seed, stability, entry_address, genesis)
+                   VALUES (%(id)s, %(name)s, %(tagline)s, %(year)s, %(seed)s, %(stability)s,
+                           %(entry_address)s, %(genesis)s)
+                   ON CONFLICT DO NOTHING RETURNING id""",
+                {**row, "genesis": Jsonb(row["genesis"])},
+            ).fetchone()
+            if not added:
+                return False
+            with db.cursor() as cursor:
+                cursor.executemany(
+                    """INSERT INTO sites (universe_id, host, name, description, style_notes)
+                       VALUES (%s, %s, %s, %s, %s)""",
+                    [(row["id"], s["host"], s["name"], s["description"], s["style_notes"]) for s in sites],
+                )
+                cursor.executemany(
+                    """INSERT INTO facts (universe_id, subject, attribute, value, statement)
+                       VALUES (%s, %s, %s, %s, %s)""",
+                    [(row["id"], *map(str, fact)) for fact in facts],
+                )
+            self._event(db, row["id"], "universe.created", {"source": source})
+            return True
+
+    # Signals: universes being looked for
+
+    def add_signal(self, universe_id: str, seed: int, wish: str) -> dict:
+        with self.pool.connection() as db:
+            return db.execute("INSERT INTO signals (universe_id, seed, wish) VALUES (%s, %s, %s) RETURNING *",
+                              (universe_id, seed, wish)).fetchone()
+
+    def signal(self, signal_id: int) -> dict | None:
+        with self.pool.connection() as db:
+            return db.execute("SELECT * FROM signals WHERE id = %s", (signal_id,)).fetchone()
+
+    def signal_at(self, universe_id: str) -> dict | None:
+        with self.pool.connection() as db:
+            return db.execute("SELECT * FROM signals WHERE universe_id = %s ORDER BY id DESC LIMIT 1", (universe_id,)).fetchone()
+
+    def signals_seeking(self) -> list[dict]:
+        with self.pool.connection() as db:
+            return db.execute("SELECT * FROM signals WHERE state = 'seeking' ORDER BY id").fetchall()
+
+    def keep_reading(self, signal_id: int, found: dict) -> None:
+        with self.pool.connection() as db:
+            db.execute("UPDATE signals SET found = %s WHERE id = %s", (Jsonb(found), signal_id))
+
+    def end_signal(self, signal_id: int, state: str, problem: str | None = None) -> None:
+        with self.pool.connection() as db:
+            db.execute("""UPDATE signals SET state = %s, problem = %s, found = CASE WHEN %s = 'released' THEN '{}' ELSE found END
+                          WHERE id = %s AND state = 'seeking'""", (state, problem, state, signal_id))
+
+    def universe_names(self) -> list[str]:
+        with self.pool.connection() as db:
+            return [row["name"] for row in db.execute("SELECT name FROM universes")]
 
     # Reading
 
@@ -75,6 +112,7 @@ class Archive:
         with self.pool.connection() as db:
             return db.execute(
                 """SELECT u.id, u.name, u.tagline, u.year, u.stability, u.entry_address,
+                          u.genesis->'identity' AS identity,
                           (SELECT count(*) FROM pages p WHERE p.universe_id = u.id) AS pages,
                           (SELECT max(visited_at) FROM visits v WHERE v.universe_id = u.id) AS last_visited
                    FROM universes u WHERE NOT hidden ORDER BY u.id""").fetchall()

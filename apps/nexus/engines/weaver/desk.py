@@ -9,6 +9,7 @@ import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import Future, TimeoutError
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from engines.weaver.engine import Weaver
@@ -78,6 +79,21 @@ class Desk:
             return True
         finally:
             self.pen.release()
+
+    @contextmanager
+    def turn(self):
+        """The use of the model, for other work somebody is waiting for."""
+        with self.state:
+            self.waiting += 1
+            self.stop_guess.set()
+        try:
+            with self.pen:
+                yield
+        finally:
+            with self.state:
+                self.waiting -= 1
+                self.quiet_since = time.monotonic()
+                self.state.notify_all()
 
     # Pages somebody is waiting for
 

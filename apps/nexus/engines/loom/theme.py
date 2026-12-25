@@ -75,16 +75,21 @@ def _score(words: str, text: str) -> int:
     return sum(word in text for word in words.split())
 
 
-def choose(host: str, name: str, description: str, style_notes: str = "", kind: str = "") -> dict:
+def choose(host: str, name: str, description: str, style_notes: str = "", kind: str = "",
+           world: dict | None = None) -> dict:
+    """`world` is the identity of a universe that has one: its colours and habits come first."""
     dice = chance("theme", host)
     text = f"{host} {name} {description} {style_notes}".lower()
     scores = {layout: _score(words, text) for layout, (words, _, _) in LAYOUTS.items()}
     if kind in KINDS:
-        scores[KINDS[kind]] += 2
+        scores[KINDS[kind]] += 4
     best = max(scores.values())
     layout = dice.choice([name for name, score in scores.items() if score == best])
     _, palettes, types = LAYOUTS[layout]
     asked = {name: _score(words, style_notes.lower()) for name, words in PALETTE_WORDS.items()}
     palette = max(asked, key=asked.get) if any(asked.values()) else dice.choice(palettes)
-    return {"layout": layout, "palette": palette, "type": types[0] if style_notes else dice.choice(types),
+    look = {} if not world else {
+        "colours": dice.choice(world["palettes"]), "sigil": world["sigil"],
+        "habits": {key: world[key] for key in ("heading", "links", "band", "corner")}}
+    return {**look, "layout": layout, "palette": palette, "type": types[0] if style_notes else dice.choice(types),
             "seed": dice.randrange(10**9), "nav": []}

@@ -161,7 +161,7 @@ def words_request(universe: dict, address: str, around: dict, facts: list[dict],
     chosen = relevant(cast, about, 2)
     chosen += [one for one in chance("cast", address).sample(cast, 2) if one not in chosen]
     known = relevant([fact["statement"] for fact in facts], about, 9)
-    known += [line for line in checks(universe["id"]).get("always", []) if line not in known]
+    known += [line for line in checks(universe).get("always", []) if line not in known]
     parts.append("True things that may be useful:\n" + "\n".join(f"- {line}" for line in [*known, *chosen]))
     if around["others"]:
         parts.append("Other sites: " + ", ".join(f"{s['host']} ({s['name']})" for s in around["others"][:8]))

@@ -51,8 +51,13 @@ def quantities(text: str) -> dict[str, list[str]]:
     return found
 
 
+def checks(universe: dict) -> dict:
+    """From the file beside an authored universe, or from what GENESIS wrote into a found one."""
+    return _authored(universe["id"]) or universe["genesis"].get("checks", {})
+
+
 @lru_cache
-def checks(universe_id: str) -> dict:
+def _authored(universe_id: str) -> dict:
     path = ROOT / "universes" / "canon" / f"{universe_id}.yaml"
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
 
@@ -60,7 +65,7 @@ def checks(universe_id: str) -> dict:
 class Rules:
     def __init__(self, universe: dict, facts: list[dict]):
         self.year = universe["year"]
-        known = checks(universe["id"])
+        known = checks(universe)
         self.impossible = [(re.compile(c["when"], re.I), re.compile(c["unless"], re.I), c["law"])
                            for c in known.get("impossible", [])]
         self.conditions = [(c, re.compile(c["cannot"], re.I), re.compile(c["unless"], re.I))

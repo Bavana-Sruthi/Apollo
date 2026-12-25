@@ -1,0 +1,97 @@
+[
+ {
+  "wish": "a world where it is always the last day of summer",
+  "universe": "U-24881",
+  "lost": "It did not hold together, so it was let go.",
+  "seconds": 124.2,
+  "calls": [
+   [
+    "genesis",
+    235,
+    18.0
+   ],
+   [
+    "genesis",
+    633,
+    20.1
+   ],
+   [
+    "genesis",
+    560,
+    18.1
+   ],
+   [
+    "genesis",
+    492,
+    16.0
+   ],
+   [
+    "canon",
+    512,
+    16.2
+   ],
+   [
+    "canon",
+    83,
+    2.8
+   ],
+   [
+    "canon",
+    512,
+    16.1
+   ],
+   [
+    "canon",
+    384,
+    12.0
+   ]
+  ],
+  "vram": 3113,
+  "ram": 2233
+ },
+ {
+  "wish": null,
+  "universe": "U-20417",
+  "lost": "It was too long and got cut off.",
+  "seconds": 114.1,
+  "calls": [
+   [
+    "genesis",
+    230,
+    7.6
+   ],
+   [
+    "genesis",
+    572,
+    18.4
+   ],
+   [
+    "genesis",
+    612,
+    20.1
+   ],
+   [
+    "genesis",
+    599,
+    19.6
+   ],
+   [
+    "canon",
+    430,
+    13.9
+   ],
+   [
+    "canon",
+    512,
+    16.5
+   ],
+   [
+    "canon",
+    512,
+    16.2
+   ]
+  ],
+  "vram": 3113,
+  "ram": 2345
+ }
+]
