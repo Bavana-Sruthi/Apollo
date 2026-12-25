@@ -103,6 +103,23 @@ test("three linked sites survive closing everything", async ({}, info) => {
   await page.getByRole("button", { name: "dreamwatch.uni", exact: true }).click();
   marks["dreamwatch.uni"] = await markOf(page, "dreamwatch.uni");
 
+  // Words in the address bar are a search. What it finds can be opened, and stays found.
+  const results = page.getByRole("list", { name: "Results" }).getByRole("link");
+  await addressBar(page).fill("Moon ferries");
+  await addressBar(page).press("Enter");
+  // With little free memory, ORACLE only looks further if it is asked to.
+  const further = page.getByRole("button", { name: "Look further out" });
+  await expect(further.or(results.first())).toBeVisible();
+  if (await further.isVisible()) await further.click();
+  await expect(results).toHaveCount(4);
+  await results.filter({ hasText: "Museum notes on Moon ferries" }).click();
+  marks["ferry"] = await markOf(page, "moon-ferries-museum.uni/notes");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(results).toHaveCount(4);
+  await addressBar(page).fill("dreamwatch.uni");
+  await addressBar(page).press("Enter");
+  await markOf(page, "dreamwatch.uni");
+
   await browser.close();
   await stopNexus();
   compose("restart", "archive");
@@ -121,6 +138,16 @@ test("three linked sites survive closing everything", async ({}, info) => {
   await addressBar(page).fill("Dreambank.uni/");
   await addressBar(page).press("Enter");
   expect(await markOf(page, "dreambank.uni")).toBe(marks["dreambank.uni"]);
+
+  // Searches are remembered, and find what they found.
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: "Moon ferries", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Results" }).getByRole("link")).toHaveCount(4);
+  await page.getByRole("link", { name: "Placeholder for moon-ferries-museum.uni/notes" }).click();
+  expect(await markOf(page, "moon-ferries-museum.uni/notes")).toBe(marks["ferry"]);
+  await addressBar(page).fill("dreambank.uni");
+  await addressBar(page).press("Enter");
+  await markOf(page, "dreambank.uni");
 
   // A new edition reads differently, and the old one is still there.
   await page.getByRole("button", { name: "Editions" }).click();

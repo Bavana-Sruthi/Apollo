@@ -12,8 +12,7 @@ import time
 from pathlib import Path
 
 from benchmarks.canon import NoArchive
-from engines.genesis import survey
-from engines.genesis.engine import Genesis
+from engines.canon.inspection import doubt, look
 from models.worlds import Breaches, Inspection
 from services.llm import LanguageModel
 from services.providers.ollama import Ollama
@@ -45,33 +44,30 @@ def report(name: str, results: list[tuple[bool, str, bool]], seconds: float, cou
     return row
 
 
-def twice_in_a_row(genesis: Genesis, laws: list[str], facts: list[tuple], seed: int) -> list[tuple]:
-    doubted = list(facts)
-    for look in range(2):
-        doubted = genesis._disagreeing(laws, doubted, seed + look, Inspection)
-    return doubted if len(doubted) < len(facts) else []
+def twice_in_a_row(model: LanguageModel, laws: list[str], statements: list[str], seed: int) -> set[str]:
+    first = look(model, laws, statements, seed, Inspection)
+    doubted = look(model, laws, sorted(first), seed + 1, Inspection)
+    return doubted if len(doubted) < len(statements) else set()
 
 
 def main() -> None:
     model = LanguageModel(Ollama(Settings()), NoArchive(), 2, 0)
-    genesis = Genesis(None, model, None)
     how, split, run = (sys.argv[1:] + ["dev", "0"][len(sys.argv) - 2:])[:3]
-    genesis._disagreeing(["Rain is wet."], [("", "", "", "Rain is dry.")], 0, Inspection)  # so that loading is not timed
+    look(model, ["Rain is wet."], ["Rain is dry."], 0, Inspection)  # so that loading is not timed
     if how == "diagnose":
         for world, laws, items in worlds("dev"):
-            facts = [("", "", "", statement) for _, _, statement in items]
             counts = {statement: [0, 0] for _, _, statement in items}
             for way, shape in enumerate((Inspection, Breaches)):
-                for look in range(3):
-                    for fact in genesis._disagreeing(laws, facts, look, shape):
-                        counts[fact[3]][way] += 1
+                for seed in range(3):
+                    for statement in look(model, laws, list(counts), seed, shape):
+                        counts[statement][way] += 1
             for truth, kind, statement in items:
                 print(f"{counts[statement][0]}/3 {counts[statement][1]}/3 {'conflict' if truth else 'ok      '} {kind:8}{statement[:100]}", flush=True)
         return
     results, started, chosen = [], time.perf_counter(), worlds(split)
     for world, laws, items in chosen:
-        facts, seed = [("", "", "", statement) for _, _, statement in items], int(world[2:]) + 100000 * int(run)
-        doubted = {fact[3] for fact in (genesis.doubt(laws, facts, seed) if how == "score" else twice_in_a_row(genesis, laws, facts, seed))}
+        doubted = (doubt if how == "score" else twice_in_a_row)(
+            model, laws, [statement for _, _, statement in items], int(world[2:]) + 100000 * int(run))
         results += [(truth, kind, statement in doubted) for truth, kind, statement in items]
         for truth, kind, statement in items:
             if truth != (statement in doubted):

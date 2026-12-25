@@ -56,6 +56,12 @@ try {
 
     Set-Location "$Root\apps\nexus"
     if (-not (Invoke-Quietly { uv sync --no-dev --inexact })) { throw 'Installing the NEXUS packages failed. Try: cd apps\nexus; uv sync' }
+    if (-not (Test-Path "$Root\apps\nexus\.vectors\model.safetensors") -or -not (Test-Path "$Root\apps\nexus\.vectors\tokenizer.json")) {
+        Say 'Fetching the word vectors that search uses (30 MB). This happens once.'
+        if (-not (Invoke-Quietly { & "$Root\apps\nexus\.venv\Scripts\python.exe" -m services.meaning })) {
+            Say 'That did not work. Search will go by words alone until the next start.'
+        }
+    }
     Start-Ours 'nexus' "$Root\apps\nexus\.venv\Scripts\python.exe" '-m uvicorn api.main:app --host 127.0.0.1 --port 8000' "$Root\apps\nexus" @{
         OLLAMA_BASE_URL = "http://127.0.0.1:$OllamaPort"
     }

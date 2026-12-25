@@ -5,6 +5,7 @@ node_modules/
 .next/
 .next-e2e/
 .venv/
+.vectors/
 __pycache__/
 .pytest_cache/
 test-results/

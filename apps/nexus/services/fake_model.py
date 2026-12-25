@@ -4,6 +4,7 @@ import re
 import secrets
 
 from models.drafts import Claim, PageDraft, Verdict
+from models.finds import Finds
 from models.worlds import Breaches, Ground, Inspection, Order, Past, Wires
 
 HOSTS = ["dreambank.uni", "sleepedia.uni", "nightmarket.uni", "dreamwatch.uni"]
@@ -79,6 +80,12 @@ class FakeModel:
             return Verdict(conflicts=[]), "fake"
         if shape in WORLD:
             return shape.model_validate(in_time(shape, prompt)), "fake"
+        if shape is Finds:
+            words = re.search(r'looks for: "(.*)"', prompt)[1]
+            slug = re.sub(r"[^a-z]+", "-", words.lower()).strip("-")[:20]
+            return Finds(pages=[{"site_name": f"{name} of {words}", "host": f"{slug}-{name.lower()}", "kind": kind, "path": "notes",
+                                 "title": f"{name} notes on {words}", "excerpt": f"The {name.lower()} keeps notes on {words}."}
+                                for name, kind in (("Office", "office"), ("Friends", "forum"), ("Museum", "venue"), ("Shop", "shop"))]), "fake"
         address = re.search(r"<address>(.*?)</address>", prompt).group(1)
         links = "".join(f'<li><a href="https://{h}">{h}</a></li>' for h in HOSTS if h != address)
         return PageDraft(

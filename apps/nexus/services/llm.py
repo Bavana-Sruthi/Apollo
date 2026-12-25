@@ -63,7 +63,7 @@ class Model(Protocol):
 
 @dataclass
 class Request:
-    purpose: str  # "weaver" or "canon"
+    purpose: str  # "weaver", "genesis", "canon" or "oracle"
     system: str
     prompt: str
     shape: type[BaseModel]

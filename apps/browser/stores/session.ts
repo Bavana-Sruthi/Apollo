@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+/** An address, or `?` and the words that were searched for. */
 export type Entry = { address: string; title?: string; source?: string };
 export type Tab = { id: string; entries: Entry[]; index: number };
 export type Session = { tabs: Tab[]; active: string };

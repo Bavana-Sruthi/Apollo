@@ -1,0 +1,38 @@
+[
+ {
+  "way": "words",
+  "first": 11,
+  "in_first_three": 15,
+  "of": 20,
+  "mrr": 0.67,
+  "ms": 27,
+  "slowest_ms": 32
+ },
+ {
+  "way": "meaning",
+  "first": 14,
+  "in_first_three": 17,
+  "of": 20,
+  "mrr": 0.77,
+  "ms": 25,
+  "slowest_ms": 34
+ },
+ {
+  "way": "both",
+  "first": 13,
+  "in_first_three": 17,
+  "of": 20,
+  "mrr": 0.75,
+  "ms": 24,
+  "slowest_ms": 42
+ },
+ {
+  "way": "both, expanded",
+  "first": 13,
+  "in_first_three": 17,
+  "of": 20,
+  "mrr": 0.75,
+  "ms": 26,
+  "slowest_ms": 35
+ }
+]
