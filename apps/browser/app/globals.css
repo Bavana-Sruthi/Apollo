@@ -1,44 +1,73 @@
 @import "tailwindcss";
 
-/* A cyanotype star chart, read through an enamelled instrument. */
+/* An observatory at night. The reasons are in docs/design-system.md. */
 @theme {
-  --color-chart: #0f3158;
-  --color-chart-deep: #0a2443;
-  --color-line: #cfe0e6;
-  --color-enamel: #dfdccd;
-  --color-enamel-dark: #c6c2af;
-  --color-ink: #14294a;
-  --color-signal: #f0652b;
-  --color-signal-ink: #a5370b;
+  --color-night: #0c1424;
+  --color-deep: #070c17;
+  --color-panel: #131d30;
+  --color-raised: #1d2a42;
+  --color-rule: #3d4c68;
+  --color-edge: #6f7f9c;
+  --color-ivory: #ede6d6;
+  --color-faded: #b3b7bd;
+  --color-gold: #d3ad66;
+  --color-sky: #93b8cf;
+  --color-rust: #e79a7c;
+  --color-paper: #e6e0cf;
+  --color-soot: #2a2723;
   --font-engraved: "IM Fell Double Pica", "Palatino Linotype", Georgia, serif;
   --font-dial: "Martian Mono", Consolas, monospace;
+  --text-dial: 0.72rem;
+  --text-dial--line-height: 1.5;
+  --text-note: 1rem;
+  --text-note--line-height: 1.45;
+  --text-body: 1.19rem;
+  --text-body--line-height: 1.45;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.15;
+  --text-name: clamp(2.75rem, 6vw, 4.5rem);
+  --text-name--line-height: 1.02;
 }
 
 html,
 body {
   height: 100%;
   margin: 0;
-  background: var(--color-chart);
-  color: var(--color-line);
+  background: var(--color-night);
+  color: var(--color-ivory);
   font-family: var(--font-engraved);
+  color-scheme: dark;
+  accent-color: var(--color-gold);
 }
 
-button:not(:disabled) {
+button:not(:disabled),
+[role="button"],
+select:not(:disabled),
+label:has(input:not(:disabled)) {
   cursor: pointer;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-signal);
+  outline: 2px solid var(--color-gold);
   outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-deep);
+}
+
+* {
+  scrollbar-color: var(--color-rule) transparent;
+}
+
+dialog::backdrop {
+  background: rgb(4 7 14 / 0.72);
 }
 
 /* Saved pages arrive before this shows, so only new ones are seen being tuned in. */
 .tuning {
   animation: appear 200ms 300ms both;
-}
-
-.needle {
-  animation: sweep 5s ease-in-out infinite alternate;
 }
 
 /* Finding a reality: the instrument hunts, and settles as the signal locks. */
@@ -50,85 +79,78 @@ button:not(:disabled) {
   animation: turn 24s linear infinite;
 }
 
+.drifting {
+  animation: turn 900s linear infinite;
+  transform-origin: 500px 500px;
+}
+
 .faint {
   animation: flicker 2.3s ease-in-out infinite alternate;
 }
 
 .reading {
-  animation: arrive 1.4s ease-out both;
+  animation: arrive 1.1s ease-out both;
+}
+
+.settle {
+  animation: settle 420ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.arrival {
+  animation: arrival 1500ms ease-in both;
+}
+
+.arrival path {
+  stroke-dasharray: 1;
+  animation: draw 900ms ease-out both;
 }
 
 @keyframes hunt {
-  0% {
-    transform: translate(-42px, 28px);
-  }
-  30% {
-    transform: translate(31px, -12px);
-  }
-  55% {
-    transform: translate(-9px, -34px);
-  }
-  80% {
-    transform: translate(17px, 21px);
-  }
-  100% {
-    transform: translate(0, 0);
-  }
+  0% { transform: translate(-42px, 28px); }
+  30% { transform: translate(31px, -12px); }
+  55% { transform: translate(-9px, -34px); }
+  80% { transform: translate(17px, 21px); }
+  100% { transform: translate(0, 0); }
 }
 
 @keyframes turn {
-  to {
-    transform: rotate(1turn);
-  }
+  to { transform: rotate(1turn); }
 }
 
 @keyframes flicker {
-  from {
-    opacity: 0.35;
-  }
+  from { opacity: 0.35; }
 }
 
 @keyframes arrive {
-  from {
-    opacity: 0;
-    letter-spacing: 0.35em;
-    filter: blur(5px);
-  }
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes settle {
+  from { opacity: 0; transform: translateY(6px); }
 }
 
 @keyframes appear {
-  from {
-    opacity: 0;
-  }
+  from { opacity: 0; }
 }
 
-@keyframes sweep {
-  0% {
-    left: 6%;
-  }
-  35% {
-    left: 58%;
-  }
-  50% {
-    left: 41%;
-  }
-  80% {
-    left: 88%;
-  }
-  100% {
-    left: 72%;
-  }
+@keyframes arrival {
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .needle {
-    animation: none;
-    left: 50%;
-  }
-  .hunting,
-  .turning,
-  .faint,
-  .reading {
-    animation: none;
-  }
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Less movement: asked for in the settings, or by the system. */
+html[data-still] *,
+html[data-still] *::before,
+html[data-still] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html[data-still] .arrival {
+  display: none;
 }

@@ -11,7 +11,7 @@ const PYTHON = path.join(
   NEXUS,
   process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python",
 );
-const APP = "http://localhost:3100";
+const APP = "http://localhost:8100"; // NEXUS serves the interface itself
 const API = "http://localhost:8100";
 
 const compose = (...args: string[]) =>

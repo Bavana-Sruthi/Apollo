@@ -6,6 +6,7 @@ import {
   showEdition,
   type WebPage,
 } from "@/lib/nexus";
+import { Button, Drawer } from "./ui";
 
 /** Every edition of a page is kept. This picks one, or has another written. */
 export default function Editions({
@@ -14,7 +15,9 @@ export default function Editions({
   failure,
   onPage,
   onRewrite,
+  onClose,
 }: {
+  onClose: () => void;
   reality: string;
   page: WebPage;
   /** Why the last attempt at a new edition failed. */
@@ -35,23 +38,14 @@ export default function Editions({
   }, [reality, page.address]);
 
   return (
-    <aside
-      aria-label="Editions"
-      className="absolute inset-y-0 right-0 w-full max-w-sm overflow-auto border-l border-ink/40 bg-enamel p-4"
-    >
-      <h2 className="font-engraved text-2xl italic">Editions of this page</h2>
-      <p className="mt-2 font-engraved text-lg leading-snug">
+    <Drawer label="Editions" title="Editions of this page" onClose={onClose}>
+      <p className="font-engraved text-lg leading-snug">
         A new edition says things differently. What this page has already made
         true stays true, and older editions are kept.
       </p>
-      <button
-        className="mt-4 mb-4 bg-signal-ink px-4 py-2.5 text-white hover:bg-ink"
-        onClick={onRewrite}
-      >
-        Listen for a new edition
-      </button>
+      <Button className="mt-4 mb-4 self-start" onClick={onRewrite}>Listen for a new edition</Button>
       {problem && (
-        <p role="alert" className="mb-4 border border-signal-ink p-2">
+        <p role="alert" className="mb-4 border border-gold p-2">
           {problem}
         </p>
       )}
@@ -59,9 +53,9 @@ export default function Editions({
         {editions?.map((each) => {
           const shown = each.edition === page.edition;
           return (
-            <li key={each.edition} className="border-t border-ink/25">
+            <li key={each.edition} className="border-t border-rule">
               <button
-                className="block w-full py-2.5 text-left hover:text-signal-ink disabled:pointer-events-none"
+                className="block w-full py-2.5 text-left hover:text-gold disabled:pointer-events-none"
                 disabled={shown}
                 aria-current={shown || undefined}
                 onClick={() =>
@@ -86,6 +80,6 @@ export default function Editions({
           );
         })}
       </ol>
-    </aside>
+    </Drawer>
   );
 }

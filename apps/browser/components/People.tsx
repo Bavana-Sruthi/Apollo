@@ -42,7 +42,7 @@ export default function People({ reality, address }: { reality: string; address:
   return (
     <section
       aria-label="People here"
-      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-ink/40 bg-enamel px-3 py-2"
+      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule bg-panel px-3 py-2"
     >
       <h2>Write to</h2>
       {people.map((person) => (
@@ -51,7 +51,7 @@ export default function People({ reality, address }: { reality: string; address:
           title={person.name ? person.role : undefined}
           disabled={!!asking}
           onClick={() => choose(person)}
-          className={`font-engraved text-lg leading-tight decoration-1 hover:text-signal-ink disabled:opacity-50 ${person.silent ? "line-through" : "underline underline-offset-4"}`}
+          className={`font-engraved text-lg leading-tight decoration-1 hover:text-gold disabled:opacity-50 ${person.silent ? "line-through" : "underline underline-offset-4"}`}
         >
           {person.name ?? person.role}
         </button>

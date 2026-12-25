@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Reality, Signal } from "@/lib/nexus";
+import { Button } from "./ui";
 
 const STAGES: Record<string, string> = {
   ground: "Laws",
@@ -65,7 +66,7 @@ export default function Seeking({
             <li
               key={stage}
               aria-current={here ? "step" : undefined}
-              className={`flex-1 border-t-4 pt-2 ${done ? "border-signal" : here ? "faint border-signal/60" : "border-line/30"}`}
+              className={`flex-1 border-t-4 pt-2 ${done ? "border-gold" : here ? "faint border-gold/60" : "border-rule"}`}
             >
               {STAGES[stage] ?? stage}
               {done && <span className="sr-only"> (clear)</span>}
@@ -77,33 +78,18 @@ export default function Seeking({
         {found
           ? found.tagline
           : signal.state === "lost"
-            ? signal.problem
+            ? `${signal.problem} What had come through is kept, so listening again goes on from there.`
             : NOW[signal.stage]}
       </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
         {found && (
-          <button
-            className="bg-signal px-6 py-3 text-xl text-chart-deep hover:bg-line"
-            onClick={() => onEnter(found)}
-          >
-            Step through
-          </button>
+          <Button kind="main" onClick={() => onEnter(found)}>Step through</Button>
         )}
         {signal.state === "lost" && (
-          <button
-            className="bg-signal px-6 py-3 text-xl text-chart-deep hover:bg-line"
-            onClick={onAgain}
-          >
-            Listen again
-          </button>
+          <Button kind="main" onClick={onAgain}>Listen again</Button>
         )}
-        <button
-          className="border border-line/60 px-6 py-3 text-xl hover:border-signal"
-          onClick={over ? onBack : onRelease}
-        >
-          {over ? "Back to the chart" : "Let it go"}
-        </button>
+        <Button className="py-3" onClick={over ? onBack : onRelease}>{over ? "Back to the chart" : "Let it go"}</Button>
       </div>
 
       <ul className="mt-7 min-h-72 max-w-xl space-y-2 text-xl leading-snug italic" aria-label="Readings">

@@ -49,7 +49,7 @@ export default function Journal({ onVisit }: {
 
   const thread = pages?.threads.find(({ number }) => number === open);
   return (
-    <main className="h-full overflow-auto bg-[#e6e0cf] font-engraved text-[#2a2723]">
+    <main className="h-full overflow-auto bg-paper font-engraved text-soot">
       <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-8 px-6 py-9 sm:px-12 lg:grid-cols-[1fr_17rem]">
         <div className="min-w-0">
           <h1 className="text-3xl italic">Things that were in the wrong place</h1>
@@ -79,7 +79,7 @@ export default function Journal({ onVisit }: {
             maxLength={20000}
             onChange={(event) => setNotes(event.target.value)}
             spellCheck={false}
-            className="mt-2 block h-[60vh] w-full resize-y border-0 border-l-2 border-[#2a2723]/40 bg-transparent py-1 pl-4 text-lg leading-7 not-italic"
+            className="mt-2 block h-[60vh] w-full resize-y border-0 border-l-2 border-soot/40 bg-transparent py-1 pl-4 text-lg leading-7 not-italic"
           />
         </label>
       </div>
@@ -159,7 +159,7 @@ function Page({ thread, onChange, onVisit }: { thread: Thread; onChange: () => P
       {thread.stages.map((stage) => {
         const found = thread.found.filter((one) => one.stage === stage.n);
         return (
-          <section key={stage.n} className="mt-9 border-t border-[#2a2723]/40 pt-5">
+          <section key={stage.n} className="mt-9 border-t border-soot/40 pt-5">
             {stage.begun && <h3 className="max-w-[60ch] text-xl leading-snug">{linked(stage.question)}</h3>}
             {stage.begun && stage.answer === null && stage.lists.length > 0 && (
               <div className="mt-3 space-y-2 text-lg">
@@ -171,7 +171,7 @@ function Page({ thread, onChange, onVisit }: { thread: Thread; onChange: () => P
             {!found.length && stage.leads.map((lead) => <p key={lead} className="mt-2 text-lg italic">{linked(lead)}</p>)}
             <ul className="mt-4 space-y-3">
               {found.map((one) => (
-                <li key={one.n} className="border-l-2 border-[#2a2723]/40 pl-4">
+                <li key={one.n} className="border-l-2 border-soot/40 pl-4">
                   <p className="max-w-[62ch] text-lg leading-snug italic">{linked(one.text)}</p>
                   <p className="mt-0.5 font-dial text-[0.65rem]">
                     {{ page: `On ${one.host}`, letter: `With a letter from ${one.host}`, search: "In a search", signal: "Heard" }[one.channel]}, {one.universe_id}
@@ -188,7 +188,7 @@ function Page({ thread, onChange, onVisit }: { thread: Thread; onChange: () => P
                   <p className="text-lg">Write down that it is</p>
                   <div className="mt-2 flex flex-wrap gap-3">
                     {stage.options.map((option) => (
-                      <button key={option} onClick={() => write(option)} className="border border-[#2a2723] px-4 py-2 text-lg hover:bg-[#2a2723] hover:text-[#e6e0cf]">
+                      <button key={option} onClick={() => write(option)} className="border border-soot px-4 py-2 text-lg hover:bg-soot hover:text-paper">
                         {option}
                       </button>
                     ))}

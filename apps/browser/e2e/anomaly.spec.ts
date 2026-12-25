@@ -8,7 +8,7 @@ import { expect, type Page, test } from "@playwright/test";
 const ROOT = path.resolve(__dirname, "../../..");
 const NEXUS = path.join(ROOT, "apps/nexus");
 const PYTHON = path.join(NEXUS, process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python");
-const APP = "http://localhost:3100";
+const APP = "http://localhost:8100"; // NEXUS serves the interface itself
 const API = "http://localhost:8100";
 const DATABASE = "elsewhere_e2e_anomaly";
 const ORDER = ["first", "second", "third", "fourth", "fifth"];

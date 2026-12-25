@@ -1,7 +1,7 @@
 // Uses the whole application with the real local model and no internet: pages in the Dream
 // Economy, a universe found from a wish, and a search in it, which must survive a restart of NEXUS.
 //
-//   1. npx next build     (with NEXT_DIST_DIR=.next-e2e NEXT_PUBLIC_NEXUS_URL=http://localhost:8100)
+//   1. npm run build
 //   2. disconnect from the internet
 //   3. npm run offline
 //
@@ -51,19 +51,14 @@ const startNexus = () =>
     stdio: "ignore",
     env: {
       ...process.env,
-      BROWSER_ORIGIN: "http://localhost:3100",
+      BROWSER_ORIGIN: "http://localhost:8100",
       DATABASE_URL: `postgresql://elsewhere:elsewhere@127.0.0.1:5432/${DATABASE}`,
     },
   });
 let nexus = startNexus();
-const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3100"], {
-  cwd: path.join(ROOT, "apps/browser"),
-  stdio: "ignore",
-  env: { ...process.env, NEXT_DIST_DIR: ".next-e2e" },
-});
 const ready = async () => {
   for (let tries = 0; ; tries++) {
-    const up = await Promise.all(["8100/health", "3100"].map((at) => fetch(`http://localhost:${at}`).then((r) => r.ok, () => false)));
+    const up = await Promise.all(["8100/health", "8100"].map((at) => fetch(`http://localhost:${at}`).then((r) => r.ok, () => false)));
     if (up.every(Boolean)) return;
     if (tries > 60) throw new Error("NEXUS or the browser did not start");
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -87,7 +82,7 @@ try {
   const frame = page.frameLocator("iframe");
 
   let started = Date.now();
-  await page.goto("http://localhost:3100");
+  await page.goto("http://localhost:8100");
   await page.getByLabel("Reality ID or name").fill("u-00001");
   await page.getByRole("button", { name: "Open portal" }).click();
   await frame.locator("h1").waitFor();
@@ -190,5 +185,5 @@ try {
   process.exitCode = 1;
 } finally {
   await browser?.close();
-  for (const child of [nexus, next]) child.kill();
+  nexus.kill();
 }
