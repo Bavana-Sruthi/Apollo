@@ -1,4 +1,4 @@
-import type { Reality } from "@/lib/nexus";
+import type { Reality, Signal } from "@/lib/nexus";
 
 /** Small seeded generator: the same sky every time. */
 function sequence(seed: number) {
@@ -25,6 +25,22 @@ export function positionOf(id: string) {
   return polar(170 + random() * 170, 200 + random() * 300);
 }
 
+/** The same places, moved along just enough that no two cover each other. */
+function spread(ids: string[]) {
+  const placed = new Map<string, { x: number; y: number }>();
+  for (const id of [...ids].sort()) {
+    let spot = positionOf(id);
+    const free = () =>
+      [...placed.values()].every(
+        (other) => Math.hypot(other.x - spot.x, other.y - spot.y) > 118,
+      );
+    for (let turn = 1; turn < 60 && !free(); turn++)
+      spot = polar(170 + ((turn * 61) % 250), turn * 137.5);
+    placed.set(id, spot);
+  }
+  return placed;
+}
+
 const random = sequence(1708);
 const STARS = Array.from({ length: 260 }, () => ({
   ...polar(Math.sqrt(random()) * 440, random() * 360),
@@ -49,12 +65,19 @@ const FIGURES = STARS.filter((star) => star.r > 2)
 export default function StarChart({
   realities,
   chosen,
+  signal,
   onChoose,
 }: {
   realities: Reality[];
   chosen?: string;
+  signal?: Signal | null;
   onChoose: (reality: Reality) => void;
 }) {
+  const places = spread(realities.map(({ id }) => id));
+  const crowded = realities.length > 9;
+  const target =
+    signal?.state === "seeking" ? positionOf(signal.universe_id) : null;
+  const locked = signal ? signal.done.length / signal.stages.length : 0;
   return (
     <svg
       viewBox="0 0 1000 1000"
@@ -101,7 +124,7 @@ export default function StarChart({
         </text>
       </g>
       {realities.map((reality) => {
-        const { x, y } = positionOf(reality.id);
+        const { x, y } = places.get(reality.id)!;
         return (
           <g
             key={reality.id}
@@ -125,12 +148,28 @@ export default function StarChart({
               strokeWidth={chosen === reality.id ? 5 : 1.5}
               className="group-hover:stroke-[4] group-focus-visible:stroke-[4]"
             />
-            <path
-              d="M0-24 5-5 24 0 5 5 0 24-5 5-24 0-5-5Z"
-              fill="var(--color-signal)"
-              stroke="none"
-            />
+            {reality.identity ? (
+              <path
+                d={reality.identity.sigil}
+                transform="scale(.44) translate(-50 -50)"
+                stroke="var(--color-signal)"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ) : (
+              <path
+                d="M0-24 5-5 24 0 5 5 0 24-5 5-24 0-5-5Z"
+                fill="var(--color-signal)"
+                stroke="none"
+              />
+            )}
             <g
+              className={
+                crowded
+                  ? "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                  : ""
+              }
               stroke="var(--color-chart)"
               strokeWidth="7"
               paintOrder="stroke"
@@ -148,6 +187,34 @@ export default function StarChart({
           </g>
         );
       })}
+      {target && (
+        <g stroke="var(--color-signal)" aria-hidden>
+          <g className="hunting" style={{ opacity: 1 - locked * 0.8 }}>
+            <line x1={target.x} y1="20" x2={target.x} y2="980" strokeWidth="1" strokeDasharray="3 9" />
+            <line x1="20" y1={target.y} x2="980" y2={target.y} strokeWidth="1" strokeDasharray="3 9" />
+          </g>
+          <circle
+            cx={target.x}
+            cy={target.y}
+            r={150 - locked * 115}
+            strokeWidth="2"
+            style={{ transition: "r 1.6s ease-out" }}
+          />
+          <circle
+            className="turning"
+            cx={target.x}
+            cy={target.y}
+            r={172 - locked * 118}
+            strokeWidth="6"
+            strokeDasharray="2 22"
+            style={{
+              transition: "r 1.6s ease-out",
+              transformOrigin: `${target.x}px ${target.y}px`,
+            }}
+          />
+          <circle className="faint" cx={target.x} cy={target.y} r={3 + locked * 9} fill="var(--color-signal)" />
+        </g>
+      )}
     </svg>
   );
 }

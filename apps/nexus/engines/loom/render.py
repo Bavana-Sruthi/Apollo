@@ -373,7 +373,7 @@ def weave(address: str, site_name: str, year: int, theme: dict, content: PageCon
     html, css = LAYOUTS[theme["layout"]](sheet)
     ground, ink, accent, second, panel = theme.get("colours") or PALETTES[theme["palette"]]
     display, text = TYPE[theme["type"]]
-    variables = (f"body{{--ground:{ground};--ink:{ink};--accent:{accent};--second:{second};--panel:{panel};"
+    variables = (f"html{{--ground:{ground};--ink:{ink};--accent:{accent};--second:{second};--panel:{panel};"
                  f"--display:{display};--text:{text}}}")
     return html, variables + BASE + css + _habits(theme.get("habits"))
 

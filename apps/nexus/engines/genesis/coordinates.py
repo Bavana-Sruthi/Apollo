@@ -9,6 +9,8 @@ from random import Random
 THINGS = """shadows|echoes|names|rivers|clocks|mirrors|storms|grief|birthdays|staircases|maps|salt|silence|
 lost objects|moths|tides|handwriting|bridges|colours|bells|luck|doors|letters|fog|footprints|lullabies|orchards|
 promises|keys|harbours|bees|lamps|rumours|gravity|breath|snow|portraits|recipes|knots|chimneys|horizons|second thoughts""".replace("\n", "").split("|")
+SINGULAR = {"grief", "salt", "silence", "handwriting", "luck", "fog", "gravity", "breath", "snow"}
+SIGNS = "ƒ ¤ § þ ð Ƶ Ŧ Ħ ₮ ₦ ₲ ₴ ◊ Ω λ μ Þ ₡ ₪ ₭ ₵ Δ Ø Ξ".split()  # in the fonts every computer has
 CHANGES = [
     "{} can be owned, taxed and inherited", "{} arrive a day before whatever causes them",
     "{} may only be used under licence", "{} remember whoever used them last", "{} are farmed, and the harvest is failing",
@@ -68,29 +70,57 @@ def dice_for(seed: int, about: str) -> Random:
     return Random(f"{seed} {about}")
 
 
+PLAIN_FIRST = """Agnes Alder Ambrose Anselm Bettany Briar Clement Cosmo Dorcas Edith Elspeth Enoch Fenn Flora Gideon Greta Hester
+Hob Ines Ivo Jory Jocasta Kit Lettice Linus Lorna Magnus Maud Merrin Mungo Nell Obadiah Olive Orla Osric Pell Perpetua Piers Quill
+Rowan Rufus Sabina Silas Tamsin Thea Tobias Una Verity Wilf Winifred Wren""".split()
+PLAIN_LAST = """Askew Barrow Blackthorn Bramley Candle Cobb Coldwater Crake Dray Dunnock Eddish Fallow Farthing Fennimore Garrow Gaunt
+Gimlet Hallow Harker Haddock Inkpen Jessop Kettle Lantern Larkin Marrow Mottram Nettle Oakes Orchard Pewter Pinder Quince Ruddock
+Rook Sallow Sexton Slate Sorrel Tansley Thimble Threlfall Tolliver Underhill Vane Wainscot Weir Whin Withers Yarrow""".split()
+PLAIN_PLACE = """Ash Bell Bracken Candle Cinder Cold Crow Drift East Ember Fallow Glass Grey Harrow High Holm Kiln Lamp Long Low Marl
+Mill Moth New Old Over Rook Salt Sedge Slow Still Tallow Tar Thorn Under Wick""".split()
+PLAIN_END = "bourne bridge combe cross dyke ferry fold ford gate hythe lock march mere moor mouth quay reach stead water wharf".split()
+
+
 def sounds(seed: int) -> dict:
-    """A set of sounds of its own, and names made of them."""
+    """Names of its own. Some worlds have a language, some only odd surnames."""
     dice = dice_for(seed, "sounds")
-    starts = dice.sample("b br d dr f fl g gr h k kl l m n p pr r s sk st t th tr v w y z sh ch hw qu".split(), 11)
-    vowels = dice.sample("a e i o u ae ei ia ou oa ee y au".split(), 5)
-    ends = dice.sample("l m n r s t nd rn th ck sk ll mm ve st sh d x".split(), 6) + [""] * dice.randrange(2, 7)
+    starts = dice.sample("b d f g h j k l m n p r s t v w z br dr fl gr kr pr sh st th tr".split(), 9)
+    vowels = dice.sample("a e i o u".split(), 4) * 3 + dice.sample("ai ea ei ia io ou ue".split(), 2)
+    ends = dice.sample("l m n r s t nd rn sk ll sh d x v".split(), 5) + [""] * dice.randrange(2, 6)
 
     def word(parts: int) -> str:
-        return "".join(dice.choice(starts) + dice.choice(vowels) for _ in range(parts - 1)) + (
-            dice.choice(starts) + dice.choice(vowels) + dice.choice(ends))
+        return "".join(dice.choice(starts) + dice.choice(vowels) for _ in range(parts)) + dice.choice(ends)
 
     def names(count: int, parts: tuple) -> list[str]:
         found: list[str] = []
         while len(found) < count:
             name = word(dice.choice(parts)).capitalize()
-            if 3 <= len(name) <= 10 and name not in found:
+            if 3 <= len(name) <= 8 and name not in found:
                 found.append(name)
         return found
 
     ending = ""
     while not ending or ending in REAL_ENDINGS or not 3 <= len(ending) <= 5:
         ending = word(1)
+    if dice.random() < 0.45:
+        places = [first + last for first, last in zip(dice.sample(PLAIN_PLACE, 6), dice.sample(PLAIN_END, 6))]
+        return {"first": dice.sample(PLAIN_FIRST, 9), "last": dice.sample(PLAIN_LAST, 9), "places": places, "ending": ending}
     return {"first": names(9, (1, 2, 2)), "last": names(9, (2, 2, 3)), "places": names(6, (2, 2, 3)), "ending": ending}
+
+
+def anomaly(thing: str, change: str) -> str:
+    """The change said of the thing, in English that agrees with itself."""
+    if thing in SINGULAR:
+        if "as many" in change:
+            change = "there is exactly as much {} as there are people, and there always has been"
+        for plural, singular in ((" are ", " is "), (" have ", " has "), (" were ", " was "), (" arrive ", " arrives "),
+                                 (" remember ", " remembers "), (" tell ", " tells "), (" grow ", " grows "),
+                                 (" belong ", " belongs "), (" migrate ", " migrates "), (" work ", " works "),
+                                 (" whatever causes them", " whatever causes it"), (" used them ", " used it "),
+                                 (" took them", " took it"), ("they are kept", "it is kept"), ("with them", "with it")):
+            change = change.replace(plural, singular)
+        change = change.replace("always tell", "always tells")
+    return change.format(thing)
 
 
 def locate(seed: int) -> dict:
@@ -100,7 +130,7 @@ def locate(seed: int) -> dict:
     names = sounds(seed)
     people = [f"{first} {last}" for first, last in zip(names["first"], names["last"])]
     return {
-        "anomaly": change.format(thing), "year": dice.choice((dice.randrange(1740, 2000), dice.randrange(2000, 2600),
+        "anomaly": anomaly(thing, change), "sign": dice.choice(SIGNS), "year": dice.choice((dice.randrange(1740, 2000), dice.randrange(2000, 2600),
                                                               dice.randrange(300, 4800))),
         "government": dice.choice(GOVERNMENTS), "machines": dice.choice(MACHINES), "land": dice.choice(LANDS),
         "trade": dice.choice(TRADES), "temper": dice.choice(TEMPERS), "people": people, "places": names["places"],

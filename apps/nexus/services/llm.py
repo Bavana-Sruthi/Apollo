@@ -122,6 +122,9 @@ class LanguageModel:
         for attempt in range(1, self.attempts + 1):
             try:
                 return self._once(Request(purpose, system, prompt + correction, shape))
+            except MemoryError as error:
+                self.unload()
+                raise ModelProblem("out_of_memory", "This computer ran out of memory.") from error
             except ModelProblem as problem:
                 log.warning("%s attempt %d/%d: %s", purpose, attempt, self.attempts, problem)
                 if not problem.retry or attempt == self.attempts:

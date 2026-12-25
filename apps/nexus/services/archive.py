@@ -95,7 +95,7 @@ class Archive:
 
     def keep_reading(self, signal_id: int, found: dict) -> None:
         with self.pool.connection() as db:
-            db.execute("UPDATE signals SET found = %s WHERE id = %s", (Jsonb(found), signal_id))
+            db.execute("UPDATE signals SET found = %s WHERE id = %s AND state = 'seeking'", (Jsonb(found), signal_id))
 
     def end_signal(self, signal_id: int, state: str, problem: str | None = None) -> None:
         with self.pool.connection() as db:

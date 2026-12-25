@@ -1,0 +1,2937 @@
+[
+ {
+  "wish": "a world where it is always the last day of summer",
+  "universe": "U-71765",
+  "seconds": 43.1,
+  "calls": [
+   [
+    "genesis",
+    248,
+    5.2
+   ],
+   [
+    "genesis",
+    532,
+    10.7
+   ],
+   [
+    "genesis",
+    460,
+    9.2
+   ],
+   [
+    "genesis",
+    417,
+    8.5
+   ],
+   [
+    "canon",
+    154,
+    3.3
+   ],
+   [
+    "canon",
+    64,
+    1.4
+   ],
+   [
+    "canon",
+    154,
+    3.1
+   ],
+   [
+    "canon",
+    28,
+    0.7
+   ]
+  ],
+  "vram": 3113,
+  "ram": 286,
+  "name": "The Last Day",
+  "tagline": "Summer ends, but never begins again.",
+  "year": 2169,
+  "genesis": {
+   "land": "",
+   "laws": [
+    "The calendar resets annually on the last day of summer, with the next year's start coinciding with the next summer's end.",
+    "Frost appears on the first day of the new year, after the last day of summer.",
+    "The sun's position in the sky shifts to mark the new cycle, creating a short, cold period before the next summer.",
+    "People avoid scheduling long-term plans beyond the current summer, as future months are unchangeable.",
+    "Gardens are cultivated only for immediate use, not for future seasons.",
+    "Communal meals are shared in the evening to prepare for the coming cold, with food stored for the winter.",
+    "Clothing choices reflect the immediate season, with heavy coats worn even in summer to prepare for winter."
+   ],
+   "wish": "a world where it is always the last day of summer",
+   "style": "Built on clockwork, wound by municipal employees. Its people are modest to the point of rudeness.",
+   "voice": "People write with short, urgent phrases. They leave out pronouns and time references, focusing on immediate needs. They avoid long sentences, using only the words that matter for the next day's harvest or frost.",
+   "checks": {
+    "always": [
+     "Prices are written with Ŧ before the number, as in Ŧ40.",
+     "Usual price, loaf of bread: Ŧ3.",
+     "Usual price, layer of wool: Ŧ1."
+    ],
+    "aliases": {
+     "Shutha Taha": [
+      "Taha"
+     ],
+     "Stite Heshe": [
+      "Heshe"
+     ],
+     "Grio Shisted": [
+      "Shisted"
+     ],
+     "Thushi Stahe": [
+      "Stahe"
+     ],
+     "Stithum Batud": [
+      "Batud"
+     ]
+    },
+    "spelling": [
+     {
+      "as": "Ŧ\\1",
+      "write": "(\\d[\\d.,]*)\\s?Ŧ(?!\\s?\\d)"
+     },
+     {
+      "as": "Ŧ\\1",
+      "write": "Ŧ\\s+(\\d)"
+     }
+    ],
+    "conditions": []
+   },
+   "people": [
+    {
+     "name": "Stithum Batud",
+     "role": "Keeper of the Last Harvest; worries about food shortages for the next summer"
+    },
+    {
+     "name": "Stite Heshe",
+     "role": "Council elder; forgets to check the Frost Clock before winter"
+    },
+    {
+     "name": "Thushi Stahe",
+     "role": "Farmer; struggles with the weight of heavy coats in summer"
+    },
+    {
+     "name": "Shutha Taha",
+     "role": "Keeper of the Summer Ward; hides food from the council to help the poor"
+    },
+    {
+     "name": "Grio Shisted",
+     "role": "Weaver; insists on using the same thread for all clothing to save gears"
+    }
+   ],
+   "customs": [
+    "Guests assume the last day of summer is a holiday, but it is the day the frost arrives.",
+    "People think the next year starts with the first frost, but it begins with the next summer's end.",
+    "Visitors expect the sun to be warmer, but it shifts south before the frost."
+   ],
+   "economy": "The place lives on the surplus of crops harvested on the last day of summer before the frost.",
+   "history": [
+    {
+     "year": 1769,
+     "event": "The first frost arrived on the last day of summer, ending the cycle and starting a new year with the same calendar."
+    },
+    {
+     "year": 1825,
+     "event": "The Frost Clock malfunctioned, causing confusion about the new year's start."
+    },
+    {
+     "year": 1981,
+     "event": "A storm damaged the last harvest, leading to a temporary shortage of food for winter."
+    },
+    {
+     "year": 2169,
+     "event": "Stithum Batud adjusted the Frost Clock to account for the sun's position shift, ensuring the new year's start was accurate."
+    }
+   ],
+   "peoples": [
+    {
+     "name": "Shetria",
+     "role": "Gathers the last harvest; wears the same coat every day to prepare for the frost."
+    },
+    {
+     "name": "Stegrim",
+     "role": "Maintains the Frost Clock; uses a single key to open all timepieces."
+    },
+    {
+     "name": "Tistiom",
+     "role": "Builds temporary shelters; shares the same door with the Summer Ward for all guests."
+    }
+   ],
+   "premise": "Every year, the last day of summer arrives with the first frost, and the cycle resets. People live in perpetual anticipation of the coming winter, adjusting their routines to prepare for the inevitable end of warmth.",
+   "identity": {
+    "band": "90deg,{a} 0 30px,{b} 30px 34px,{a} 34px 38px,{b} 38px 42px",
+    "links": "underline dotted",
+    "sigil": "M56.7 29.0L46.3 20.6M40.0 5.6L65.1 10.3M43.3 29.0L53.7 20.6M60.0 5.6L34.9 10.3M71.0 56.7L79.4 46.3M94.4 40.0L89.7 65.1M71.0 43.3L79.4 53.7M94.4 60.0L89.7 34.9M43.3 71.0L53.7 79.4M60.0 94.4L34.9 89.7M56.7 71.0L46.3 79.4M40.0 94.4L65.1 89.7M29.0 43.3L20.6 53.7M5.6 60.0L10.3 34.9M29.0 56.7L20.6 46.3M5.6 40.0L10.3 65.1",
+    "corner": 22,
+    "heading": "text-transform:lowercase",
+    "palettes": [
+     [
+      "#e0ecd5",
+      "#2d3922",
+      "#116912",
+      "#91ca91",
+      "#d2e3c4"
+     ],
+     [
+      "#edf2ec",
+      "#2a3d24",
+      "#9e0dc9",
+      "#bd91ca",
+      "#dde8dc"
+     ],
+     [
+      "#272a1b",
+      "#dfe2cf",
+      "#aa9af9",
+      "#584b9b",
+      "#363924"
+     ],
+     [
+      "#e0f3e5",
+      "#243d2a",
+      "#ad3a10",
+      "#caa091",
+      "#ceebd3"
+     ],
+     [
+      "#2b1d38",
+      "#dcd2e4",
+      "#1cb51d",
+      "#4b9b4b",
+      "#3c2649"
+     ]
+    ]
+   },
+   "government": "A council of elders from each community manages the city, with decisions made by consensus of the last day's harvest.",
+   "technology": [
+    "Clothing is made from layers that can be quickly removed as the frost approaches."
+   ],
+   "institutions": [
+    {
+     "name": "The Last Harvest",
+     "role": "Collects and stores food for the coming winter; always has one extra loaf of bread for the next summer."
+    },
+    {
+     "name": "The Frost Clock",
+     "role": "Tracks the first frost to set the new year; adjusts the clock every time the sun moves south."
+    },
+    {
+     "name": "The Summer Ward",
+     "role": "Provides temporary shelter for those who cannot prepare for winter; uses the same door for all entrances."
+    }
+   ]
+  },
+  "sites": [
+   {
+    "host": "frostclock.biat",
+    "name": "Frost Clock Updates",
+    "description": "Tracks the first frost to set the new year; updated by the Keeper of the Last Harvest."
+   },
+   {
+    "host": "lastharvest.biat",
+    "name": "Last Harvest Store",
+    "description": "Sells surplus food from the last day of summer; run by the Keeper of the Last Harvest."
+   },
+   {
+    "host": "summward.biat",
+    "name": "Summer Ward Shelter",
+    "description": "Provides temporary shelter for those without food; managed by the Keeper of the Summer Ward."
+   },
+   {
+    "host": "gearsall.biat",
+    "name": "Gears for All",
+    "description": "Sells thread for clothing; run by the weaver who insists on using the same thread for all clothes."
+   },
+   {
+    "host": "council.biat",
+    "name": "Council Notes",
+    "description": "Discusses decisions for the next summer; run by the council of elders."
+   }
+  ],
+  "facts": [
+   "Hetustu is the capital of The Last Day.",
+   "A council of elders from each community manages the city, with decisions made by consensus of the last day's harvest.",
+   "The place lives on the surplus of crops harvested on the last day of summer before the frost.",
+   "Money in The Last Day is counted in gears.",
+   "Prices are written with Ŧ before the number, as in Ŧ40.",
+   "Stithum Batud is Keeper of the Last Harvest.",
+   "Usual price, loaf of bread: Ŧ3.",
+   "Usual price, layer of wool: Ŧ1.",
+   "Usual price, gears: Ŧ2.",
+   "The Last Harvest: Collects and stores food for the coming winter; always has one extra loaf of bread for the next summer.",
+   "The Frost Clock: Tracks the first frost to set the new year; adjusts the clock every time the sun moves south.",
+   "The Summer Ward: Provides temporary shelter for those who cannot prepare for winter; uses the same door for all entrances.",
+   "Shetria: Gathers the last harvest; wears the same coat every day to prepare for the frost.",
+   "Stegrim: Maintains the Frost Clock; uses a single key to open all timepieces.",
+   "Tistiom: Builds temporary shelters; shares the same door with the Summer Ward for all guests.",
+   "Clothing is made from layers that can be quickly removed as the frost approaches.",
+   "Guests assume the last day of summer is a holiday, but it is the day the frost arrives.",
+   "People think the next year starts with the first frost, but it begins with the next summer's end.",
+   "Visitors expect the sun to be warmer, but it shifts south before the frost.",
+   "In 1769: The first frost arrived on the last day of summer, ending the cycle and starting a new year with the same calendar.",
+   "In 1825: The Frost Clock malfunctioned, causing confusion about the new year's start.",
+   "In 1981: A storm damaged the last harvest, leading to a temporary shortage of food for winter.",
+   "In 2169: Stithum Batud adjusted the Frost Clock to account for the sun's position shift, ensuring the new year's start was accurate.",
+   "Stite Heshe: Council elder; forgets to check the Frost Clock before winter.",
+   "Thushi Stahe: Farmer; struggles with the weight of heavy coats in summer.",
+   "Shutha Taha: Keeper of the Summer Ward; hides food from the council to help the poor.",
+   "Grio Shisted: Weaver; insists on using the same thread for all clothing to save gears."
+  ],
+  "pages": [
+   {
+    "address": "frostclock.biat",
+    "seconds": 25.7,
+    "layout": "timetable",
+    "text": "F1 Frost Clock Updates Front page Check Sun Shift First frost sets the new year; sun's shift confirms it. Last Frost Timing Date Time Location 2169-08-31 20:17 Shetria's Garden 2169-08-31 20:19 Stithum Batud's Cottage Current Status The Frost Clock shows the first frost will hit Shetria's Garden at 20:17 today. Stithum Batud confirmed the sun's south shift, so the new year begins at 20:19. No delays this cycle—unlike 1825 when the clock malfunctioned and caused confusion about the new year's start. The last harvest surplus is still safe in the Summer Ward shelter. Bread costs Ŧ3; wool is Ŧ1 per layer. The Summer Ward shelter has 120 loaves of bread and 20 layers of wool stored for the next winter. Shetria wears the same coat every day to stay ready. Stithum Batud checks the clock every hour to avoid shortages. Disruption Alert The Frost Clock skipped 20:18 due to a brief sun shift. No impact on the new year—just a small delay in timing. Check the clock again at 20:19 for final confirmation. The last harvest surplus is still safe in the Summer Ward shelter. Bread costs Ŧ3; wool is Ŧ1 per layer. Prepare for frost now, f Stithum Batud's last check was at 20:16, so he missed the 20:17 frost signal. This could lead to a shortage if the frost hits later than expected. Why This Matters The Frost Clock tracks the first frost to set the new year. It adjusts the clock every time the sun moves south. The last harvest surplus is stored in the Summer Ward shelter for winter. Frost appears on the first day of the new year, after the last day of summer. Stithum Batud is the Keeper of the Last Harvest and ensures the clock is accurate. The next year starts with the next summer's end, not the first frost. People avoid long-term plans beyond the current summer, as future months are unchangeable. Gardens are cultivated only for immediate use. Change here for Last Harvest Store Summer Ward Shelter Check Sun Shift Council Notes",
+    "html": "<header><span class=\"disc\">F1</span><p class=\"site\">Frost Clock Updates</p></header><nav><a href=\"elsewhere://frostclock.biat\">Front page</a><a href=\"elsewhere://frostclock.biat/sunshift\">Check Sun Shift</a></nav><h1>First frost sets the new year; sun's shift confirms it.</h1><p class=\"tag\"></p><div class=\"line\"><section class=\"b stop table\"><h2>Last Frost Timing</h2><div class=\"scroll\"><table><thead><tr><th>Date</th><th>Time</th><th>Location</th></tr></thead><tbody><tr><td>2169-08-31</td><td>20:17</td><td>Shetria's Garden</td></tr><tr><td>2169-08-31</td><td>20:19</td><td>Stithum Batud's Cottage</td></tr></tbody></table></div></section><section class=\"b stop text\"><h2>Current Status</h2><p>The Frost Clock shows the first frost will hit Shetria's Garden at 20:17 today. Stithum Batud confirmed the sun's south shift, so the new year begins at 20:19. No delays this cycle—unlike 1825 when the clock malfunctioned and caused confusion about the new year's start. The last harvest surplus is still safe in the Summer Ward shelter. Bread costs Ŧ3; wool is Ŧ1 per layer.</p><p>The Summer Ward shelter has 120 loaves of bread and 20 layers of wool stored for the next winter. Shetria wears the same coat every day to stay ready. Stithum Batud checks the clock every hour to avoid shortages.</p></section><section class=\"b stop notice\"><h2>Disruption Alert</h2><p>The Frost Clock skipped 20:18 due to a brief sun shift. No impact on the new year—just a small delay in timing. Check the clock again at 20:19 for final confirmation. The last harvest surplus is still safe in the Summer Ward shelter. Bread costs Ŧ3; wool is Ŧ1 per layer. Prepare for frost now, f</p><p>Stithum Batud's last check was at 20:16, so he missed the 20:17 frost signal. This could lead to a shortage if the frost hits later than expected.</p></section><section class=\"b stop text\"><h2>Why This Matters</h2><p>The Frost Clock tracks the first frost to set the new year. It adjusts the clock every time the sun moves south. The last harvest surplus is stored in the Summer Ward shelter for winter. Frost appears on the first day of the new year, after the last day of summer. Stithum Batud is the Keeper of the Last Harvest and ensures the clock is accurate.</p><p>The next year starts with the next summer's end, not the first frost. People avoid long-term plans beyond the current summer, as future months are unchangeable. Gardens are cultivated only for immediate use.</p></section></div><aside class=\"onward\"><h2>Change here for</h2><ul><li><a href=\"elsewhere://lastharvest.biat\">Last Harvest Store</a></li><li><a href=\"elsewhere://summward.biat\">Summer Ward Shelter</a></li><li><a href=\"elsewhere://frostclock.biat/sunshift\">Check Sun Shift</a></li><li><a href=\"elsewhere://council.biat\">Council Notes</a></li></ul></aside>",
+    "css": "html{--ground:#e0f3e5;--ink:#243d2a;--accent:#ad3a10;--second:#caa091;--panel:#ceebd3;--display:'Trebuchet MS',Arial,sans-serif;--text:Arial,Helvetica,sans-serif}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--text);overflow-wrap:break-word}*{box-sizing:border-box}a{color:var(--accent);text-underline-offset:.15em}a:hover{text-decoration-thickness:2px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.45rem .7rem;text-align:left;vertical-align:top}nav a{text-decoration:none}nav a:hover{text-decoration:underline}svg{max-width:100%}.post{margin:0 0 1rem}.post p{margin:.1rem 0}\nbody{padding-bottom:3rem;line-height:1.5}body>*{margin-inline:clamp(1rem,6vw,5rem)}header{display:flex;align-items:center;gap:1rem;padding:1.4rem 0}.disc{background:var(--accent);color:var(--ground);border-radius:50%;width:3.6rem;height:3.6rem;display:grid;place-items:center;font:700 1.5rem var(--display);flex:none}.site{font:700 clamp(1.4rem,5vw,2.4rem)/1.05 var(--display);margin:0}\nnav{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;background:var(--accent);margin-inline:0;padding:.55rem clamp(1rem,6vw,5rem);font-weight:700}nav a{color:var(--ground)}\nh1{font:700 clamp(1.6rem,5vw,2.7rem)/1.1 var(--display);margin-top:2rem;margin-bottom:.3rem}\n.line{border-left:9px solid var(--accent);margin-top:2rem;margin-left:calc(clamp(1rem,6vw,5rem) + .8rem)}.stop{position:relative;padding:0 0 1.8rem 2rem;max-width:52rem}.stop::before{content:\"\";position:absolute;left:-1.05rem;top:.15rem;width:.75rem;height:.75rem;border:5px solid var(--accent);background:var(--ground);border-radius:50%}\nh2{font:700 1.3rem var(--display);margin:0 0 .5rem}table{background:#101010;color:#ffd45c;font-family:Consolas,'Lucida Console',monospace}td,th{border-bottom:1px solid #3a3a3a}td a,th a{color:#fff}.notice{font-style:italic}.onward ul{columns:16rem;padding:0;list-style:none}\nhtml{border-top:9px solid;border-image:repeating-linear-gradient(90deg,var(--accent) 0 30px,var(--second) 30px 34px,var(--accent) 34px 38px,var(--second) 38px 42px) 9}h1,h2,.site{text-transform:lowercase}main a,p a,li a{text-decoration:underline dotted}.card,.book,.form,.notice,.contents,table,.scroll,.door{border-radius:22px}"
+   }
+  ]
+ },
+ {
+  "wish": "a quiet country run by librarians after the sea went away",
+  "universe": "U-79494",
+  "seconds": 42.6,
+  "calls": [
+   [
+    "genesis",
+    216,
+    4.4
+   ],
+   [
+    "genesis",
+    564,
+    11.3
+   ],
+   [
+    "genesis",
+    425,
+    8.6
+   ],
+   [
+    "genesis",
+    462,
+    9.5
+   ],
+   [
+    "canon",
+    136,
+    2.8
+   ],
+   [
+    "canon",
+    64,
+    1.4
+   ],
+   [
+    "canon",
+    154,
+    3.1
+   ],
+   [
+    "canon",
+    28,
+    0.6
+   ]
+  ],
+  "vram": 3113,
+  "ram": 291,
+  "name": "Tallowreach",
+  "tagline": "Librarians keep the sea and the sky.",
+  "year": 1173,
+  "genesis": {
+   "land": "",
+   "laws": [
+    "The sea no longer exists, but the sky remains.",
+    "Water is stored in underground reservoirs for dry seasons.",
+    "The sun moves in a fixed path due to the sea's absence.",
+    "Librarians record all land use and water levels to prevent conflict.",
+    "People share resources equally, but only if they have proof of their need.",
+    "Mistakes in records are corrected by the oldest librarian, who must be blind to see the error.",
+    "Children learn to read and write before age ten, but only after mastering the sea's language."
+   ],
+   "wish": "a quiet country run by librarians after the sea went away",
+   "style": "Built on magnetic wire recorders and trams. Its people are blunt, thrifty and secretly sentimental.",
+   "voice": "People write with a quiet, practical tone. They avoid emotional language and focus on facts, using precise measurements and records to describe needs and actions.",
+   "checks": {
+    "always": [
+     "Prices are written with Ξ before the number, as in Ξ40.",
+     "Usual price, loaf of bread: Ξ3.",
+     "Usual price, bar of soap: Ξ1."
+    ],
+    "aliases": {
+     "Una Jessop": [
+      "Jessop"
+     ],
+     "Quill Crake": [
+      "Crake"
+     ],
+     "Briar Gimlet": [
+      "Gimlet"
+     ],
+     "Clement Dray": [
+      "Dray"
+     ],
+     "Elspeth Harker": [
+      "Harker"
+     ]
+    },
+    "spelling": [
+     {
+      "as": "Ξ\\1",
+      "write": "(\\d[\\d.,]*)\\s?Ξ(?!\\s?\\d)"
+     },
+     {
+      "as": "Ξ\\1",
+      "write": "Ξ\\s+(\\d)"
+     }
+    ],
+    "conditions": []
+   },
+   "people": [
+    {
+     "name": "Clement Dray",
+     "role": "Senior Librarian who struggles with the weight of correcting past record errors"
+    },
+    {
+     "name": "Quill Crake",
+     "role": "Librarian who records coastal changes with meticulous detail"
+    },
+    {
+     "name": "Una Jessop",
+     "role": "Water Council member who ensures fair reservoir use during droughts"
+    },
+    {
+     "name": "Briar Gimlet",
+     "role": "Tram line operator who avoids road damage by following magnetic wire paths"
+    },
+    {
+     "name": "Elspeth Harker",
+     "role": "Librarian who teaches children to read and write after mastering the sea's language"
+    }
+   ],
+   "customs": [
+    "Guests might think sharing resources is free, but proof of need must be written and verified by a librarian.",
+    "Guests might assume the sea is still nearby, but the sky remains with no ocean.",
+    "Guests might expect the sun to move like it did before, but it follows a fixed path now."
+   ],
+   "economy": "Tallowreach lives on stored water from underground reservoirs and trade in precision-recorded agricultural goods.",
+   "history": [
+    {
+     "year": 773,
+     "event": "Sea vanished, leaving Tallowreach divided into coastal and inland zones."
+    },
+    {
+     "year": 947,
+     "event": "Thornferry Water Council began adjusting reservoirs for seasonal dryness."
+    },
+    {
+     "year": 1173,
+     "event": "Clement Dray remains in charge while Tallowreach adjusts to dry seasons."
+    }
+   ],
+   "peoples": [
+    {
+     "name": "Quill Crake",
+     "role": "Specializes in writing and record-keeping; children learn to read before age ten using the sea's language."
+    },
+    {
+     "name": "Una Jessop",
+     "role": "Manages water distribution; shares resources equally but requires proof of need through written records."
+    },
+    {
+     "name": "Briar Gimlet",
+     "role": "Oversees agricultural production; grows crops in dry seasons using stored water from reservoirs."
+    }
+   ],
+   "premise": "After the sea vanished, the land was divided into coastal and inland areas. Librarians manage both the land and the sea through records and maps. The people live with the sea's absence as a quiet, thrifty way of life.",
+   "identity": {
+    "band": "90deg,{a} 0 30px,{b} 30px 34px,{a} 34px 38px,{b} 38px 42px",
+    "links": "underline",
+    "sigil": "M49.5 6.9L45.6 23.1M62.5 19.6L56.2 23.8M53.3 14.3L51.8 42.0L58.2 8.5M50.5 6.9L54.4 23.1M37.5 19.6L43.8 23.8M46.7 14.3L48.2 42.0L41.8 8.5M93.1 49.5L76.9 45.6M80.4 62.5L76.2 56.2M85.7 53.3L58.0 51.8L91.5 58.2M93.1 50.5L76.9 54.4M80.4 37.5L76.2 43.8M85.7 46.7L58.0 48.2L91.5 41.8M50.5 93.1L54.4 76.9M37.5 80.4L43.8 76.2M46.7 85.7L48.2 58.0L41.8 91.5M49.5 93.1L45.6 76.9M62.5 80.4L56.2 76.2M53.3 85.7L51.8 58.0L58.2 91.5M6.9 50.5L23.1 54.4M19.6 37.5L23.8 43.8M14.3 46.7L42.0 48.2L8.5 41.8M6.9 49.5L23.1 45.6M19.6 62.5L23.8 56.2M14.3 53.3L42.0 51.8L8.5 58.2M20 50a30 30 0 1 0 60 0a30 30 0 1 0 -60 0",
+    "corner": 0,
+    "heading": "font-style:italic",
+    "palettes": [
+     [
+      "#d4e6e9",
+      "#213336",
+      "#a4098d",
+      "#ca91c1",
+      "#c4dbe0"
+     ],
+     [
+      "#e4ebf0",
+      "#263540",
+      "#97450c",
+      "#caa891",
+      "#d4dfe7"
+     ],
+     [
+      "#17302b",
+      "#dceae7",
+      "#e694a3",
+      "#9b4b5a",
+      "#204137"
+     ],
+     [
+      "#d4d6e6",
+      "#222539",
+      "#564f15",
+      "#cac491",
+      "#c4c9dc"
+     ],
+     [
+      "#2c201d",
+      "#e2d2cf",
+      "#a28ff4",
+      "#5a4b9b",
+      "#3b2b28"
+     ]
+    ]
+   },
+   "government": "Librarians govern by record-keeping, resolving disputes through maps and historical data to ensure fair resource distribution.",
+   "technology": [
+    "Trams run on magnetic tracks to move goods across land without roads, tracking every journey.",
+    "The sun moves in a fixed path due to the absence of the sea, creating predictable daylight hours."
+   ],
+   "institutions": [
+    {
+     "name": "Eastdyke Archives",
+     "role": "Manages coastal records; librarians here use magnetic wire recorders to track tides (now dry land)."
+    },
+    {
+     "name": "Thornferry Water Council",
+     "role": "Monitors underground reservoirs; adjusts water levels based on seasonal dryness and shared needs."
+    },
+    {
+     "name": "Marlmoor Tram Line",
+     "role": "Transports goods across the land; trams run on magnetic wire to avoid roads and keep records of journeys."
+    }
+   ]
+  },
+  "sites": [
+   {
+    "host": "eastdyke.thur",
+    "name": "Eastdyke Archives",
+    "description": "The main library for coastal records, managed by librarians who use magnetic wire recorders to track dry land tides."
+   },
+   {
+    "host": "thornferry.thur",
+    "name": "Thornferry Water Council",
+    "description": "Monitors underground reservoirs and adjusts water levels based on seasonal dryness and shared needs."
+   },
+   {
+    "host": "marlmoor.thur",
+    "name": "Marlmoor Tram Line",
+    "description": "Transports goods across the land using magnetic wire to avoid roads and keep records of journeys."
+   },
+   {
+    "host": "dray.thur",
+    "name": "Clement Dray's Correction Log",
+    "description": "A private record where Senior Librarian Clement Dray logs corrections to past errors, showing his struggle with the weight of fixing mistakes."
+   },
+   {
+    "host": "crake.thur",
+    "name": "Quill Crake's Coastal Notes",
+    "description": "A space for librarians to share observations on coastal changes using meticulous detail and the sea's language."
+   }
+  ],
+  "facts": [
+   "Eastdyke is the capital of Tallowreach.",
+   "Librarians govern by record-keeping, resolving disputes through maps and historical data to ensure fair resource distribution.",
+   "Tallowreach lives on stored water from underground reservoirs and trade in precision-recorded agricultural goods.",
+   "Money in Tallowreach is counted in groat.",
+   "Prices are written with Ξ before the number, as in Ξ40.",
+   "Clement Dray is Senior Librarian of Tallowreach.",
+   "Usual price, loaf of bread: Ξ3.",
+   "Usual price, bar of soap: Ξ1.",
+   "Usual price, tray of water: Ξ2.",
+   "Eastdyke Archives: Manages coastal records; librarians here use magnetic wire recorders to track tides (now dry land).",
+   "Thornferry Water Council: Monitors underground reservoirs; adjusts water levels based on seasonal dryness and shared needs.",
+   "Marlmoor Tram Line: Transports goods across the land; trams run on magnetic wire to avoid roads and keep records of journeys.",
+   "Quill Crake: Specializes in writing and record-keeping; children learn to read before age ten using the sea's language.",
+   "Una Jessop: Manages water distribution; shares resources equally but requires proof of need through written records.",
+   "Briar Gimlet: Oversees agricultural production; grows crops in dry seasons using stored water from reservoirs.",
+   "Trams run on magnetic tracks to move goods across land without roads, tracking every journey.",
+   "The sun moves in a fixed path due to the absence of the sea, creating predictable daylight hours.",
+   "Guests might think sharing resources is free, but proof of need must be written and verified by a librarian.",
+   "Guests might assume the sea is still nearby, but the sky remains with no ocean.",
+   "Guests might expect the sun to move like it did before, but it follows a fixed path now.",
+   "In 773: Sea vanished, leaving Tallowreach divided into coastal and inland zones.",
+   "In 947: Thornferry Water Council began adjusting reservoirs for seasonal dryness.",
+   "In 1173: Clement Dray remains in charge while Tallowreach adjusts to dry seasons.",
+   "Quill Crake: Librarian who records coastal changes with meticulous detail.",
+   "Una Jessop: Water Council member who ensures fair reservoir use during droughts.",
+   "Briar Gimlet: Tram line operator who avoids road damage by following magnetic wire paths.",
+   "Elspeth Harker: Librarian who teaches children to read and write after mastering the sea's language."
+  ],
+  "pages": [
+   {
+    "address": "eastdyke.thur",
+    "seconds": 19.8,
+    "layout": "reference",
+    "text": "Eastdyke Archives Front page Coastal Records: Eastdyke Archives Magnetic wire recorders track dry land tides since the sea vanished. Contents Current Coastal Records Key Responsibilities Water Distribution Notes Current Coastal Records Eastdyke Archives maintains coastal records for Tallowreach's dry land zones. Magnetic wire recorders log daily changes in shoreline positions, water reservoir levels, and land use since the sea vanished in 773. Records are updated every dawn to prevent disputes over resource access during dry seasons. The oldest librarian, Clement Dray, has noted this in his correction log at dray.thur. Key Responsibilities Track shoreline changes using magnetic wire recorders Verify water reservoir levels for inland zones Resolve disputes over land use through written proof Maintain records of tram line movements to avoid road damage Water Distribution Notes Una Jessop manages water distribution for coastal zones. All users must submit written proof of need, including a record of their water usage. The system requires a Ξ3 loaf of bread as proof for basic needs, as per the 1173 Tallowreach water allocation law. Records are stored in the Eastdyke Archives' water ledger under the name 'Coastal Water Usage' (C.W.U.) Recent water usage logs show 127 households in the northern estuary using 1.8 liters per person per day. This meets the minimum requirement for dry season survival. Recent Dispute A dispute over the 2.3-meter shoreline retreat in the northern estuary has been flagged. Quill Crake recorded the change but Briar Gimlet claims it was a temporary shift. Records must be reconciled by the oldest librarian by next tide cycle (24 hours). See crake.thur for coastal notes and marlmoor.thur for tram line data. Note: The dispute resolution deadline is 24 hours from the current record timestamp. See also View Tram Line Data Check Coastal Notes Water Distribution Records Clement Dray's Correction Log Revision 1022. Last touched in 1173.",
+    "html": "<header><p class=\"site\">Eastdyke Archives</p><nav><a href=\"elsewhere://eastdyke.thur\">Front page</a></nav></header><div class=\"page\"><main><h1>Coastal Records: Eastdyke Archives</h1><p class=\"tag\">Magnetic wire recorders track dry land tides since the sea vanished.</p><div class=\"contents\"><b>Contents</b><ol><li><a href=\"#s1\">Current Coastal Records</a></li><li><a href=\"#s2\">Key Responsibilities</a></li><li><a href=\"#s3\">Water Distribution Notes</a></li></ol></div><section id=\"s1\" class=\"b text\"><h2>Current Coastal Records</h2><p>Eastdyke Archives maintains coastal records for Tallowreach's dry land zones. Magnetic wire recorders log daily changes in shoreline positions, water reservoir levels, and land use since the sea vanished in 773. Records are updated every dawn to prevent disputes over resource access during dry seasons.</p><p>The oldest librarian, Clement Dray, has noted this in his correction log at dray.thur.</p></section><section id=\"s2\" class=\"b list\"><h2>Key Responsibilities</h2><ul><li>Track shoreline changes using magnetic wire recorders</li><li>Verify water reservoir levels for inland zones</li><li>Resolve disputes over land use through written proof</li><li>Maintain records of tram line movements to avoid road damage</li></ul></section><section id=\"s3\" class=\"b text\"><h2>Water Distribution Notes</h2><p>Una Jessop manages water distribution for coastal zones. All users must submit written proof of need, including a record of their water usage. The system requires a Ξ3 loaf of bread as proof for basic needs, as per the 1173 Tallowreach water allocation law. Records are stored in the Eastdyke Archives' water ledger under the name 'Coastal Water Usage' (C.W.U.)</p><p>Recent water usage logs show 127 households in the northern estuary using 1.8 liters per person per day. This meets the minimum requirement for dry season survival.</p></section></main><div class=\"margin\"><section class=\"b notice \"><h2>Recent Dispute</h2><p>A dispute over the 2.3-meter shoreline retreat in the northern estuary has been flagged. Quill Crake recorded the change but Briar Gimlet claims it was a temporary shift. Records must be reconciled by the oldest librarian by next tide cycle (24 hours). See crake.thur for coastal notes and marlmoor.thur for tram line data.</p><p>Note: The dispute resolution deadline is 24 hours from the current record timestamp.</p></section><aside class=\"onward\"><h2>See also</h2><ul><li><a href=\"elsewhere://marlmoor.thur\">View Tram Line Data</a></li><li><a href=\"elsewhere://crake.thur\">Check Coastal Notes</a></li><li><a href=\"elsewhere://thornferry.thur\">Water Distribution Records</a></li><li><a href=\"elsewhere://dray.thur\">Clement Dray's Correction Log</a></li></ul></aside></div></div><footer>Revision 1022. Last touched in 1173.</footer>",
+    "css": "html{--ground:#2c201d;--ink:#e2d2cf;--accent:#a28ff4;--second:#5a4b9b;--panel:#3b2b28;--display:'Palatino Linotype',Palatino,Georgia,serif;--text:'Palatino Linotype',Palatino,Georgia,serif}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--text);overflow-wrap:break-word}*{box-sizing:border-box}a{color:var(--accent);text-underline-offset:.15em}a:hover{text-decoration-thickness:2px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.45rem .7rem;text-align:left;vertical-align:top}nav a{text-decoration:none}nav a:hover{text-decoration:underline}svg{max-width:100%}.post{margin:0 0 1rem}.post p{margin:.1rem 0}\nbody{line-height:1.6;font-size:1rem;counter-reset:part}header{border-bottom:5px solid var(--accent);padding:.8rem clamp(1rem,5vw,4rem);display:flex;flex-wrap:wrap;gap:.3rem 2rem;align-items:baseline}\n.site{font:italic 700 1.6rem var(--display);margin:0}nav{font-size:.9rem}\n.page{display:grid;grid-template-columns:minmax(0,38rem) minmax(0,15rem);gap:clamp(1.5rem,5vw,4rem);padding:1.5rem clamp(1rem,5vw,4rem)}\nh1{font-size:clamp(1.9rem,5vw,2.8rem);font-weight:400;margin:.3rem 0;border-bottom:1px solid var(--second)}.tag{font-style:italic}\nmain h2{font-size:1.3rem;font-weight:400;margin:2rem 0 .4rem}main section h2::before{counter-increment:part;content:counter(part) \". \";color:var(--accent)}\n.contents{background:var(--panel);border:1px solid var(--second);padding:.7rem 1rem;display:inline-block;font-size:.9rem}.contents ol{margin:.3rem 0 0}\n.margin{font-size:.85rem;border-left:1px dotted var(--accent);padding-left:1.1rem}.margin h2{font-size:1rem;color:var(--accent)}.margin blockquote{margin:0}\nfooter{padding:1rem clamp(1rem,5vw,4rem);font-size:.8rem;border-top:1px solid var(--second)}\n@media(max-width:46rem){.page{grid-template-columns:minmax(0,1fr)}.margin{border-left:0;border-top:1px dotted var(--accent);padding:0}}\nhtml{border-top:9px solid;border-image:repeating-linear-gradient(90deg,var(--accent) 0 30px,var(--second) 30px 34px,var(--accent) 34px 38px,var(--second) 38px 42px) 9}h1,h2,.site{font-style:italic}main a,p a,li a{text-decoration:underline}"
+   }
+  ]
+ },
+ {
+  "wish": "everyone shares one enormous house",
+  "universe": "U-48581",
+  "seconds": 42.7,
+  "calls": [
+   [
+    "genesis",
+    257,
+    5.2
+   ],
+   [
+    "genesis",
+    553,
+    11.2
+   ],
+   [
+    "genesis",
+    486,
+    9.8
+   ],
+   [
+    "genesis",
+    512,
+    10.5
+   ],
+   [
+    "canon",
+    154,
+    3.2
+   ],
+   [
+    "canon",
+    46,
+    1.0
+   ],
+   [
+    "canon",
+    46,
+    1.0
+   ]
+  ],
+  "vram": 3113,
+  "ram": 296,
+  "name": "Hodu",
+  "tagline": "All share one house, no doors to separate.",
+  "year": 1803,
+  "genesis": {
+   "land": "",
+   "laws": [
+    "Fibre lines grow organically through the living spaces, connecting inhabitants without the need for artificial construction.",
+    "Time flows differently within the shared dwelling, with moments of collective memory stretching longer than individual experiences.",
+    "The house itself is alive, responding to the needs of its inhabitants by adjusting its structure and temperature.",
+    "Arrivals before the agreed time are considered a disruption to the house's harmony and are met with suspicion.",
+    "Every resident must contribute to the maintenance of the fibres and the house's structure through daily tasks.",
+    "The house's needs dictate the rhythm of life, with meals and activities scheduled around its natural cycles.",
+    "No one may claim ownership of space within the house; all areas are shared equally among the inhabitants."
+   ],
+   "wish": "everyone shares one enormous house",
+   "style": "Built on fibre lines grown rather than laid. Its people are suspicious of anyone who arrives early.",
+   "voice": "People write with a quiet, practical tone, avoiding emotional language. They leave out personal pronouns and time references, focusing on actions and shared outcomes. They use short phrases that end with the most recent event to keep the house's memory alive.",
+   "checks": {
+    "always": [
+     "Prices are written with λ before the number, as in λ40.",
+     "Usual price, loaf of bread: λ3.",
+     "Usual price, bowl of fibres: λ5."
+    ],
+    "aliases": {
+     "Hond Fezul": [
+      "Fezul"
+     ],
+     "Heil Grelex": [
+      "Grelex"
+     ],
+     "Duzim Zogreim": [
+      "Zogreim"
+     ],
+     "Leind Greshom": [
+      "Greshom"
+     ],
+     "Lohund Bezedem": [
+      "Bezedem"
+     ]
+    },
+    "spelling": [
+     {
+      "as": "λ\\1",
+      "write": "(\\d[\\d.,]*)\\s?λ(?!\\s?\\d)"
+     },
+     {
+      "as": "λ\\1",
+      "write": "λ\\s+(\\d)"
+     }
+    ],
+    "conditions": []
+   },
+   "people": [
+    {
+     "name": "Heil Grelex",
+     "role": "First Weaver of Fibres; worries about the house growing too fast, fears it will outlive its inhabitants."
+    },
+    {
+     "name": "Duzim Zogreim",
+     "role": "Timekeeper; forgets to adjust schedules, causing minor delays in meals."
+    },
+    {
+     "name": "Leind Greshom",
+     "role": "Harvester; struggles with the weight of shared meals, feels overwhelmed by the group."
+    },
+    {
+     "name": "Hond Fezul",
+     "role": "Fibre Weaver; always carries a fibre, but it often gets tangled, causing delays."
+    },
+    {
+     "name": "Lohund Bezedem",
+     "role": "Weaver of Fibres; prefers quiet spaces, avoids the house's busy areas."
+    }
+   ],
+   "customs": [
+    "Guests who arrive before the agreed time are considered disruptions and met with suspicion.",
+    "Meals are scheduled around the house's natural cycles, not personal schedules.",
+    "No one may claim ownership of space; all areas are shared equally among inhabitants."
+   ],
+   "economy": "The place lives on the nutrients gathered from the fibres and the shared harvest of the house's living spaces.",
+   "history": [
+    {
+     "year": 1403,
+     "event": "The house grew from a single fibre cluster to a living dwelling, leaving no trace of its origin."
+    },
+    {
+     "year": 1587,
+     "event": "A storm damaged the fibres, forcing the Timekeepers' Circle to realign the house's natural cycles."
+    },
+    {
+     "year": 1654,
+     "event": "The Harvesters' Collective began sharing meals with strict rotation to prevent nutrient depletion."
+    },
+    {
+     "year": 1803,
+     "event": "The house adjusted its structure to accommodate growing numbers of residents without new fibres."
+    }
+   ],
+   "peoples": [
+    {
+     "name": "Duzim Zogreim",
+     "role": "Maintains the house's structural integrity; members weave fibres into temporary shelters during storms."
+    },
+    {
+     "name": "Leind Greshom",
+     "role": "Cultivates the house's living spaces; members grow food within the fibres themselves."
+    },
+    {
+     "name": "Hond Fezul",
+     "role": "Serves the house's needs; members adjust the house's temperature and light with their presence."
+    }
+   ],
+   "premise": "The entire population lives within a single, vast dwelling that spans multiple generations. This structure is maintained by a network of living fibres that grow naturally and connect the living spaces. Everyone contributes to the upkeep of the shared home, with no private property or individual homes existing.",
+   "identity": {
+    "band": "90deg,{a} 0 14px,{b} 14px 28px",
+    "links": "underline",
+    "sigil": "M43.0 6.3L51.3 43.5M49.4 42.3L66.5 13.3M57.0 6.3L48.7 43.5M50.6 42.3L33.5 13.3M91.3 65.7L55.0 54.3M57.0 53.3L73.5 82.6M84.3 77.9L56.2 52.1M56.4 54.4L90.0 54.0M15.7 77.9L43.8 52.1M43.6 54.4L10.0 54.0M8.7 65.7L45.0 54.3M43.0 53.3L26.5 82.6M20 50a30 30 0 1 0 60 0a30 30 0 1 0 -60 0",
+    "corner": 3,
+    "heading": "font-variant:small-caps",
+    "palettes": [
+     [
+      "#e2e5d7",
+      "#2f331f",
+      "#27650b",
+      "#a3ca91",
+      "#d8dbc8"
+     ],
+     [
+      "#dde6d2",
+      "#2a331f",
+      "#9c11a7",
+      "#c691ca",
+      "#ceddc1"
+     ],
+     [
+      "#2b2814",
+      "#e6e4d6",
+      "#e7915f",
+      "#9b684b",
+      "#3d381c"
+     ],
+     [
+      "#dce8db",
+      "#223621",
+      "#3444da",
+      "#9196ca",
+      "#cbdecd"
+     ],
+     [
+      "#1c182d",
+      "#cac6dd",
+      "#bb75dc",
+      "#824b9b",
+      "#25203e"
+     ]
+    ]
+   },
+   "government": "The house itself governs through the collective will of its inhabitants, with decisions made by the most active fibres.",
+   "technology": [
+    "Fibre lines grow naturally through the house, connecting inhabitants without artificial construction.",
+    "The house adjusts its structure and temperature based on the needs of its inhabitants.",
+    "Time flows differently within the house, with moments of collective memory stretching longer than individual experiences."
+   ],
+   "institutions": [
+    {
+     "name": "The Fibre Weavers' Guild",
+     "role": "Maintains the fibres that connect the house; members always carry a small fibre to keep the house's memory alive."
+    },
+    {
+     "name": "The Timekeepers' Circle",
+     "role": "Regulates the house's natural cycles; members adjust their schedules to match the house's breathing rhythm."
+    },
+    {
+     "name": "The Harvesters' Collective",
+     "role": "Gathers nutrients from the house's living spaces; members share their harvests in a single communal meal."
+    }
+   ]
+  },
+  "sites": [
+   {
+    "host": "ledger.dot",
+    "name": "The Living Ledger",
+    "description": "Tracks grikom exchanges and fibre maintenance tasks among residents. Run by the Fibre Weavers' Guild to ensure fair distribution of nutrients."
+   },
+   {
+    "host": "harvest.dot",
+    "name": "Harvest Rhythm",
+    "description": "Shares the daily nutrient harvest with rotations for all residents. Managed by the Harvesters' Collective to prevent depletion."
+   },
+   {
+    "host": "time.dot",
+    "name": "Time's Pulse",
+    "description": "Broadcasts adjustments to the house's natural cycles, updated by the Timekeepers' Circle. Shows when meals or tasks are delayed."
+   },
+   {
+    "host": "memory.dot",
+    "name": "Fibre Memory",
+    "description": "A private space for each resident to store their most recent memory or task. Maintained by the Fibre Weavers' Guild to keep the house's memory alive."
+   },
+   {
+    "host": "tangle.dot",
+    "name": "Weaver's Tangle",
+    "description": "Helps residents fix tangled fibres and maintain the house's structure. Run by the Fibre Weavers' Guild to prevent disruptions."
+   }
+  ],
+  "facts": [
+   "Lifix is the capital of Hodu.",
+   "The house itself governs through the collective will of its inhabitants, with decisions made by the most active fibres.",
+   "The place lives on the nutrients gathered from the fibres and the shared harvest of the house's living spaces.",
+   "Money in Hodu is counted in grikom.",
+   "Prices are written with λ before the number, as in λ40.",
+   "Heil Grelex is Weaver of Fibres.",
+   "Usual price, loaf of bread: λ3.",
+   "Usual price, bowl of fibres: λ5.",
+   "Usual price, cup of house water: λ2.",
+   "The Fibre Weavers' Guild: Maintains the fibres that connect the house; members always carry a small fibre to keep the house's memory alive.",
+   "The Timekeepers' Circle: Regulates the house's natural cycles; members adjust their schedules to match the house's breathing rhythm.",
+   "The Harvesters' Collective: Gathers nutrients from the house's living spaces; members share their harvests in a single communal meal.",
+   "Duzim Zogreim: Maintains the house's structural integrity; members weave fibres into temporary shelters during storms.",
+   "Leind Greshom: Cultivates the house's living spaces; members grow food within the fibres themselves.",
+   "Hond Fezul: Serves the house's needs; members adjust the house's temperature and light with their presence.",
+   "Fibre lines grow naturally through the house, connecting inhabitants without artificial construction.",
+   "The house adjusts its structure and temperature based on the needs of its inhabitants.",
+   "Time flows differently within the house, with moments of collective memory stretching longer than individual experiences.",
+   "Guests who arrive before the agreed time are considered disruptions and met with suspicion.",
+   "Meals are scheduled around the house's natural cycles, not personal schedules.",
+   "No one may claim ownership of space; all areas are shared equally among inhabitants.",
+   "In 1403: The house grew from a single fibre cluster to a living dwelling, leaving no trace of its origin.",
+   "In 1587: A storm damaged the fibres, forcing the Timekeepers' Circle to realign the house's natural cycles.",
+   "In 1654: The Harvesters' Collective began sharing meals with strict rotation to prevent nutrient depletion.",
+   "In 1803: The house adjusted its structure to accommodate growing numbers of residents without new fibres.",
+   "Duzim Zogreim: Timekeeper; forgets to adjust schedules, causing minor delays in meals.",
+   "Leind Greshom: Harvester; struggles with the weight of shared meals, feels overwhelmed by the group.",
+   "Hond Fezul: Fibre Weaver; always carries a fibre, but it often gets tangled, causing delays.",
+   "Lohund Bezedem: Weaver of Fibres; prefers quiet spaces, avoids the house's busy areas."
+  ],
+  "pages": [
+   {
+    "address": "ledger.dot",
+    "seconds": 35.2,
+    "layout": "ledger",
+    "text": "The Living Ledger Front page Update your fibre Fibre Ledger: Current Exchanges Grikom and fibre tasks balanced by the Weavers' Guild Standard Exchanges grikom λ3 loaf of bread grikom λ5 bowl of fibres grikom λ2 fibre repair kit grikom λ1 single fibre strand Recent Tasks Hond Fezul completed 12 fibre repairs today, but his strand tangled twice, delaying three tasks. Lohund Bezedem spent 4 hours in quiet spaces, adding 7 new memory strands without disrupting the house's flow. Guild Notes The Fibre Weavers' Guild ensures fair distribution of nutrients by tracking exchanges. Members carry a small fibre to keep the house's memory alive, but tangled strands cause delays in task completion. The house adjusts its structure to accommodate growing numbers without new fibres, as seen in 1654 when the Harvesters' Collective began sharing meals with rotation to prevent nutrient depletion. Also at your disposal See recent tangles Check harvest rhythm View time's pulse Update your fibre Arrivals before 12:00 are marked as disruptions; the house adjusts by slowing the fibre growth rate for 24 hours after such events. (Heil Grelex, 1654) - The house does not outlive its inhabitants; it survives through shared work. (Hond Fezul, 1803) - The tangle count for this week is 17, with 3 pending repairs. (Lohund Bezedem, 1803) - All exchanges must be recorded within 24 hours of completion. The house’s memory is strongest when tasks are completed on time. Folio 763",
+    "html": "<div class=\"book\"><header><svg class=\"mark\" viewBox=\"0 0 100 100\" width=\"104\" height=\"104\" aria-hidden=\"true\"><path d=\"M43.0 6.3L51.3 43.5M49.4 42.3L66.5 13.3M57.0 6.3L48.7 43.5M50.6 42.3L33.5 13.3M91.3 65.7L55.0 54.3M57.0 53.3L73.5 82.6M84.3 77.9L56.2 52.1M56.4 54.4L90.0 54.0M15.7 77.9L43.8 52.1M43.6 54.4L10.0 54.0M8.7 65.7L45.0 54.3M43.0 53.3L26.5 82.6M20 50a30 30 0 1 0 60 0a30 30 0 1 0 -60 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg><p class=\"site\">The Living Ledger</p><nav><a href=\"elsewhere://ledger.dot\">Front page</a><a href=\"elsewhere://ledger.dot/fibre-update\">Update your fibre</a></nav></header><h1>Fibre Ledger: Current Exchanges</h1><p class=\"tag\">Grikom and fibre tasks balanced by the Weavers' Guild</p><section class=\"b table \"><h2>Standard Exchanges</h2><div class=\"scroll\"><table><thead><tr><th>grikom</th><th>λ3</th><th>loaf of bread</th></tr></thead><tbody><tr><td>grikom</td><td>λ5</td><td>bowl of fibres</td></tr><tr><td>grikom</td><td>λ2</td><td>fibre repair kit</td></tr><tr><td>grikom</td><td>λ1</td><td>single fibre strand</td></tr></tbody></table></div></section><section class=\"b text \"><h2>Recent Tasks</h2><p>Hond Fezul completed 12 fibre repairs today, but his strand tangled twice, delaying three tasks.</p><p>Lohund Bezedem spent 4 hours in quiet spaces, adding 7 new memory strands without disrupting the house's flow.</p></section><section class=\"b text \"><h2>Guild Notes</h2><p>The Fibre Weavers' Guild ensures fair distribution of nutrients by tracking exchanges. Members carry a small fibre to keep the house's memory alive, but tangled strands cause delays in task completion. The house adjusts its structure to accommodate growing numbers without new fibres, as seen in 1654 when the Harvesters' Collective began sharing meals with rotation to prevent nutrient depletion.</p></section><aside class=\"onward\"><h2>Also at your disposal</h2><ul><li><a href=\"elsewhere://tangle.dot\">See recent tangles</a></li><li><a href=\"elsewhere://harvest.dot\">Check harvest rhythm</a></li><li><a href=\"elsewhere://time.dot\">View time's pulse</a></li><li><a href=\"elsewhere://ledger.dot/fibre-update\">Update your fibre</a></li></ul></aside><footer><ol><li>Arrivals before 12:00 are marked as disruptions; the house adjusts by slowing the fibre growth rate for 24 hours after such events. (Heil Grelex, 1654) - The house does not outlive its inhabitants; it survives through shared work. (Hond Fezul, 1803) - The tangle count for this week is 17, with 3 pending repairs. (Lohund Bezedem, 1803) - All exchanges must be recorded within 24 hours of completion.</li><li>The house’s memory is strongest when tasks are completed on time.</li></ol></footer><p class=\"folio\">Folio 763</p></div>",
+    "css": "html{--ground:#e2e5d7;--ink:#2f331f;--accent:#27650b;--second:#a3ca91;--panel:#d8dbc8;--display:Garamond,'Palatino Linotype',Georgia,serif;--text:Georgia,'Times New Roman',serif}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--text);overflow-wrap:break-word}*{box-sizing:border-box}a{color:var(--accent);text-underline-offset:.15em}a:hover{text-decoration-thickness:2px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.45rem .7rem;text-align:left;vertical-align:top}nav a{text-decoration:none}nav a:hover{text-decoration:underline}svg{max-width:100%}.post{margin:0 0 1rem}.post p{margin:.1rem 0}\nbody{padding:clamp(.6rem,3vw,2.5rem);line-height:1.55}\n.book{max-width:50rem;margin:auto;border:3px double var(--accent);outline:1px solid var(--accent);outline-offset:5px;padding:clamp(1rem,5vw,3.2rem);background:linear-gradient(90deg,transparent 2.1rem,var(--second) 2.1rem,var(--second) calc(2.1rem + 1px),transparent calc(2.1rem + 1px)),var(--panel)}\nheader{text-align:center;color:var(--accent)}.site{font:small-caps 700 clamp(1.5rem,5vw,2.3rem)/1.1 var(--display);margin:.4rem 0}\nnav{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.4rem;border-block:1px solid var(--accent);padding:.45rem 0;font-size:.92rem}\nh1{font-size:clamp(1.5rem,4vw,2rem);font-weight:400;font-style:italic;margin:2rem 0 .2rem}.tag{margin:0 0 1.6rem}\nh2{font:small-caps 700 1.2rem var(--display);color:var(--accent);border-bottom:1px solid var(--accent);margin:2rem 0 .7rem}\ntable{font-variant-numeric:tabular-nums;background:var(--ground)}td,th{border-inline:1px solid var(--second);border-bottom:1px solid var(--second)}th{border-bottom:3px double var(--accent)}td:last-child{text-align:right}\nfooter{font-size:.78rem;border-top:1px solid var(--accent);margin-top:2rem}.folio{text-align:right;font-size:.8rem;font-style:italic}\n.onward ul{columns:2;padding:0;list-style:none}\n@media(max-width:40rem){.book{background:var(--panel)}.onward ul{columns:1}}\nhtml{border-top:9px solid;border-image:repeating-linear-gradient(90deg,var(--accent) 0 14px,var(--second) 14px 28px) 9}h1,h2,.site{font-variant:small-caps}main a,p a,li a{text-decoration:underline}.card,.book,.form,.notice,.contents,table,.scroll,.door{border-radius:3px}"
+   }
+  ]
+ },
+ {
+  "wish": "steam-age moon colony obsessed with etiquette",
+  "universe": "U-95539",
+  "seconds": 66.5,
+  "calls": [
+   [
+    "genesis",
+    244,
+    8.1
+   ],
+   [
+    "genesis",
+    581,
+    18.7
+   ],
+   [
+    "genesis",
+    450,
+    14.4
+   ],
+   [
+    "genesis",
+    469,
+    15.0
+   ],
+   [
+    "canon",
+    154,
+    5.1
+   ],
+   [
+    "canon",
+    64,
+    2.2
+   ],
+   [
+    "canon",
+    28,
+    1.0
+   ]
+  ],
+  "vram": 3113,
+  "ram": 280,
+  "name": "Millreach",
+  "tagline": "Where queues define the sky.",
+  "year": 2043,
+  "genesis": {
+   "land": "",
+   "laws": [
+    "Gravity operates in reverse: objects fall upward when not in motion.",
+    "Time flows in discrete pulses, each pulse lasting exactly 10 seconds.",
+    "The moon's surface is a seamless, frictionless plane that allows for smooth transitions between locations.",
+    "Every person must learn the exact sequence of gestures required for a single interaction, such as greeting or handing over an object.",
+    "Queues are maintained with absolute precision; even the smallest delay can cause a cascade of disruptions.",
+    "The colony has no concept of personal space; interactions must occur within a fixed distance to maintain order.",
+    "All public spaces are designed with clear, unobstructed pathways to ensure smooth movement of people."
+   ],
+   "wish": "steam-age moon colony obsessed with etiquette",
+   "style": "Built on satellites nobody remembers launching. Its people are obsessed with precedence and queues.",
+   "voice": "People write with clipped, step-by-step precision. They avoid emotional language, using only the exact gestures and sequences they know to communicate, leaving out anything that might disrupt the flow. Sentences are short, with no unnecessary words or pauses.",
+   "checks": {
+    "always": [
+     "Prices are written with ₲ before the number, as in ₲40.",
+     "Usual price, loaf of bread: ₲3.",
+     "Usual price, bar of soap: ₲1."
+    ],
+    "aliases": {
+     "Ines Dray": [
+      "Dray"
+     ],
+     "Agnes Sallow": [
+      "Sallow"
+     ],
+     "Hester Gimlet": [
+      "Gimlet"
+     ],
+     "Hob Coldwater": [
+      "Coldwater"
+     ],
+     "Elspeth Thimble": [
+      "Thimble"
+     ]
+    },
+    "spelling": [
+     {
+      "as": "₲\\1",
+      "write": "(\\d[\\d.,]*)\\s?₲(?!\\s?\\d)"
+     },
+     {
+      "as": "₲\\1",
+      "write": "₲\\s+(\\d)"
+     }
+    ],
+    "conditions": [
+     {
+      "law": "Ines Dray died in 2043.",
+      "who": "Ines Dray",
+      "since": 2043,
+      "cannot": "\\b(is|says|said|told|writes|works|lives|teaches|runs|still|today|will|tomorrow|next)\\b",
+      "unless": "\\b(named|portrait|statue|remembered|grave|buried|dead|died|late|memory|museum|if|once)\\b"
+     }
+    ]
+   },
+   "people": [
+    {
+     "name": "Hester Gimlet",
+     "role": "Master of All Steps; worries about time pulses slipping past 10 seconds"
+    },
+    {
+     "name": "Ines Dray",
+     "role": "Newgate's chief queue manager; forgets to count pulse credits once a month"
+    },
+    {
+     "name": "Elspeth Thimble",
+     "role": "Tarfold's pathway engineer; struggles with sudden time pulse shifts"
+    },
+    {
+     "name": "Hob Coldwater",
+     "role": "Rookford's time pulse calibrator; anxious about the moon's smooth surface"
+    },
+    {
+     "name": "Agnes Sallow",
+     "role": "Piers Jessop's companion; always knows the exact gesture sequence for greetings"
+    }
+   ],
+   "customs": [
+    "A guest might assume that the colony's greeting sequence is a one-time ritual, but it must be repeated exactly as learned for each interaction.",
+    "A guest might think that the colony's time pulses are continuous, but they are discrete 10-second intervals that must be followed precisely.",
+    "A guest might believe that the colony's frictionless pathways are natural, but they are maintained by the precise movements of citizens within time pulses."
+   ],
+   "economy": "The colony survives by harvesting energy from the moon's smooth, frictionless surface and the precise movements of its citizens within time pulses.",
+   "history": [
+    {
+     "year": 1643,
+     "event": "First colony founded on moon's frictionless surface after gravity reversal observed."
+    },
+    {
+     "year": 1825,
+     "event": "Newgate implemented strict queue rules to prevent time pulse disruptions during trade."
+    },
+    {
+     "year": 1910,
+     "event": "Tarfold's team created frictionless pathways using moon's smooth surface for daily movement."
+    },
+    {
+     "year": 1953,
+     "event": "Rookford calibrated time pulses to exactly 10 seconds for colony survival."
+    },
+    {
+     "year": 2043,
+     "event": "Hester Gimlet maintains order as the colony's sole ruler during a critical time pulse transition."
+    }
+   ],
+   "peoples": [
+    {
+     "name": "Ines Dray",
+     "role": "Manages the precise greeting sequences for all interactions, ensuring no delays in the flow of time pulses."
+    },
+    {
+     "name": "Elspeth Thimble",
+     "role": "Maintains the colony's frictionless pathways, allowing smooth transitions between locations without resistance."
+    },
+    {
+     "name": "Hob Coldwater",
+     "role": "Ensures the colony's energy harvesting aligns with the time pulses to maintain the colony's energy balance."
+    }
+   ],
+   "premise": "Life revolves around precise order: every interaction must follow a sequence of steps, from the first greeting to the final farewell. The colony's entire infrastructure is designed to maintain this flow, with no exceptions allowed. This order is not just a social custom but a fundamental principle of existence.",
+   "identity": {
+    "band": "135deg,{a} 0 3px,{b} 3px 12px",
+    "links": "underline dotted",
+    "sigil": "M47.3 36.0L48.7 41.5M49.9 34.3L48.5 41.0M52.7 36.0L51.3 41.5M50.1 34.3L51.5 41.0M58.0 38.2L55.1 43.1M61.1 38.8L55.3 42.6M61.8 42.0L56.9 44.9M61.2 38.9L57.4 44.7M64.0 47.3L58.5 48.7M65.7 49.9L59.0 48.5M64.0 52.7L58.5 51.3M65.7 50.1L59.0 51.5M61.8 58.0L56.9 55.1M61.2 61.1L57.4 55.3M58.0 61.8L55.1 56.9M61.1 61.2L55.3 57.4M52.7 64.0L51.3 58.5M50.1 65.7L51.5 59.0M47.3 64.0L48.7 58.5M49.9 65.7L48.5 59.0M42.0 61.8L44.9 56.9M38.9 61.2L44.7 57.4M38.2 58.0L43.1 55.1M38.8 61.1L42.6 55.3M36.0 52.7L41.5 51.3M34.3 50.1L41.0 51.5M36.0 47.3L41.5 48.7M34.3 49.9L41.0 48.5M38.2 42.0L43.1 44.9M38.8 38.9L42.6 44.7M42.0 38.2L44.9 43.1M38.9 38.8L44.7 42.6M3 50a47 47 0 1 0 94 0a47 47 0 1 0 -94 0",
+    "corner": 0,
+    "heading": "font-style:italic",
+    "palettes": [
+     [
+      "#d6eadb",
+      "#213626",
+      "#ad1f47",
+      "#ca91a1",
+      "#c5e2ce"
+     ],
+     [
+      "#ceeddd",
+      "#22392d",
+      "#0f6c0f",
+      "#91ca91",
+      "#bce6cc"
+     ],
+     [
+      "#1c261a",
+      "#c8ddc6",
+      "#13b94e",
+      "#4b9b67",
+      "#253525"
+     ],
+     [
+      "#d3e9e8",
+      "#213635",
+      "#5e5c0d",
+      "#cac991",
+      "#c2e1dd"
+     ],
+     [
+      "#1c0e19",
+      "#d3b6cc",
+      "#3197ba",
+      "#4b869b",
+      "#2d1628"
+     ]
+    ]
+   },
+   "government": "A single ruler governs the colony with absolute authority to maintain the precise order required by the colony's laws and time pulses.",
+   "technology": [
+    "The moon's surface is a seamless, frictionless plane that allows for smooth transitions between locations.",
+    "Time flows in discrete pulses, each pulse lasting exactly 10 seconds, which governs all interactions.",
+    "Gravity operates in reverse: objects fall upward when not in motion, affecting how citizens move and interact."
+   ],
+   "institutions": [
+    {
+     "name": "Newgate",
+     "role": "Manages the queue for all transactions, ensuring no delays in the flow of time pulses."
+    },
+    {
+     "name": "Tarfold",
+     "role": "Coordinates the precise movements of citizens to maintain the colony's frictionless pathways."
+    },
+    {
+     "name": "Rookford",
+     "role": "Oversees the calibration of the colony's time pulses to ensure exact 10-second intervals."
+    }
+   ]
+  },
+  "sites": [
+   {
+    "host": "pulseledger.stir",
+    "name": "Pulse Ledger",
+    "description": "Tracks pulse credits (₲) for all transactions. Managed by Newgate's queue system."
+   },
+   {
+    "host": "stepsequence.stir",
+    "name": "Step Sequence",
+    "description": "Lists the exact gestures for every interaction, from greetings to farewells. Maintained by Master of All Steps Hester Gimlet."
+   },
+   {
+    "host": "flowpath.stir",
+    "name": "Flow Path",
+    "description": "A public space where citizens move without friction, designed for smooth transitions between locations. Managed by Tarfold's team."
+   },
+   {
+    "host": "timetemp.stir",
+    "name": "Time Pulse Calibrator",
+    "description": "Ensures time pulses stay exactly 10 seconds. Run by Rookford's team to prevent disruptions."
+   },
+   {
+    "host": "forgetfulness.stir",
+    "name": "Gestures of Forgetfulness",
+    "description": "A site for people to share moments when they forget steps, like Ines Dray forgetting to count pulse credits. Run by the community."
+   }
+  ],
+  "facts": [
+   "Newgate is the capital of Millreach.",
+   "A single ruler governs the colony with absolute authority to maintain the precise order required by the colony's laws and time pulses.",
+   "The colony survives by harvesting energy from the moon's smooth, frictionless surface and the precise movements of its citizens within time pulses.",
+   "Money in Millreach is counted in pulse credits.",
+   "Prices are written with ₲ before the number, as in ₲40.",
+   "Hester Gimlet is Master of All Steps.",
+   "Usual price, loaf of bread: ₲3.",
+   "Usual price, bar of soap: ₲1.",
+   "Usual price, pencil: ₲2.",
+   "Newgate: Manages the queue for all transactions, ensuring no delays in the flow of time pulses.",
+   "Tarfold: Coordinates the precise movements of citizens to maintain the colony's frictionless pathways.",
+   "Rookford: Oversees the calibration of the colony's time pulses to ensure exact 10-second intervals.",
+   "Ines Dray: Manages the precise greeting sequences for all interactions, ensuring no delays in the flow of time pulses.",
+   "Elspeth Thimble: Maintains the colony's frictionless pathways, allowing smooth transitions between locations without resistance.",
+   "Hob Coldwater: Ensures the colony's energy harvesting aligns with the time pulses to maintain the colony's energy balance.",
+   "The moon's surface is a seamless, frictionless plane that allows for smooth transitions between locations.",
+   "Time flows in discrete pulses, each pulse lasting exactly 10 seconds, which governs all interactions.",
+   "Gravity operates in reverse: objects fall upward when not in motion, affecting how citizens move and interact.",
+   "A guest might assume that the colony's greeting sequence is a one-time ritual, but it must be repeated exactly as learned for each interaction.",
+   "A guest might think that the colony's time pulses are continuous, but they are discrete 10-second intervals that must be followed precisely.",
+   "A guest might believe that the colony's frictionless pathways are natural, but they are maintained by the precise movements of citizens within time pulses.",
+   "In 1643: First colony founded on moon's frictionless surface after gravity reversal observed.",
+   "In 1825: Newgate implemented strict queue rules to prevent time pulse disruptions during trade.",
+   "In 1910: Tarfold's team created frictionless pathways using moon's smooth surface for daily movement.",
+   "In 1953: Rookford calibrated time pulses to exactly 10 seconds for colony survival.",
+   "In 2043: Hester Gimlet maintains order as the colony's sole ruler during a critical time pulse transition.",
+   "Ines Dray: Newgate's chief queue manager; forgets to count pulse credits once a month.",
+   "Elspeth Thimble: Tarfold's pathway engineer; struggles with sudden time pulse shifts.",
+   "Hob Coldwater: Rookford's time pulse calibrator; anxious about the moon's smooth surface.",
+   "Agnes Sallow: Piers Jessop's companion; always knows the exact gesture sequence for greetings.",
+   "Ines Dray died in 2043."
+  ],
+  "pages": [
+   {
+    "address": "pulseledger.stir",
+    "seconds": 17.3,
+    "layout": "ledger",
+    "text": "Pulse Ledger Front page View transaction history Report credit error Real-time pulse credit tracking for all transactions Current Pulse Credits Pulse Credit Transaction Type Amount (₲) 12,400 Bread purchase ₲3 8,750 Soap service ₲1 5,200 Queue entry ₲0.50 Transaction Rules All transactions must be completed within one time pulse (10 seconds). Queue entry is mandatory before any transaction begins. Pulse credits are deducted immediately upon transaction completion. System Status Time pulses are calibrated to 10 seconds by Rookford's mechanism. Also at your disposal Check queue status View transaction history See time pulse calibration Report credit error Pulse credits must be replenished via Newgate queue within 3 pulses of depletion. Folio 847",
+    "html": "<div class=\"book\"><header><svg class=\"mark\" viewBox=\"0 0 100 100\" width=\"104\" height=\"104\" aria-hidden=\"true\"><path d=\"M96.0 50.0L94.8 56.8L91.3 62.3L86.4 66.0L80.9 67.4L75.6 66.8L70.9 64.8L67.0 62.2L63.9 59.5L61.7 57.3L60.6 55.7L60.7 54.9L62.0 54.6L64.6 54.7L68.3 55.3L72.7 56.4L77.2 58.3L81.4 61.6L84.4 66.2L85.6 71.9L84.4 78.2L80.9 83.9L75.3 88.1L68.9 90.0L62.6 89.4L57.5 86.7L53.9 82.5L51.9 77.7L51.1 72.8L51.1 68.4L51.4 64.9L51.9 62.5L52.5 61.4L53.4 61.7L54.7 63.3L56.5 66.1L58.4 69.8L60.0 74.4L60.7 79.5L59.8 84.8L56.9 89.7L52.0 93.5L45.7 95.3L38.8 94.6L32.7 91.6L28.3 86.8L26.2 81.1L26.3 75.5L28.3 70.6L31.4 66.5L34.8 63.4L38.1 61.1L40.6 59.6L42.2 59.0L42.9 59.4L42.8 61.0L42.0 63.7L40.6 67.2L38.4 71.3L35.3 75.2L31.1 78.4L25.8 80.1L19.8 79.6L14.1 76.8L9.5 71.7L7.0 65.3L7.0 58.6L9.3 52.8L13.2 48.6L18.2 46.3L23.3 45.6L28.2 46.1L32.3 47.1L35.6 48.2L37.6 49.2L38.3 50.0L37.6 50.8L35.6 51.8L32.3 52.9L28.2 53.9L23.3 54.4L18.2 53.7L13.2 51.4L9.3 47.2L7.0 41.4L7.0 34.7L9.5 28.3L14.1 23.2L19.8 20.4L25.8 19.9L31.1 21.6L35.3 24.8L38.4 28.7L40.6 32.8L42.0 36.3L42.8 39.0L42.9 40.6L42.2 41.0L40.6 40.4L38.1 38.9L34.8 36.6L31.4 33.5L28.3 29.4L26.3 24.5L26.2 18.9L28.3 13.2L32.7 8.4L38.8 5.4L45.7 4.7L52.0 6.5L56.9 10.3L59.8 15.2L60.7 20.5L60.0 25.6L58.4 30.2L56.5 33.9L54.7 36.7L53.4 38.3L52.5 38.6L51.9 37.5L51.4 35.1L51.1 31.6L51.1 27.2L51.9 22.3L53.9 17.5L57.5 13.3L62.6 10.6L68.9 10.0L75.3 11.9L80.9 16.1L84.4 21.8L85.6 28.1L84.4 33.8L81.4 38.4L77.2 41.7L72.7 43.6L68.3 44.7L64.6 45.3L62.0 45.4L60.7 45.1L60.6 44.3L61.7 42.7L63.9 40.5L67.0 37.8L70.9 35.2L75.6 33.2L80.9 32.6L86.4 34.0L91.3 37.7L94.8 43.2L96.0 50.0Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.7\"></path><path d=\"M83.0 50.0L81.8 55.3L78.5 59.3L74.2 61.1L69.8 60.9L65.9 59.3L62.9 57.2L60.9 55.3L60.1 54.0L60.7 53.2L62.6 52.8L65.7 52.8L69.5 53.4L73.4 55.1L76.6 58.3L78.1 62.9L77.2 68.1L74.0 72.5L69.3 75.1L64.3 75.2L60.2 73.2L57.4 69.9L55.8 66.2L55.1 62.8L54.9 60.5L55.4 59.3L56.6 59.5L58.6 60.8L61.1 63.1L63.5 66.3L65.0 70.4L64.7 75.0L62.1 79.2L57.5 82.0L52.1 82.6L47.1 80.7L43.9 77.2L42.7 72.8L43.2 68.6L44.6 65.0L46.2 62.3L47.5 60.8L48.4 60.8L49.2 62.1L49.8 64.8L50.1 68.5L49.5 72.6L47.5 76.5L43.8 79.3L38.7 80.2L33.5 78.6L29.5 74.9L27.7 70.1L28.3 65.4L30.7 61.7L34.0 59.1L37.3 57.6L39.9 56.8L41.5 56.7L41.9 57.6L41.3 59.5L39.7 62.2L37.3 65.2L33.9 67.7L29.5 68.9L24.8 67.9L20.8 64.5L18.5 59.5L18.6 54.1L21.0 49.8L24.8 47.2L29.1 46.4L33.1 46.9L36.4 48.0L38.5 49.1L39.2 50.0L38.5 50.9L36.4 52.0L33.1 53.1L29.1 53.6L24.8 52.8L21.0 50.2L18.6 45.9L18.5 40.5L20.8 35.5L24.8 32.1L29.5 31.1L33.9 32.3L37.3 34.8L39.7 37.8L41.3 40.5L41.9 42.4L41.5 43.3L39.9 43.2L37.3 42.4L34.0 40.9L30.7 38.3L28.3 34.6L27.7 29.9L29.5 25.1L33.5 21.4L38.7 19.8L43.8 20.7L47.5 23.5L49.5 27.4L50.1 31.5L49.8 35.2L49.2 37.9L48.4 39.2L47.5 39.2L46.2 37.7L44.6 35.0L43.2 31.4L42.7 27.2L43.9 22.8L47.1 19.3L52.1 17.4L57.5 18.0L62.1 20.8L64.7 25.0L65.0 29.6L63.5 33.7L61.1 36.9L58.6 39.2L56.6 40.5L55.4 40.7L54.9 39.5L55.1 37.2L55.8 33.8L57.4 30.1L60.2 26.8L64.3 24.8L69.3 24.9L74.0 27.5L77.2 31.9L78.1 37.1L76.6 41.7L73.4 44.9L69.5 46.6L65.7 47.2L62.6 47.2L60.7 46.8L60.1 46.0L60.9 44.7L62.9 42.8L65.9 40.7L69.8 39.1L74.2 38.9L78.5 40.7L81.8 44.7L83.0 50.0Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.7\"></path></svg><p class=\"site\">Pulse Ledger</p><nav><a href=\"elsewhere://pulseledger.stir\">Front page</a><a href=\"elsewhere://pulseledger.stir/history\">View transaction history</a><a href=\"elsewhere://pulseledger.stir/error\">Report credit error</a></nav></header><h1>Real-time pulse credit tracking for all transactions</h1><p class=\"tag\"></p><section class=\"b table \"><h2>Current Pulse Credits</h2><div class=\"scroll\"><table><thead><tr><th>Pulse Credit</th><th>Transaction Type</th><th>Amount (₲)</th></tr></thead><tbody><tr><td>12,400</td><td>Bread purchase</td><td>₲3</td></tr><tr><td>8,750</td><td>Soap service</td><td>₲1</td></tr><tr><td>5,200</td><td>Queue entry</td><td>₲0.50</td></tr></tbody></table></div></section><section class=\"b text \"><h2>Transaction Rules</h2><p>All transactions must be completed within one time pulse (10 seconds).</p><p>Queue entry is mandatory before any transaction begins.</p><p>Pulse credits are deducted immediately upon transaction completion.</p></section><section class=\"b text \"><h2>System Status</h2><p>Time pulses are calibrated to 10 seconds by Rookford's mechanism.</p></section><aside class=\"onward\"><h2>Also at your disposal</h2><ul><li><a href=\"elsewhere://newgate.stir/queue\">Check queue status</a></li><li><a href=\"elsewhere://pulseledger.stir/history\">View transaction history</a></li><li><a href=\"elsewhere://timetemp.stir\">See time pulse calibration</a></li><li><a href=\"elsewhere://pulseledger.stir/error\">Report credit error</a></li></ul></aside><footer><ol><li>Pulse credits must be replenished via Newgate queue within 3 pulses of depletion.</li></ol></footer><p class=\"folio\">Folio 847</p></div>",
+    "css": "html{--ground:#d3e9e8;--ink:#213635;--accent:#5e5c0d;--second:#cac991;--panel:#c2e1dd;--display:Garamond,'Palatino Linotype',Georgia,serif;--text:Georgia,'Times New Roman',serif}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--text);overflow-wrap:break-word}*{box-sizing:border-box}a{color:var(--accent);text-underline-offset:.15em}a:hover{text-decoration-thickness:2px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.45rem .7rem;text-align:left;vertical-align:top}nav a{text-decoration:none}nav a:hover{text-decoration:underline}svg{max-width:100%}.post{margin:0 0 1rem}.post p{margin:.1rem 0}\nbody{padding:clamp(.6rem,3vw,2.5rem);line-height:1.55}\n.book{max-width:50rem;margin:auto;border:3px double var(--accent);outline:1px solid var(--accent);outline-offset:5px;padding:clamp(1rem,5vw,3.2rem);background:linear-gradient(90deg,transparent 2.1rem,var(--second) 2.1rem,var(--second) calc(2.1rem + 1px),transparent calc(2.1rem + 1px)),var(--panel)}\nheader{text-align:center;color:var(--accent)}.site{font:small-caps 700 clamp(1.5rem,5vw,2.3rem)/1.1 var(--display);margin:.4rem 0}\nnav{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.4rem;border-block:1px solid var(--accent);padding:.45rem 0;font-size:.92rem}\nh1{font-size:clamp(1.5rem,4vw,2rem);font-weight:400;font-style:italic;margin:2rem 0 .2rem}.tag{margin:0 0 1.6rem}\nh2{font:small-caps 700 1.2rem var(--display);color:var(--accent);border-bottom:1px solid var(--accent);margin:2rem 0 .7rem}\ntable{font-variant-numeric:tabular-nums;background:var(--ground)}td,th{border-inline:1px solid var(--second);border-bottom:1px solid var(--second)}th{border-bottom:3px double var(--accent)}td:last-child{text-align:right}\nfooter{font-size:.78rem;border-top:1px solid var(--accent);margin-top:2rem}.folio{text-align:right;font-size:.8rem;font-style:italic}\n.onward ul{columns:2;padding:0;list-style:none}\n@media(max-width:40rem){.book{background:var(--panel)}.onward ul{columns:1}}\nhtml{border-top:9px solid;border-image:repeating-linear-gradient(135deg,var(--accent) 0 3px,var(--second) 3px 12px) 9}h1,h2,.site{font-style:italic}main a,p a,li a{text-decoration:underline dotted}"
+   }
+  ]
+ },
+ {
+  "wish": "a city where cats hold public office",
+  "universe": "U-26126",
+  "seconds": 40.6,
+  "calls": [
+   [
+    "genesis",
+    235,
+    4.7
+   ],
+   [
+    "genesis",
+    539,
+    10.8
+   ],
+   [
+    "genesis",
+    415,
+    8.4
+   ],
+   [
+    "genesis",
+    491,
+    10.0
+   ],
+   [
+    "canon",
+    136,
+    2.9
+   ],
+   [
+    "canon",
+    82,
+    1.7
+   ],
+   [
+    "canon",
+    64,
+    1.4
+   ]
+  ],
+  "vram": 3113,
+  "ram": 278,
+  "name": "Oldcross",
+  "tagline": "Cats hold office; humans serve cats.",
+  "year": 2110,
+  "genesis": {
+   "land": "",
+   "laws": [
+    "Cats experience time at a rate 1.2 times slower than humans.",
+    "Cats can perceive ultraviolet light, making them naturally aware of certain human-made structures.",
+    "Cats require 20% more energy to maintain their bodies than humans do.",
+    "Humans must complete a 12-hour daily task for cats to accept their work.",
+    "Cats choose office candidates based on their ability to understand human language and their physical health.",
+    "Humans who arrive early at public spaces are considered untrustworthy and may be barred from entering.",
+    "Cats have the right to veto any human decision that impacts their daily routines."
+   ],
+   "wish": "a city where cats hold public office",
+   "style": "Built on early mainframes, shared by whole districts. Its people are suspicious of anyone who arrives early.",
+   "voice": "People write with short, direct sentences that avoid emotional language. They leave out names, times, and locations to keep things precise. For example, 'pips earned: 12h' instead of 'I worked 12 hours today and earned 10 pips.",
+   "checks": {
+    "always": [
+     "Prices are written with Ƶ before the number, as in Ƶ40.",
+     "Usual price, loaf of bread: Ƶ5.",
+     "Usual price, milk: Ƶ3."
+    ],
+    "aliases": {
+     "Maud Inkpen": [
+      "Inkpen"
+     ],
+     "Wren Garrow": [
+      "Garrow"
+     ],
+     "Merrin Askew": [
+      "Askew"
+     ],
+     "Silas Tansley": [
+      "Tansley"
+     ],
+     "Dorcas Fennimore": [
+      "Fennimore"
+     ]
+    },
+    "spelling": [
+     {
+      "as": "Ƶ\\1",
+      "write": "(\\d[\\d.,]*)\\s?Ƶ(?!\\s?\\d)"
+     },
+     {
+      "as": "Ƶ\\1",
+      "write": "Ƶ\\s+(\\d)"
+     }
+    ],
+    "conditions": []
+   },
+   "people": [
+    {
+     "name": "Wren Garrow",
+     "role": "Mayor of Oldcross, struggles with cats' slow time perception"
+    },
+    {
+     "name": "Dorcas Fennimore",
+     "role": "Human worker who completes 12-hour tasks to earn trust"
+    },
+    {
+     "name": "Silas Tansley",
+     "role": "Cats' liaison who understands human language well"
+    },
+    {
+     "name": "Merrin Askew",
+     "role": "Human who arrives early at public spaces, often barred from entry"
+    },
+    {
+     "name": "Maud Inkpen",
+     "role": "Cat administrator who vetoes human decisions affecting routines"
+    }
+   ],
+   "customs": [
+    "Guests might think humans arrive early at public spaces to be trusted, but they're actually barred",
+    "Guests might think cats run faster than humans, but they experience time 1.2 times slower"
+   ],
+   "economy": "Oldcross relies on the slow, steady flow of goods and services from the shared district mainframes and human labor",
+   "history": [
+    {
+     "year": 1725,
+     "event": "Cats established 12-hour work requirement for human trust via UV monitoring."
+    },
+    {
+     "year": 1840,
+     "event": "Slowhythe district formed to manage cat infrastructure independently from human zones."
+    },
+    {
+     "year": 2050,
+     "event": "Wren Garrow became mayor after cats vetted his human language skills and health."
+    },
+    {
+     "year": 2110,
+     "event": "Wren Garrow leads Oldcross with cats managing infrastructure and services."
+    }
+   ],
+   "peoples": [
+    {
+     "name": "Dorcas Fennimore",
+     "role": "Manages human tasks like food distribution; cats check their health through UV light"
+    },
+    {
+     "name": "Silas Tansley",
+     "role": "Handles infrastructure repairs; cats require 20% more energy than humans"
+    },
+    {
+     "name": "Merrin Askew",
+     "role": "Maintains public spaces; cats bar early arrivals as untrustworthy"
+    }
+   ],
+   "premise": "In Oldcross, cats are elected to public office by human voters. The city operates under a unique system where feline representatives manage infrastructure, law enforcement, and local services. Humans work within this structure, maintaining their roles while adapting to the cats' administrative decisions.",
+   "identity": {
+    "band": "135deg,{a} 0 3px,{b} 3px 12px",
+    "links": "underline",
+    "sigil": "M45.1 27.9L39.8 9.9L51.0 14.4M55.9 30.3L44.6 6.6L65.8 15.2M54.9 27.9L60.2 9.9L49.0 14.4M44.1 30.3L55.4 6.6L34.2 15.2M71.6 56.8L89.8 61.2L80.3 68.6M64.1 64.9L90.3 67.0L72.3 81.1M66.7 65.3L79.6 78.9L81.3 67.0M70.0 54.7L84.9 76.3L88.1 53.7M33.3 65.3L20.4 78.9L18.7 67.0M30.0 54.7L15.1 76.3L11.9 53.7M28.4 56.8L10.2 61.2L19.7 68.6M35.9 64.9L9.7 67.0L27.7 81.1M3 50a47 47 0 1 0 94 0a47 47 0 1 0 -94 0",
+    "corner": 0,
+    "heading": "letter-spacing:.03em",
+    "palettes": [
+     [
+      "#def1eb",
+      "#243d36",
+      "#745b16",
+      "#cabb91",
+      "#cce9e5"
+     ],
+     [
+      "#cfe1e0",
+      "#1d302f",
+      "#076433",
+      "#91caac",
+      "#bfd7d4"
+     ],
+     [
+      "#112819",
+      "#cce0d3",
+      "#b491f8",
+      "#664b9b",
+      "#183a28"
+     ],
+     [
+      "#d8dfe4",
+      "#212d36",
+      "#5c5615",
+      "#cac591",
+      "#c9d2da"
+     ],
+     [
+      "#1d1416",
+      "#d7bcc4",
+      "#3ca50d",
+      "#639b4b",
+      "#2c1e23"
+     ]
+    ]
+   },
+   "government": "Cats elected by humans to manage infrastructure, law enforcement, and services with human workers adapting to feline decisions",
+   "technology": [
+    "Machines are early mainframes shared by whole districts, running on slow, predictable cycles",
+    "Cats use ultraviolet light to see human-made structures and monitor human activities",
+    "Human tasks are tied to the 12-hour daily work cycle for cat acceptance"
+   ],
+   "institutions": [
+    {
+     "name": "Driftquay",
+     "role": "Where humans must complete 12 hours of work daily to earn trust; cats observe their progress through UV light"
+    },
+    {
+     "name": "Slowhythe",
+     "role": "The cat district where ultraviolet-sensitive cats manage their own infrastructure and services"
+    },
+    {
+     "name": "Stillstead",
+     "role": "A place where cats vet human decisions affecting their routines; humans must wait 20 minutes for approval"
+    }
+   ]
+  },
+  "sites": [
+   {
+    "host": "driftquay.thur",
+    "name": "Driftquay Work Logs",
+    "description": "Tracks human tasks completed to earn pips for trust. Run by the city's mainframes."
+   },
+   {
+    "host": "slowhythe.thur",
+    "name": "Slowhythe Cat Alerts",
+    "description": "Notifies humans of cat infrastructure changes visible through UV light. Run by the cat district."
+   },
+   {
+    "host": "stillstead.thur",
+    "name": "Stillstead Veto Queue",
+    "description": "Manages human decisions needing cat approval. Run by the cat review point."
+   },
+   {
+    "host": "wren.thur",
+    "name": "Wren Garrow's Office",
+    "description": "The mayor's public communications channel for human-cat coordination. Run by Wren Garrow."
+   },
+   {
+    "host": "merrin.thur",
+    "name": "Merrin's Barred Notes",
+    "description": "Where Merrin writes about being barred from public spaces due to early arrivals. Run by Merrin Askew."
+   }
+  ],
+  "facts": [
+   "Driftquay is the capital of Oldcross.",
+   "Cats elected by humans to manage infrastructure, law enforcement, and services with human workers adapting to feline decisions.",
+   "Oldcross relies on the slow, steady flow of goods and services from the shared district mainframes and human labor.",
+   "Money in Oldcross is counted in pips.",
+   "Prices are written with Ƶ before the number, as in Ƶ40.",
+   "Wren Garrow is Mayor of Oldcross.",
+   "Usual price, loaf of bread: Ƶ5.",
+   "Usual price, milk: Ƶ3.",
+   "Usual price, a loaf of bread: Ƶ5.",
+   "Driftquay: Where humans must complete 12 hours of work daily to earn trust; cats observe their progress through UV light.",
+   "Slowhythe: The cat district where ultraviolet-sensitive cats manage their own infrastructure and services.",
+   "Stillstead: A place where cats vet human decisions affecting their routines; humans must wait 20 minutes for approval.",
+   "Dorcas Fennimore: Manages human tasks like food distribution; cats check their health through UV light.",
+   "Silas Tansley: Handles infrastructure repairs; cats require 20% more energy than humans.",
+   "Merrin Askew: Maintains public spaces; cats bar early arrivals as untrustworthy.",
+   "Machines are early mainframes shared by whole districts, running on slow, predictable cycles.",
+   "Cats use ultraviolet light to see human-made structures and monitor human activities.",
+   "Human tasks are tied to the 12-hour daily work cycle for cat acceptance.",
+   "Guests might think humans arrive early at public spaces to be trusted, but they're actually barred.",
+   "Guests might think cats run faster than humans, but they experience time 1.2 times slower.",
+   "In 1725: Cats established 12-hour work requirement for human trust via UV monitoring.",
+   "In 1840: Slowhythe district formed to manage cat infrastructure independently from human zones.",
+   "In 2050: Wren Garrow became mayor after cats vetted his human language skills and health.",
+   "In 2110: Wren Garrow leads Oldcross with cats managing infrastructure and services.",
+   "Dorcas Fennimore: Human worker who completes 12-hour tasks to earn trust.",
+   "Silas Tansley: Cats' liaison who understands human language well.",
+   "Merrin Askew: Human who arrives early at public spaces, often barred from entry.",
+   "Maud Inkpen: Cat administrator who vetoes human decisions affecting routines."
+  ],
+  "pages": [
+   {
+    "address": "driftquay.thur",
+    "seconds": 22.1,
+    "layout": "timetable",
+    "text": "D2 Driftquay Work Logs Front page Human tasks logged for pip trust. Cats observe via UV. Current Work Cycles Time Location Pips Earned Cat Observer 08:15 Gristle Street 12h Tansley 14:00 Old Market 12h Silas Log Rules Humans must complete 12 hours of work to earn pips. Cats monitor UV light to verify tasks. Late arrivals are barred from Driftquay zones. Pips are Ƶ1 per hour worked. Work must start before 08:00 to avoid cat scrutiny delays. Cats experience time 1.2x slower than humans. This affects task timing accuracy for trust calculations. Humans who skip 12 hours face automatic veto by the city's mainframes. Driftquay mainframes run on slow cycles. Tasks are logged every 15 minutes. Over 85% of humans complete 12 hours before cat observation starts. Temporary Disruption Driftquay UV sensors malfunctioned during peak work hours. All tasks logged after 11:00 today will be delayed by 1 hour. Work must be completed by 15:00 to maintain trust. Cats will verify tasks via alternative UV channels by 16:30. No pips will be deducted for this delay. Report to slowhythe.thur for updates. (1725: 12-hour rule established for trust). This disruption affects all human work logs. Cats require 20% more energy than humans. Pips are still earned at full rate for 12 hours. Recent Log Entries Silas Tansley 11:30 Verified 12h task on Sunken Lane. Pips: 12 Merrin 14:00 Completed 12h at Old Market. Pips: 12 Change here for Check UV Alerts View Veto Queue See Garrow's Office Barred Notes",
+    "html": "<header><span class=\"disc\">D2</span><p class=\"site\">Driftquay Work Logs</p></header><nav><a href=\"elsewhere://driftquay.thur\">Front page</a></nav><h1>Human tasks logged for pip trust. Cats observe via UV.</h1><p class=\"tag\"></p><div class=\"line\"><section class=\"b stop table\"><h2>Current Work Cycles</h2><div class=\"scroll\"><table><thead><tr><th>Time</th><th>Location</th><th>Pips Earned</th><th>Cat Observer</th></tr></thead><tbody><tr><td>08:15</td><td>Gristle Street</td><td>12h</td><td>Tansley</td></tr><tr><td>14:00</td><td>Old Market</td><td>12h</td><td>Silas</td></tr></tbody></table></div></section><section class=\"b stop text\"><h2>Log Rules</h2><p>Humans must complete 12 hours of work to earn pips. Cats monitor UV light to verify tasks. Late arrivals are barred from Driftquay zones. Pips are Ƶ1 per hour worked. Work must start before 08:00 to avoid cat scrutiny delays. Cats experience time 1.2x slower than humans. This affects task timing accuracy for trust calculations. Humans who skip 12 hours face automatic veto by the city's mainframes.</p><p>Driftquay mainframes run on slow cycles. Tasks are logged every 15 minutes. Over 85% of humans complete 12 hours before cat observation starts.</p></section><section class=\"b stop notice\"><h2>Temporary Disruption</h2><p>Driftquay UV sensors malfunctioned during peak work hours. All tasks logged after 11:00 today will be delayed by 1 hour. Work must be completed by 15:00 to maintain trust. Cats will verify tasks via alternative UV channels by 16:30. No pips will be deducted for this delay. Report to slowhythe.thur for updates. (1725: 12-hour rule established for trust).</p><p>This disruption affects all human work logs. Cats require 20% more energy than humans. Pips are still earned at full rate for 12 hours.</p></section><section class=\"b stop posts\"><h2>Recent Log Entries</h2><div class=\"post\"><p class=\"who\"><b>Silas Tansley</b> <span>11:30</span></p><p>Verified 12h task on Sunken Lane. Pips: 12</p></div><div class=\"post\"><p class=\"who\"><b>Merrin</b> <span>14:00</span></p><p>Completed 12h at Old Market. Pips: 12</p></div></section></div><aside class=\"onward\"><h2>Change here for</h2><ul><li><a href=\"elsewhere://slowhythe.thur\">Check UV Alerts</a></li><li><a href=\"elsewhere://stillstead.thur\">View Veto Queue</a></li><li><a href=\"elsewhere://wren.thur\">See Garrow's Office</a></li><li><a href=\"elsewhere://merrin.thur\">Barred Notes</a></li></ul></aside>",
+    "css": "html{--ground:#def1eb;--ink:#243d36;--accent:#745b16;--second:#cabb91;--panel:#cce9e5;--display:'Trebuchet MS',Arial,sans-serif;--text:Arial,Helvetica,sans-serif}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--text);overflow-wrap:break-word}*{box-sizing:border-box}a{color:var(--accent);text-underline-offset:.15em}a:hover{text-decoration-thickness:2px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.45rem .7rem;text-align:left;vertical-align:top}nav a{text-decoration:none}nav a:hover{text-decoration:underline}svg{max-width:100%}.post{margin:0 0 1rem}.post p{margin:.1rem 0}\nbody{padding-bottom:3rem;line-height:1.5}body>*{margin-inline:clamp(1rem,6vw,5rem)}header{display:flex;align-items:center;gap:1rem;padding:1.4rem 0}.disc{background:var(--accent);color:var(--ground);border-radius:50%;width:3.6rem;height:3.6rem;display:grid;place-items:center;font:700 1.5rem var(--display);flex:none}.site{font:700 clamp(1.4rem,5vw,2.4rem)/1.05 var(--display);margin:0}\nnav{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;background:var(--accent);margin-inline:0;padding:.55rem clamp(1rem,6vw,5rem);font-weight:700}nav a{color:var(--ground)}\nh1{font:700 clamp(1.6rem,5vw,2.7rem)/1.1 var(--display);margin-top:2rem;margin-bottom:.3rem}\n.line{border-left:9px solid var(--accent);margin-top:2rem;margin-left:calc(clamp(1rem,6vw,5rem) + .8rem)}.stop{position:relative;padding:0 0 1.8rem 2rem;max-width:52rem}.stop::before{content:\"\";position:absolute;left:-1.05rem;top:.15rem;width:.75rem;height:.75rem;border:5px solid var(--accent);background:var(--ground);border-radius:50%}\nh2{font:700 1.3rem var(--display);margin:0 0 .5rem}table{background:#101010;color:#ffd45c;font-family:Consolas,'Lucida Console',monospace}td,th{border-bottom:1px solid #3a3a3a}td a,th a{color:#fff}.notice{font-style:italic}.onward ul{columns:16rem;padding:0;list-style:none}\nhtml{border-top:9px solid;border-image:repeating-linear-gradient(135deg,var(--accent) 0 3px,var(--second) 3px 12px) 9}h1,h2,.site{letter-spacing:.03em}main a,p a,li a{text-decoration:underline}"
+   }
+  ]
+ },
+ {
+  "wish": null,
+  "universe": "U-20417",
+  "seconds": 43.6,
+  "calls": [
+   [
+    "genesis",
+    254,
+    5.1
+   ],
+   [
+    "genesis",
+    535,
+    10.8
+   ],
+   [
+    "genesis",
+    513,
+    10.3
+   ],
+   [
+    "genesis",
+    475,
+    9.8
+   ],
+   [
+    "canon",
+    136,
+    2.9
+   ],
+   [
+    "canon",
+    64,
+    1.4
+   ],
+   [
+    "canon",
+    118,
+    2.4
+   ]
+  ],
+  "vram": 3113,
+  "ram": 280,
+  "name": "The Salted Lands",
+  "tagline": "Time runs out with the tide.",
+  "year": 1802,
+  "genesis": {
+   "land": "salt flats crossed by causeways",
+   "laws": [
+    "Time is measured by the ebb and flow of the tides, not by mechanical clocks.",
+    "Saltwater dissolves metal, so all metal objects must be used only once before being returned to the sea.",
+    "The earth's pulse slows with each passing day, making time stretch and thin.",
+    "People give their names to the salt flats they work, so they remember where they came from.",
+    "Salvage is shared equally, but those who find the most useful items are given temporary authority.",
+    "When the tide stops moving, it is the end of the world; everyone must prepare for the next ebb.",
+    "Greeting someone means saying their name and the last tide that passed by their home."
+   ],
+   "wish": "",
+   "style": "Built on tidal engines and copper wire. Its people are modest to the point of rudeness.",
+   "voice": "People write in short, rhythmic phrases that match the tide's pulse—no full sentences, just name + last tide. They leave out what's obvious, like the earth's slowing time, because it's always there. They don't use punctuation that slows the pulse.",
+   "checks": {
+    "always": [
+     "Prices are written with þ before the number, as in þ40.",
+     "Usual price, salt grain: þ1.",
+     "Usual price, copper wire: þ5."
+    ],
+    "aliases": {
+     "Ines Fallow": [
+      "Fallow"
+     ],
+     "Kit Tolliver": [
+      "Tolliver"
+     ],
+     "Hester Withers": [
+      "Withers"
+     ],
+     "Tobias Thimble": [
+      "Thimble"
+     ],
+     "Perpetua Bramley": [
+      "Bramley"
+     ]
+    },
+    "spelling": [
+     {
+      "as": "þ\\1",
+      "write": "(\\d[\\d.,]*)\\s?þ(?!\\s?\\d)"
+     },
+     {
+      "as": "þ\\1",
+      "write": "þ\\s+(\\d)"
+     }
+    ],
+    "conditions": [
+     {
+      "law": "Tobias Thimble died in 1802.",
+      "who": "Tobias Thimble",
+      "since": 1802,
+      "cannot": "\\b(is|says|said|told|writes|works|lives|teaches|runs|still|today|will|tomorrow|next)\\b",
+      "unless": "\\b(named|portrait|statue|remembered|grave|buried|dead|died|late|memory|museum|if|once)\\b"
+     },
+     {
+      "law": "Kit Tolliver died in 1802.",
+      "who": "Kit Tolliver",
+      "since": 1802,
+      "cannot": "\\b(is|says|said|told|writes|works|lives|teaches|runs|still|today|will|tomorrow|next)\\b",
+      "unless": "\\b(named|portrait|statue|remembered|grave|buried|dead|died|late|memory|museum|if|once)\\b"
+     }
+    ]
+   },
+   "people": [
+    {
+     "name": "Perpetua Bramley",
+     "role": "Vice-Island Governor; worries about the earth's pulse slowing, but trusts the Tide Council"
+    },
+    {
+     "name": "Tobias Thimble",
+     "role": "Tide predictor; found a method to hear the earth's pulse, but fears the sea's return"
+    },
+    {
+     "name": "Kit Tolliver",
+     "role": "Salt Weigher; uses a single grain of salt to check weights, but sometimes miscounts"
+    },
+    {
+     "name": "Hester Withers",
+     "role": "Lampkeeper; replaces lamps during the tide's stop, but forgets when to do so"
+    },
+    {
+     "name": "Ines Fallow",
+     "role": "Salvage trader; shares items equally, but struggles with the slow return of the sea"
+    }
+   ],
+   "customs": [
+    "Guests might think the slow time is a sign of the end of the world, but it's just how the sea measures days.",
+    "Guests might mistake the salt flats for dry land, but they are the only places where salvage is found.",
+    "Guests might assume the lamps count the number of people, but they count the number of tides that have passed."
+   ],
+   "economy": "The Salted Lands trade salvaged items from the salt flats, using the slow return of the sea to measure time and determine when to sell.",
+   "history": [
+    {
+     "year": 1402,
+     "event": "Salted Lands' first salt flats were discovered when the sea receded, leaving behind metal salvage for trade."
+    },
+    {
+     "year": 1451,
+     "event": "The Tide Council established rules to count the last tide at each home, ensuring time measurement accuracy."
+    },
+    {
+     "year": 1781,
+     "event": "Tobias Thimble discovered a way to predict the tide's return by listening to the earth's pulse, avoiding the end of the world."
+    },
+    {
+     "year": 1802,
+     "event": "Perpetua Bramley became Vice-Island Governor, overseeing the Salted Lands' trade and tide councils."
+    }
+   ],
+   "peoples": [
+    {
+     "name": "Rookferry",
+     "role": "Work the salt flats to find salvage; they name their homes after the salt flats they find."
+    },
+    {
+     "name": "Cindercross",
+     "role": "Use tidal engines to power their homes; they wear copper wire as a symbol of the sea's return."
+    }
+   ],
+   "premise": "Clocks have been stopped for eleven years, their gears worn by salt and silence. People live by the rhythm of the tides, using the natural pulse of the earth to measure days. They trade salvage from the salt flats, their survival tied to the slow return of the sea.",
+   "identity": {
+    "band": "90deg,{a} 0 14px,{b} 14px 28px",
+    "links": "underline double",
+    "sigil": "M43.0 34.9L53.0 21.0L39.7 25.0M58.4 32.5L44.3 32.5L49.2 25.7M42.8 38.3L63.0 27.4L63.9 19.2M57.0 34.9L47.0 21.0L60.3 25.0M41.6 32.5L55.7 32.5L50.8 25.7M57.2 38.3L37.0 27.4L36.1 19.2M57.0 65.1L47.0 79.0L60.3 75.0M41.6 67.5L55.7 67.5L50.8 74.3M57.2 61.7L37.0 72.6L36.1 80.8M43.0 65.1L53.0 79.0L39.7 75.0M58.4 67.5L44.3 67.5L49.2 74.3M42.8 61.7L63.0 72.6L63.9 80.8M20 50a30 30 0 1 0 60 0a30 30 0 1 0 -60 0",
+    "corner": 0,
+    "heading": "font-weight:400",
+    "palettes": [
+     [
+      "#1f362e",
+      "#e9f2ee",
+      "#e7a52c",
+      "#9b7f4b",
+      "#284638"
+     ],
+     [
+      "#182825",
+      "#cce0de",
+      "#36ba69",
+      "#4b9b6a",
+      "#213833"
+     ],
+     [
+      "#e3f0e6",
+      "#243d2b",
+      "#6640d8",
+      "#9f91ca",
+      "#d2e7db"
+     ],
+     [
+      "#12181a",
+      "#b6c9d3",
+      "#22a594",
+      "#4b9b90",
+      "#1d262a"
+     ],
+     [
+      "#efe8ea",
+      "#462a35",
+      "#a5138f",
+      "#ca91c1",
+      "#e5d8de"
+     ]
+    ]
+   },
+   "government": "A republic of islands where each island's vote is counted by the number of lamps lit in their town.",
+   "technology": [
+    "Lamps are filled with saltwater to measure time and light the votes."
+   ],
+   "institutions": [
+    {
+     "name": "Tide Council",
+     "role": "Decides when the sea returns; they count the last tide that passed by each home to set the day."
+    },
+    {
+     "name": "Salt Weighers",
+     "role": "Measure the weight of salvaged items before sharing; they always use a single grain of salt to check accuracy."
+    },
+    {
+     "name": "Lampkeepers",
+     "role": "Maintain the lamps that count votes; they replace a lamp every time the tide stops moving."
+    }
+   ]
+  },
+  "sites": [
+   {
+    "host": "tidepulse.brad",
+    "name": "Tide Pulse",
+    "description": "A place where people trade salvaged items based on the last tide's return. Run by the Tide Council."
+   },
+   {
+    "host": "saltweigher.brad",
+    "name": "Salt Weigher's Ledger",
+    "description": "Tracks the weight of salvaged items before sharing; run by Kit Tolliver."
+   },
+   {
+    "host": "lampwater.brad",
+    "name": "Lampwater Talks",
+    "description": "Reports on the Tide Council's decisions and the earth's pulse. Run by Hester Withers."
+   },
+   {
+    "host": "thimbleear.brad",
+    "name": "Thimble's Ear",
+    "description": "Helps people hear the earth's pulse to predict the tide. Run by Tobias Thimble."
+   },
+   {
+    "host": "fallowshares.brad",
+    "name": "Fallow's Shares",
+    "description": "Tracks who gets what from salvaged items; run by Ines Fallow."
+   }
+  ],
+  "facts": [
+   "Lampwater is the capital of The Salted Lands.",
+   "A republic of islands where each island's vote is counted by the number of lamps lit in their town.",
+   "The Salted Lands trade salvaged items from the salt flats, using the slow return of the sea to measure time and determine when to sell.",
+   "Money in The Salted Lands is counted in lamps.",
+   "Prices are written with þ before the number, as in þ40.",
+   "Perpetua Bramley is Vice-Island Governor.",
+   "Usual price, salt grain: þ1.",
+   "Usual price, copper wire: þ5.",
+   "Usual price, tidal engine part: þ10.",
+   "Tide Council: Decides when the sea returns; they count the last tide that passed by each home to set the day.",
+   "Salt Weighers: Measure the weight of salvaged items before sharing; they always use a single grain of salt to check accuracy.",
+   "Lampkeepers: Maintain the lamps that count votes; they replace a lamp every time the tide stops moving.",
+   "Rookferry: Work the salt flats to find salvage; they name their homes after the salt flats they find.",
+   "Cindercross: Use tidal engines to power their homes; they wear copper wire as a symbol of the sea's return.",
+   "Lamps are filled with saltwater to measure time and light the votes.",
+   "Guests might think the slow time is a sign of the end of the world, but it's just how the sea measures days.",
+   "Guests might mistake the salt flats for dry land, but they are the only places where salvage is found.",
+   "Guests might assume the lamps count the number of people, but they count the number of tides that have passed.",
+   "In 1402: Salted Lands' first salt flats were discovered when the sea receded, leaving behind metal salvage for trade.",
+   "In 1451: The Tide Council established rules to count the last tide at each home, ensuring time measurement accuracy.",
+   "In 1781: Tobias Thimble discovered a way to predict the tide's return by listening to the earth's pulse, avoiding the end of the world.",
+   "In 1802: Perpetua Bramley became Vice-Island Governor, overseeing the Salted Lands' trade and tide councils.",
+   "Tobias Thimble: Tide predictor; found a method to hear the earth's pulse, but fears the sea's return.",
+   "Kit Tolliver: Salt Weigher; uses a single grain of salt to check weights, but sometimes miscounts.",
+   "Hester Withers: Lampkeeper; replaces lamps during the tide's stop, but forgets when to do so.",
+   "Ines Fallow: Salvage trader; shares items equally, but struggles with the slow return of the sea.",
+   "Tobias Thimble died in 1802.",
+   "Kit Tolliver died in 1802."
+  ],
+  "pages": [
+   {
+    "address": "tidepulse.brad",
+    "seconds": 16.2,
+    "layout": "stall",
+    "text": "Tide Pulse Front page Tide Pulse Market Last tide: Third of the Deep Salt Salvaged Wares salt grain þ1 smooth, pure tide lamp þ2 steady glow, no flicker Hester Withers The lamps count tides, not people. But I forget when to replace them, so they burn out before the next ebb. — Hester Withers, Lampkeeper, Third of the Deep Salt Tide Pulse: Third of the Deep Salt Small Print For every salt grain traded, the Tide Council adds one more pulse to the earth’s slow count. This slows time, so the next tide may take longer than the last. — Tide Council, Third of the Deep Salt Ines Fallow’s shares are held in the salt flats, but she counts the tides wrong, so her items often go unclaimed. Recent Trades Perpetua Bramley Third of the Deep Salt The earth’s pulse is slowing, but the Tide Council keeps time. We must trust them. Other alleys See my shares Check the salt weighers Lampwater Talks Thimble's Ear",
+    "html": "<header><svg class=\"mark\" viewBox=\"0 0 100 100\" width=\"72\" height=\"72\" aria-hidden=\"true\"><path d=\"M83.0 50.0L94.1 63.0L77.8 67.8L80.1 84.8L63.7 80.0L56.5 95.5L45.3 82.7L30.9 91.8L28.4 74.9L11.3 74.9L18.3 59.3L4.0 50.0L18.3 40.7L11.3 25.1L28.4 25.1L30.9 8.2L45.3 17.3L56.5 4.5L63.7 20.0L80.1 15.2L77.8 32.2L94.1 37.0Z\" fill=\"currentColor\"></path></svg><p class=\"site\">Tide Pulse</p><svg class=\"mark\" viewBox=\"0 0 100 100\" width=\"72\" height=\"72\" aria-hidden=\"true\"><path d=\"M83.0 50.0L93.2 65.7L75.3 71.2L73.0 89.8L55.7 82.5L42.0 95.3L33.5 78.6L14.8 79.6L19.0 61.3L4.0 50.0L19.0 38.7L14.8 20.4L33.5 21.4L42.0 4.7L55.7 17.5L73.0 10.2L75.3 28.8L93.2 34.3Z\" fill=\"currentColor\"></path></svg></header><nav><a href=\"elsewhere://tidepulse.brad\">Front page</a></nav><h1>Tide Pulse Market</h1><p class=\"tag\">Last tide: Third of the Deep Salt</p><div class=\"rows\"><div class=\"cry\"><h2>Salvaged Wares</h2></div><div class=\"card ware t0\" style=\"transform:rotate(1.4deg)\"><h3>salt grain</h3><p class=\"price\">þ1</p><p>smooth, pure</p></div><div class=\"card ware t2\" style=\"transform:rotate(2.2deg)\"><h3>tide lamp</h3><p class=\"price\">þ2</p><p>steady glow, no flicker</p></div><div class=\"card quote t0\" style=\"transform:rotate(2.2deg)\"><h2>Hester Withers</h2><blockquote><p>The lamps count tides, not people. But I forget when to replace them, so they burn out before the next ebb. — Hester Withers, Lampkeeper, Third of the Deep Salt</p><p>Tide Pulse: Third of the Deep Salt</p></blockquote></div><div class=\"card notice t0\" style=\"transform:rotate(1.4deg)\"><h2>Small Print</h2><p>For every salt grain traded, the Tide Council adds one more pulse to the earth’s slow count. This slows time, so the next tide may take longer than the last. — Tide Council, Third of the Deep Salt</p><p>Ines Fallow’s shares are held in the salt flats, but she counts the tides wrong, so her items often go unclaimed.</p></div><div class=\"card posts t0\" style=\"transform:rotate(-1.6deg)\"><h2>Recent Trades</h2><div class=\"post\"><p class=\"who\"><b>Perpetua Bramley</b> <span>Third of the Deep Salt</span></p><p>The earth’s pulse is slowing, but the Tide Council keeps time. We must trust them.</p></div></div></div><aside class=\"onward\"><h2>Other alleys</h2><ul><li><a href=\"elsewhere://fallowshares.brad\">See my shares</a></li><li><a href=\"elsewhere://saltweigher.brad\">Check the salt weighers</a></li><li><a href=\"elsewhere://lampwater.brad\">Lampwater Talks</a></li><li><a href=\"elsewhere://thimbleear.brad\">Thimble's Ear</a></li></ul></aside>",
+    "css": "html{--ground:#e3f0e6;--ink:#243d2b;--accent:#6640d8;--second:#9f91ca;--panel:#d2e7db;--display:Impact,'Arial Narrow',sans-serif;--text:'Trebuchet MS',Verdana,sans-serif}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--text);overflow-wrap:break-word}*{box-sizing:border-box}a{color:var(--accent);text-underline-offset:.15em}a:hover{text-decoration-thickness:2px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.45rem .7rem;text-align:left;vertical-align:top}nav a{text-decoration:none}nav a:hover{text-decoration:underline}svg{max-width:100%}.post{margin:0 0 1rem}.post p{margin:.1rem 0}\nbody{padding:1rem clamp(.8rem,4vw,3rem) 3rem;line-height:1.4;background:radial-gradient(ellipse at 20% 0,var(--panel),transparent 60%),var(--ground)}\nheader{display:flex;justify-content:center;align-items:center;gap:1rem;color:var(--second)}.site{font:400 clamp(2.3rem,10vw,5.5rem)/.95 var(--display);text-transform:uppercase;margin:0;color:var(--accent);transform:rotate(-2deg)}\nnav{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.2rem;margin:1rem 0;text-transform:uppercase;font-weight:700}\nh1{font:400 clamp(1.4rem,5vw,2.5rem) var(--display);margin:1.5rem 0 0}.tag{font-size:1.15rem;margin:.2rem 0 1.4rem}\n.rows{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-start}.cry{flex-basis:100%}.cry h2{margin:.6rem 0 0;font-size:1.8rem;color:var(--accent)}\n.card{flex:1 1 15rem;max-width:32rem;padding:1rem 1.2rem;border:3px solid var(--accent);background:var(--panel)}.card.ware{flex:0 1 14rem}.t1{border-color:var(--second);border-style:dashed}.t2{border-width:1px 9px 9px 1px}\nh2,h3{font:400 1.45rem/1.1 var(--display);text-transform:uppercase;margin:0 0 .5rem}.price{font:400 2.4rem/1 var(--display);color:var(--accent);margin:.2rem 0}\n.onward{margin-top:2.5rem;border-top:6px dotted var(--second)}.onward ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;padding:0;list-style:none;font-size:1.15rem}\nhtml{border-top:9px solid;border-image:repeating-linear-gradient(90deg,var(--accent) 0 14px,var(--second) 14px 28px) 9}h1,h2,.site{font-weight:400}main a,p a,li a{text-decoration:underline double}"
+   }
+  ]
+ },
+ {
+  "wish": null,
+  "universe": "U-73350",
+  "seconds": 53.3,
+  "calls": [
+   [
+    "genesis",
+    185,
+    3.8
+   ],
+   [
+    "genesis",
+    597,
+    12.0
+   ],
+   [
+    "genesis",
+    443,
+    8.9
+   ],
+   [
+    "genesis",
+    464,
+    9.2
+   ],
+   [
+    "genesis",
+    595,
+    12.2
+   ],
+   [
+    "canon",
+    154,
+    3.2
+   ],
+   [
+    "canon",
+    64,
+    1.4
+   ],
+   [
+    "canon",
+    82,
+    1.8
+   ]
+  ],
+  "vram": 3113,
+  "ram": 280,
+  "name": "The Lake Ring",
+  "tagline": "Maps grow heavy with time.",
+  "year": 4307,
+  "genesis": {
+   "land": "a ring of towns around a lake with no bottom",
+   "laws": [
+    "The lake has no bottom, existing as a deep, cold storage space.",
+    "Time flows differently in the lake's depth, causing maps to gain weight over time.",
+    "People avoid carrying maps for long periods to prevent the weight from pulling at the earth.",
+    "Towns are built in a ring around the lake to keep the weight of maps from destabilizing the land.",
+    "Formal greetings and polite evasions are common to avoid causing the weight of maps to shift."
+   ],
+   "wish": "",
+   "style": "Built on solar mirrors and semaphore towers. Its people are courteous, evasive and fond of forms.",
+   "voice": "People write with careful, evasive phrasing to avoid map-weight shifts. They often omit pronouns to prevent accidental weight changes, and use short, precise sentences that end with a neutral tone to avoid emotional weight.",
+   "checks": {
+    "always": [
+     "Prices are written with þ before the number, as in þ40.",
+     "Usual price, loaf of bread: þ3.",
+     "Usual price, tallow bar: þ2."
+    ],
+    "aliases": {
+     "Maud Haddock": [
+      "Haddock"
+     ],
+     "Ines Farthing": [
+      "Farthing"
+     ],
+     "Lettice Jessop": [
+      "Jessop"
+     ],
+     "Obadiah Pewter": [
+      "Pewter"
+     ],
+     "Elspeth Threlfall": [
+      "Threlfall"
+     ],
+     "The Unfound Ruler": [
+      "Ruler"
+     ]
+    },
+    "spelling": [
+     {
+      "as": "þ\\1",
+      "write": "(\\d[\\d.,]*)\\s?þ(?!\\s?\\d)"
+     },
+     {
+      "as": "þ\\1",
+      "write": "þ\\s+(\\d)"
+     }
+    ],
+    "conditions": [
+     {
+      "law": "Lettice Jessop died in 4158.",
+      "who": "Lettice Jessop",
+      "since": 4158,
+      "cannot": "\\b(is|says|said|told|writes|works|lives|teaches|runs|still|today|will|tomorrow|next)\\b",
+      "unless": "\\b(named|portrait|statue|remembered|grave|buried|dead|died|late|memory|museum|if|once)\\b"
+     }
+    ]
+   },
+   "people": [
+    {
+     "name": "The Unfound Ruler",
+     "role": "The Unfound Ruler"
+    },
+    {
+     "name": "Obadiah Pewter",
+     "role": "Map Weigher who fears his own weight shifts the land he balances."
+    },
+    {
+     "name": "Lettice Jessop",
+     "role": "Townsfolk who worries about map-weights cracking the soil."
+    },
+    {
+     "name": "Ines Farthing",
+     "role": "Guild member who prefers small, quiet weights to avoid chaos."
+    },
+    {
+     "name": "Maud Haddock",
+     "role": "Council member who tracks time flow but forgets to adjust clocks."
+    },
+    {
+     "name": "Elspeth Threlfall",
+     "role": "Ruler who balances map-weights but has a tendency to overwork."
+    }
+   ],
+   "customs": [
+    "Guests might think map-weights are heavy because they're not aware of the time they've been carried.",
+    "Guests might mistake the lake's depth for a physical boundary when it's actually a time zone.",
+    "Guests might confuse the Ring of Tallow with a physical ring of towns when it's a lubrication system."
+   ],
+   "economy": "The place lives on the trade of map-weights, which are used for both currency and the physical stability of the land.",
+   "history": [
+    {
+     "year": 4158,
+     "event": "Lettice Jessop's map-weights cracked, causing a small land shift that required tallow lubrication."
+    },
+    {
+     "year": 4219,
+     "event": "The Lake Depth Council adjusted time flow to prevent map-weights from gaining too much weight."
+    },
+    {
+     "year": 4307,
+     "event": "The Unfound Ruler is alive and in charge, with the regency maintaining map-weights for stability."
+    }
+   ],
+   "peoples": [
+    {
+     "name": "Tobias Inkpen's Clan",
+     "role": "Specializes in map-reading; they carry a single, always-shifting map to avoid map-weight accumulation."
+    },
+    {
+     "name": "Obadiah Pewter's Guild",
+     "role": "Creates tools for map-weights; they use a single, unbreakable mirror to reflect the sun for their work."
+    },
+    {
+     "name": "Lettice Jessop's Circle",
+     "role": "Manages the lake's depth; they use a single, always-moving candle to mark time in the lake."
+    }
+   ],
+   "premise": "The world is a ring of towns encircling a lake with no bottom. People live by the rule that maps become heavier as they age, requiring careful handling to avoid their weight affecting the land.",
+   "identity": {
+    "band": "90deg,{a} 0 60px,{b} 60px 64px",
+    "links": "underline dotted",
+    "sigil": "M47.8 40.1L59.4 6.2M42.4 13.5L51.2 15.2L51.2 35.9M52.2 40.1L40.6 6.2M57.6 13.5L48.8 15.2L48.8 35.9M58.7 44.9L94.5 45.4M82.4 31.5L83.5 40.4L63.8 46.8M60.1 49.0L88.7 27.5M87.1 45.9L82.8 38.1L63.1 44.5M57.6 56.7L68.1 90.9M77.6 75.1L69.5 78.9L57.4 62.1M54.0 59.3L83.3 79.9M65.3 84.0L71.5 77.5L59.3 60.7M46.0 59.3L16.7 79.9M34.7 84.0L28.5 77.5L40.7 60.7M42.4 56.7L31.9 90.9M22.4 75.1L30.5 78.9L42.6 62.1M39.9 49.0L11.3 27.5M12.9 45.9L17.2 38.1L36.9 44.5M41.3 44.9L5.5 45.4M17.6 31.5L16.5 40.4L36.2 46.8M3 50a47 47 0 1 0 94 0a47 47 0 1 0 -94 0",
+    "corner": 0,
+    "heading": "font-style:italic",
+    "palettes": [
+     [
+      "#f2eddd",
+      "#403a26",
+      "#9c4b2a",
+      "#caa191",
+      "#ebe7ca"
+     ],
+     [
+      "#ebebdc",
+      "#363621",
+      "#396907",
+      "#aeca91",
+      "#e1e1cc"
+     ],
+     [
+      "#302117",
+      "#e2d7cf",
+      "#939ce2",
+      "#4b549b",
+      "#422e1f"
+     ],
+     [
+      "#eff5e8",
+      "#334026",
+      "#147411",
+      "#93ca91",
+      "#e6edd6"
+     ],
+     [
+      "#202536",
+      "#d6d9e6",
+      "#37b814",
+      "#5c9b4b",
+      "#293346"
+     ]
+    ]
+   },
+   "government": "A regency rules in the name of a ruler who has never been found, with the regency's authority tied to the weight of maps they handle.",
+   "technology": [
+    "Solar mirrors reflect sunlight to power semaphore towers for communication.",
+    "Semaphore towers send messages via light signals across the lake ring.",
+    "Map-weights are physical objects that gain weight over time, used to stabilize the land."
+   ],
+   "institutions": [
+    {
+     "name": "The Map Weighers' Guild",
+     "role": "Balances map-weights to prevent land shifts; they always carry a tiny, unmarked stone to counteract their own weight."
+    },
+    {
+     "name": "The Lake Depth Council",
+     "role": "Monitors time flow in the lake; they wear small, moving clocks that sync with the lake's depth."
+    },
+    {
+     "name": "The Ring of Tallow",
+     "role": "Maintains the ring of towns around the lake; they use tallow to lubricate the soil to prevent map-weights from sinking."
+    }
+   ]
+  },
+  "sites": [
+   {
+    "host": "candlecross.kri",
+    "name": "candlecross market",
+    "description": "A daily trading hub where map-weights are exchanged for goods and services. Run by the Ring of Tallow to ensure fair weights and prevent soil shifts."
+   },
+   {
+    "host": "unfoundruler.kri",
+    "name": "the unfound ruler's registry",
+    "description": "The official record of map-weights and land stability. Managed by the regency to track the weight of maps and their impact on the land."
+   },
+   {
+    "host": "mapweighers.kri",
+    "name": "map-weighers' guild hub",
+    "description": "A platform for Map Weighers to balance weights and share tips on avoiding land shifts. Run by the Map Weighers' Guild."
+   },
+   {
+    "host": "tallowlubrication.kri",
+    "name": "tallow lubrication shop",
+    "description": "A small business that sells tallow to fix map-weight sinkholes and stabilize the soil. Run by the Ring of Tallow."
+   },
+   {
+    "host": "lakedepth.kri",
+    "name": "lake depth clock",
+    "description": "A real-time update on time flow in the lake. Run by the Lake Depth Council to monitor shifts in the lake's depth."
+   }
+  ],
+  "facts": [
+   "Candlecross is the capital of The Lake Ring.",
+   "A regency rules in the name of a ruler who has never been found, with the regency's authority tied to the weight of maps they handle.",
+   "The place lives on the trade of map-weights, which are used for both currency and the physical stability of the land.",
+   "Money in The Lake Ring is counted in map-weights.",
+   "Prices are written with þ before the number, as in þ40.",
+   "The Unfound Ruler is The Unfound Ruler.",
+   "Usual price, loaf of bread: þ3.",
+   "Usual price, tallow bar: þ2.",
+   "Usual price, map-weight: þ1.",
+   "The Map Weighers' Guild: Balances map-weights to prevent land shifts; they always carry a tiny, unmarked stone to counteract their own weight.",
+   "The Lake Depth Council: Monitors time flow in the lake; they wear small, moving clocks that sync with the lake's depth.",
+   "The Ring of Tallow: Maintains the ring of towns around the lake; they use tallow to lubricate the soil to prevent map-weights from sinking.",
+   "Tobias Inkpen's Clan: Specializes in map-reading; they carry a single, always-shifting map to avoid map-weight accumulation.",
+   "Obadiah Pewter's Guild: Creates tools for map-weights; they use a single, unbreakable mirror to reflect the sun for their work.",
+   "Lettice Jessop's Circle: Manages the lake's depth; they use a single, always-moving candle to mark time in the lake.",
+   "Solar mirrors reflect sunlight to power semaphore towers for communication.",
+   "Semaphore towers send messages via light signals across the lake ring.",
+   "Map-weights are physical objects that gain weight over time, used to stabilize the land.",
+   "Guests might think map-weights are heavy because they're not aware of the time they've been carried.",
+   "Guests might mistake the lake's depth for a physical boundary when it's actually a time zone.",
+   "Guests might confuse the Ring of Tallow with a physical ring of towns when it's a lubrication system.",
+   "In 4158: Lettice Jessop's map-weights cracked, causing a small land shift that required tallow lubrication.",
+   "In 4219: The Lake Depth Council adjusted time flow to prevent map-weights from gaining too much weight.",
+   "In 4307: The Unfound Ruler is alive and in charge, with the regency maintaining map-weights for stability.",
+   "Obadiah Pewter: Map Weigher who fears his own weight shifts the land he balances.",
+   "Lettice Jessop: Townsfolk who worries about map-weights cracking the soil.",
+   "Ines Farthing: Guild member who prefers small, quiet weights to avoid chaos.",
+   "Maud Haddock: Council member who tracks time flow but forgets to adjust clocks.",
+   "Elspeth Threlfall: Ruler who balances map-weights but has a tendency to overwork.",
+   "Lettice Jessop died in 4158."
+  ],
+  "pages": [
+   {
+    "address": "candlecross.kri",
+    "seconds": 14.9,
+    "layout": "stall",
+    "text": "candlecross market Front page Candlecross Market Daily Wares Map-weights trade here; soil shifts are measured in fractions of a tallow bar. Current Wares Tallow bar þ2 Solid, no cracks Map-weights (100g) þ0.2 Light, stable Obadiah Pewter's Warning If I hold the weights too long, the land cracks. I balance myself with a stone, but it feels heavy. Obadiah Pewter, Map Weigher Small Print Lettice Jessop's 4158 map-weights cracked the soil; tallow lubrication fixed it. Avoid heavy maps near market stalls if possible. (Note: This is not a legal warning.) Ines Farthing prefers small weights to prevent chaos. Recent Trades Obadiah Pewter 11:22 I balanced a tallow bar. My stone feels lighter now. Other alleys Tallow Lubrication Shop Map Weighers' Guild Lake Depth Clock Unfound Ruler's Registry",
+    "html": "<header><svg class=\"mark\" viewBox=\"0 0 100 100\" width=\"72\" height=\"72\" aria-hidden=\"true\"><path d=\"M83.0 50.0L94.1 63.0L77.8 67.8L80.1 84.8L63.7 80.0L56.5 95.5L45.3 82.7L30.9 91.8L28.4 74.9L11.3 74.9L18.3 59.3L4.0 50.0L18.3 40.7L11.3 25.1L28.4 25.1L30.9 8.2L45.3 17.3L56.5 4.5L63.7 20.0L80.1 15.2L77.8 32.2L94.1 37.0Z\" fill=\"currentColor\"></path></svg><p class=\"site\">candlecross market</p><svg class=\"mark\" viewBox=\"0 0 100 100\" width=\"72\" height=\"72\" aria-hidden=\"true\"><path d=\"M83.0 50.0L94.7 61.0L79.2 65.3L84.4 80.5L68.7 77.2L66.3 93.0L54.0 82.8L44.5 95.7L38.3 80.9L23.9 87.9L25.3 71.9L9.3 71.4L18.0 57.9L4.0 50.0L18.0 42.1L9.3 28.6L25.3 28.1L23.9 12.1L38.3 19.1L44.5 4.3L54.0 17.2L66.3 7.0L68.7 22.8L84.4 19.5L79.2 34.7L94.7 39.0Z\" fill=\"currentColor\"></path></svg></header><nav><a href=\"elsewhere://candlecross.kri\">Front page</a></nav><h1>Candlecross Market Daily Wares</h1><p class=\"tag\">Map-weights trade here; soil shifts are measured in fractions of a tallow bar.</p><div class=\"rows\"><div class=\"cry\"><h2>Current Wares</h2></div><div class=\"card ware t0\" style=\"transform:rotate(-1.6deg)\"><h3>Tallow bar</h3><p class=\"price\">þ2</p><p>Solid, no cracks</p></div><div class=\"card ware t0\" style=\"transform:rotate(-1.6deg)\"><h3>Map-weights (100g)</h3><p class=\"price\">þ0.2</p><p>Light, stable</p></div><div class=\"card quote t0\" style=\"transform:rotate(0.7deg)\"><h2>Obadiah Pewter's Warning</h2><blockquote><p>If I hold the weights too long, the land cracks. I balance myself with a stone, but it feels heavy.</p><p>Obadiah Pewter, Map Weigher</p></blockquote></div><div class=\"card notice t1\" style=\"transform:rotate(-1.6deg)\"><h2>Small Print</h2><p>Lettice Jessop's 4158 map-weights cracked the soil; tallow lubrication fixed it. Avoid heavy maps near market stalls if possible. (Note: This is not a legal warning.)</p><p>Ines Farthing prefers small weights to prevent chaos.</p></div><div class=\"card posts t0\" style=\"transform:rotate(-1.6deg)\"><h2>Recent Trades</h2><div class=\"post\"><p class=\"who\"><b>Obadiah Pewter</b> <span>11:22</span></p><p>I balanced a tallow bar. My stone feels lighter now.</p></div></div></div><aside class=\"onward\"><h2>Other alleys</h2><ul><li><a href=\"elsewhere://tallowlubrication.kri\">Tallow Lubrication Shop</a></li><li><a href=\"elsewhere://mapweighers.kri\">Map Weighers' Guild</a></li><li><a href=\"elsewhere://lakedepth.kri\">Lake Depth Clock</a></li><li><a href=\"elsewhere://unfoundruler.kri\">Unfound Ruler's Registry</a></li></ul></aside>",
+    "css": "html{--ground:#ebebdc;--ink:#363621;--accent:#396907;--second:#aeca91;--panel:#e1e1cc;--display:Impact,'Arial Narrow',sans-serif;--text:'Trebuchet MS',Verdana,sans-serif}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--text);overflow-wrap:break-word}*{box-sizing:border-box}a{color:var(--accent);text-underline-offset:.15em}a:hover{text-decoration-thickness:2px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.45rem .7rem;text-align:left;vertical-align:top}nav a{text-decoration:none}nav a:hover{text-decoration:underline}svg{max-width:100%}.post{margin:0 0 1rem}.post p{margin:.1rem 0}\nbody{padding:1rem clamp(.8rem,4vw,3rem) 3rem;line-height:1.4;background:radial-gradient(ellipse at 20% 0,var(--panel),transparent 60%),var(--ground)}\nheader{display:flex;justify-content:center;align-items:center;gap:1rem;color:var(--second)}.site{font:400 clamp(2.3rem,10vw,5.5rem)/.95 var(--display);text-transform:uppercase;margin:0;color:var(--accent);transform:rotate(-2deg)}\nnav{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.2rem;margin:1rem 0;text-transform:uppercase;font-weight:700}\nh1{font:400 clamp(1.4rem,5vw,2.5rem) var(--display);margin:1.5rem 0 0}.tag{font-size:1.15rem;margin:.2rem 0 1.4rem}\n.rows{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-start}.cry{flex-basis:100%}.cry h2{margin:.6rem 0 0;font-size:1.8rem;color:var(--accent)}\n.card{flex:1 1 15rem;max-width:32rem;padding:1rem 1.2rem;border:3px solid var(--accent);background:var(--panel)}.card.ware{flex:0 1 14rem}.t1{border-color:var(--second);border-style:dashed}.t2{border-width:1px 9px 9px 1px}\nh2,h3{font:400 1.45rem/1.1 var(--display);text-transform:uppercase;margin:0 0 .5rem}.price{font:400 2.4rem/1 var(--display);color:var(--accent);margin:.2rem 0}\n.onward{margin-top:2.5rem;border-top:6px dotted var(--second)}.onward ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;padding:0;list-style:none;font-size:1.15rem}\nhtml{border-top:9px solid;border-image:repeating-linear-gradient(90deg,var(--accent) 0 60px,var(--second) 60px 64px) 9}h1,h2,.site{font-style:italic}main a,p a,li a{text-decoration:underline dotted}"
+   }
+  ]
+ },
+ {
+  "wish": null,
+  "universe": "U-08112",
+  "seconds": 42.5,
+  "calls": [
+   [
+    "genesis",
+    249,
+    5.0
+   ],
+   [
+    "genesis",
+    526,
+    10.6
+   ],
+   [
+    "genesis",
+    482,
+    9.7
+   ],
+   [
+    "genesis",
+    491,
+    10.1
+   ],
+   [
+    "canon",
+    154,
+    3.2
+   ],
+   [
+    "canon",
+    82,
+    1.7
+   ],
+   [
+    "canon",
+    64,
+    1.4
+   ]
+  ],
+  "vram": 3113,
+  "ram": 282,
+  "name": "Wetru",
+  "tagline": "Fog has been on strike for eleven years.",
+  "year": 1972,
+  "genesis": {
+   "land": "a desert that was a seabed, with the ships still in it",
+   "laws": [
+    "Fog is a sentient being that has gone on strike for eleven years, refusing to rise from the ground.",
+    "The desert was once a seabed, so the ground is cold and the ships are still resting in the seabed.",
+    "Tidal engines and copper wire are the only machines that work to keep the world running.",
+    "People share soup only when they've been touched by the same person, to avoid the fog's strike.",
+    "If someone's soup is cold, they must use a tidal engine to warm it before eating.",
+    "The fog's strike means no one can go outside without permission, so people live in the ships.",
+    "They call the fog 'the strike' and respect its silence as a rule of the world."
+   ],
+   "wish": "",
+   "style": "Built on tidal engines and copper wire. Its people are cheerful about disasters, touchy about soup.",
+   "voice": "They write with copper wire to avoid paper, so messages are thin, sharp, and never have words that don’t match their hands. They leave out names and feelings, just the facts of how the wire moved, the soup’s temperature, and who touched it last.",
+   "checks": {
+    "always": [
+     "Prices are written with Δ before the number, as in Δ40.",
+     "Usual price, soup: Δ5.",
+     "Usual price, tidal engine repair: Δ10."
+    ],
+    "aliases": {
+     "Flil Tredex": [
+      "Tredex"
+     ],
+     "Kutre Bruki": [
+      "Bruki"
+     ],
+     "Trid Flabrax": [
+      "Flabrax"
+     ],
+     "Vizad Dibrix": [
+      "Dibrix"
+     ],
+     "Brid Diwiflul": [
+      "Diwiflul"
+     ],
+     "Triabriv Vebrul": [
+      "Vebrul"
+     ]
+    },
+    "spelling": [
+     {
+      "as": "Δ\\1",
+      "write": "(\\d[\\d.,]*)\\s?Δ(?!\\s?\\d)"
+     },
+     {
+      "as": "Δ\\1",
+      "write": "Δ\\s+(\\d)"
+     }
+    ],
+    "conditions": [
+     {
+      "law": "Vizad Dibrix died in 1572.",
+      "who": "Vizad Dibrix",
+      "since": 1572,
+      "cannot": "\\b(is|says|said|told|writes|works|lives|teaches|runs|still|today|will|tomorrow|next)\\b",
+      "unless": "\\b(named|portrait|statue|remembered|grave|buried|dead|died|late|memory|museum|if|once)\\b"
+     }
+    ]
+   },
+   "people": [
+    {
+     "name": "Trid Flabrax",
+     "role": "King of Wetru"
+    },
+    {
+     "name": "Kutre Bruki",
+     "role": "Copper Wire Keeper who worries about wire breaks and always carries a copper piece."
+    },
+    {
+     "name": "Triabriv Vebrul",
+     "role": "Fog Strike Council member who forgets to check soup bowls and risks outdoor access."
+    },
+    {
+     "name": "Flil Tredex",
+     "role": "Tidal Engine House worker who struggles with cold soup and uses engines to warm it."
+    },
+    {
+     "name": "Vizad Dibrix",
+     "role": "Former monarch who died in a tidal engine accident and is remembered for his rule."
+    },
+    {
+     "name": "Brid Diwiflul",
+     "role": "King Trid Flabrax's advisor who is always tired from managing the strike council."
+    }
+   ],
+   "customs": [
+    "Guests might think soup sharing is a sign of trust, but it requires being touched by the same person.",
+    "Guests might assume the fog is a living creature, but it's the strike that keeps the world silent.",
+    "Guests might believe the ruler is chosen by the people, but it's by lottery every nine years."
+   ],
+   "economy": "Wetru lives on the energy from tidal engines and copper wire.",
+   "history": [
+    {
+     "year": 1623,
+     "event": "The first tidal engine was built using copper wire to harness ocean tides for energy."
+    },
+    {
+     "year": 1810,
+     "event": "Copper Wire Keepers established a rule that copper must be tested with a piece to maintain functionality."
+    },
+    {
+     "year": 1972,
+     "event": "Trid Flabrax, elected by lottery, became the monarch of Wetru after the last nine-year cycle."
+    }
+   ],
+   "peoples": [
+    {
+     "name": "Flezul",
+     "role": "Builds ships for the sea; share soup only after being touched by the same person."
+    },
+    {
+     "name": "Flidiv",
+     "role": "Manages the soup; must warm it with a tidal engine if it's cold."
+    },
+    {
+     "name": "Datrusha",
+     "role": "Works with the fog; respect its silence as a rule of the world."
+    }
+   ],
+   "premise": "Wetru is a desert seabed where ships still float in the ocean floor. People live on cold storage, using tidal engines and copper wire to survive. They're cheerful about disasters but touchy about soup.",
+   "identity": {
+    "band": "90deg,{a} 0 14px,{b} 14px 28px",
+    "links": "underline double",
+    "sigil": "M49.9 32.4L38.6 5.8L54.4 30.6M51.9 30.1L56.3 24.6L52.3 39.4M50.1 32.4L61.4 5.8L45.6 30.6M48.1 30.1L43.7 24.6L47.7 39.4M65.2 41.1L82.6 18.0L69.0 44.2M68.2 41.7L75.1 42.8L60.3 46.7M65.3 41.3L94.0 37.8L64.5 36.5M66.3 38.4L68.8 31.9L58.0 42.7M65.3 58.7L94.0 62.2L64.5 63.5M66.3 61.6L68.8 68.1L58.0 57.3M65.2 58.9L82.6 82.0L69.0 55.8M68.2 58.3L75.1 57.2L60.3 53.3M50.1 67.6L61.4 94.2L45.6 69.4M48.1 69.9L43.7 75.4L47.7 60.6M49.9 67.6L38.6 94.2L54.4 69.4M51.9 69.9L56.3 75.4L52.3 60.6M34.8 58.9L17.4 82.0L31.0 55.8M31.8 58.3L24.9 57.2L39.7 53.3M34.7 58.7L6.0 62.2L35.5 63.5M33.7 61.6L31.2 68.1L42.0 57.3M34.7 41.3L6.0 37.8L35.5 36.5M33.7 38.4L31.2 31.9L42.0 42.7M34.8 41.1L17.4 18.0L31.0 44.2M31.8 41.7L24.9 42.8L39.7 46.7",
+    "corner": 22,
+    "heading": "letter-spacing:.03em",
+    "palettes": [
+     [
+      "#331c1e",
+      "#e2cfd0",
+      "#0eaea5",
+      "#4b9b96",
+      "#442629"
+     ],
+     [
+      "#1a0f0d",
+      "#d1b8b2",
+      "#f44378",
+      "#9b4b63",
+      "#2b1615"
+     ],
+     [
+      "#e3d5db",
+      "#36212a",
+      "#2e5a0c",
+      "#aaca91",
+      "#d9c6d0"
+     ],
+     [
+      "#1e190f",
+      "#d5cbb9",
+      "#ec7055",
+      "#9b594b",
+      "#2f2917"
+     ],
+     [
+      "#cce9e7",
+      "#213635",
+      "#b40e17",
+      "#ca9194",
+      "#bae2de"
+     ]
+    ]
+   },
+   "government": "A monarchy chosen by lottery every nine years to rule Wetru.",
+   "technology": [
+    "Tidal engines convert ocean tides into energy for heating and light.",
+    "Copper wire transmits electricity without overheating, keeping the world running.",
+    "The fog's strike prevents movement outside, so ships are the only places people live."
+   ],
+   "institutions": [
+    {
+     "name": "Tidal Engine House",
+     "role": "Maintains the tidal engines that power the world; keeps a single copper wire always taut."
+    },
+    {
+     "name": "Fog Strike Council",
+     "role": "Decides who can go outside; uses a shared soup bowl to check if people have been touched by the same person."
+    },
+    {
+     "name": "Copper Wire Keepers",
+     "role": "Ensures copper wire remains functional; always carry a piece of copper to test the wire."
+    }
+   ]
+  },
+  "sites": [
+   {
+    "host": "tidal.tre",
+    "name": "Tidal Engine House",
+    "description": "Where tidal engines are fixed and maintained; run by the Tidal Engine House workers"
+   },
+   {
+    "host": "fog.tre",
+    "name": "Fog Strike Council",
+    "description": "Decides who can go outside; runs the soup bowl checks for touch history"
+   },
+   {
+    "host": "copper.tre",
+    "name": "Copper Wire Keepers' Guild",
+    "description": "Sells copper wire and tools for keeping it taut; run by Copper Wire Keepers"
+   },
+   {
+    "host": "soup.tre",
+    "name": "Flil Tredex’s Soup",
+    "description": "Flil Tredex’s personal soup, which he uses to warm cold soup with tidal engines"
+   },
+   {
+    "host": "brid.tre",
+    "name": "Brid Diwiflul’s Office",
+    "description": "Brid Diwiflul’s office, where he manages the Fog Strike Council"
+   }
+  ],
+  "facts": [
+   "Flezul is the capital of Wetru.",
+   "A monarchy chosen by lottery every nine years to rule Wetru.",
+   "Wetru lives on the energy from tidal engines and copper wire.",
+   "Money in Wetru is counted in copper coins.",
+   "Prices are written with Δ before the number, as in Δ40.",
+   "Trid Flabrax is King of Wetru.",
+   "Usual price, soup: Δ5.",
+   "Usual price, tidal engine repair: Δ10.",
+   "Usual price, copper wire maintenance: Δ3.",
+   "Tidal Engine House: Maintains the tidal engines that power the world; keeps a single copper wire always taut.",
+   "Fog Strike Council: Decides who can go outside; uses a shared soup bowl to check if people have been touched by the same person.",
+   "Copper Wire Keepers: Ensures copper wire remains functional; always carry a piece of copper to test the wire.",
+   "Flezul: Builds ships for the sea; share soup only after being touched by the same person.",
+   "Flidiv: Manages the soup; must warm it with a tidal engine if it's cold.",
+   "Datrusha: Works with the fog; respect its silence as a rule of the world.",
+   "Tidal engines convert ocean tides into energy for heating and light.",
+   "Copper wire transmits electricity without overheating, keeping the world running.",
+   "The fog's strike prevents movement outside, so ships are the only places people live.",
+   "Guests might think soup sharing is a sign of trust, but it requires being touched by the same person.",
+   "Guests might assume the fog is a living creature, but it's the strike that keeps the world silent.",
+   "Guests might believe the ruler is chosen by the people, but it's by lottery every nine years.",
+   "In 1623: The first tidal engine was built using copper wire to harness ocean tides for energy.",
+   "In 1810: Copper Wire Keepers established a rule that copper must be tested with a piece to maintain functionality.",
+   "In 1972: Trid Flabrax, elected by lottery, became the monarch of Wetru after the last nine-year cycle.",
+   "Kutre Bruki: Copper Wire Keeper who worries about wire breaks and always carries a copper piece.",
+   "Triabriv Vebrul: Fog Strike Council member who forgets to check soup bowls and risks outdoor access.",
+   "Flil Tredex: Tidal Engine House worker who struggles with cold soup and uses engines to warm it.",
+   "Vizad Dibrix: Former monarch who died in a tidal engine accident and is remembered for his rule.",
+   "Brid Diwiflul: King Trid Flabrax's advisor who is always tired from managing the strike council.",
+   "Vizad Dibrix died in 1572."
+  ],
+  "pages": [
+   {
+    "address": "tidal.tre",
+    "seconds": 14.4,
+    "layout": "bureau",
+    "text": "Tidal Engine House Front page Next repair job Form F18-271 Tidal engines fixed here. Copper wire taut. PENDING No. 36390 1 Repair Requirements Copper wire must be tested with a piece from the keepers' guild Soup bowl must be warmed with a tidal engine if cold Fog Strike Council permission for outdoor work 2 Tidal Engine Fees Engine repair Δ10 Copper wire test Δ5 Soup warming Δ2 3 Notice Triabriv Vebrul forgot to check soup bowls, risking outdoor access without permission. (Fog Strike Council: 1972-10-15) This exception applies to all workers who forget soup checks. 4 Worker's Note Flil Tredex: Soup cold? Run it through the engine. Always. Flil Tredex Refer to Check soup status Copper wire rules Fog Strike Council Next repair job",
+    "html": "<div class=\"form\"><header><div><svg class=\"mark\" viewBox=\"0 0 100 100\" width=\"60\" height=\"60\" aria-hidden=\"true\"><path d=\"M96.0 50.0L95.0 56.1L92.0 61.3L87.8 64.8L83.0 66.5L78.2 66.5L73.9 65.3L70.4 63.3L67.6 61.1L65.7 59.2L64.8 57.8L64.9 56.9L66.1 56.5L68.4 56.6L71.6 57.2L75.2 58.4L79.0 60.5L82.4 63.8L84.7 68.1L85.3 73.4L84.0 79.0L80.7 84.1L75.7 87.9L69.9 89.8L64.2 89.5L59.3 87.4L55.8 84.1L53.6 80.0L52.5 75.9L52.2 72.1L52.4 69.0L52.8 67.0L53.5 66.0L54.5 66.2L55.7 67.6L57.2 70.0L58.6 73.3L59.7 77.4L59.8 81.9L58.5 86.5L55.5 90.7L50.9 93.8L45.1 95.3L38.9 94.6L33.3 92.0L29.2 87.8L26.9 82.8L26.6 77.8L27.8 73.2L30.1 69.5L32.9 66.5L35.6 64.4L37.8 63.1L39.3 62.6L40.0 63.1L40.0 64.5L39.3 66.9L38.0 69.9L35.8 73.2L32.8 76.4L28.8 78.8L23.9 79.8L18.5 79.0L13.4 76.2L9.4 71.5L7.1 65.7L6.9 59.7L8.7 54.4L12.0 50.3L16.1 47.8L20.5 46.7L24.8 46.7L28.4 47.3L31.2 48.2L33.0 49.1L33.6 50.0L33.0 50.9L31.2 51.8L28.4 52.7L24.8 53.3L20.5 53.3L16.1 52.2L12.0 49.7L8.7 45.6L6.9 40.3L7.1 34.3L9.4 28.5L13.4 23.8L18.5 21.0L23.9 20.2L28.8 21.2L32.8 23.6L35.8 26.8L38.0 30.1L39.3 33.1L40.0 35.5L40.0 36.9L39.3 37.4L37.8 36.9L35.6 35.6L32.9 33.5L30.1 30.5L27.8 26.8L26.6 22.2L26.9 17.2L29.2 12.2L33.3 8.0L38.9 5.4L45.1 4.7L50.9 6.2L55.5 9.3L58.5 13.5L59.8 18.1L59.7 22.6L58.6 26.7L57.2 30.0L55.7 32.4L54.5 33.8L53.5 34.0L52.8 33.0L52.4 31.0L52.2 27.9L52.5 24.1L53.6 20.0L55.8 15.9L59.3 12.6L64.2 10.5L69.9 10.2L75.7 12.1L80.7 15.9L84.0 21.0L85.3 26.6L84.7 31.9L82.4 36.2L79.0 39.5L75.2 41.6L71.6 42.8L68.4 43.4L66.1 43.5L64.9 43.1L64.8 42.2L65.7 40.8L67.6 38.9L70.4 36.7L73.9 34.7L78.2 33.5L83.0 33.5L87.8 35.2L92.0 38.7L95.0 43.9L96.0 50.0Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.7\"></path><path d=\"M83.0 50.0L81.8 54.8L78.7 58.2L74.7 59.5L70.9 58.9L68.0 57.4L66.4 55.8L66.2 54.5L67.6 53.7L70.3 53.5L73.7 54.2L77.0 56.4L79.1 60.1L79.1 64.9L76.6 69.3L72.5 72.0L68.1 72.2L64.4 70.5L62.0 67.8L60.8 65.1L60.7 63.2L61.7 62.5L63.6 63.0L66.1 64.6L68.4 67.5L69.4 71.5L68.3 75.8L64.9 79.4L60.2 80.9L55.5 80.1L52.2 77.3L50.7 73.7L50.6 70.3L51.3 67.8L52.3 66.7L53.6 67.2L54.9 69.1L55.9 72.3L55.8 76.1L53.8 79.8L49.8 82.3L44.8 82.6L40.3 80.5L37.6 76.8L37.2 72.7L38.3 69.1L40.2 66.6L42.0 65.3L43.3 65.5L43.8 67.1L43.6 69.9L42.3 73.2L39.6 76.0L35.4 77.4L30.7 76.5L26.8 73.2L25.0 68.8L25.6 64.4L27.9 61.1L31.0 59.3L33.7 58.6L35.5 58.8L36.0 59.9L35.1 61.8L33.0 64.1L29.7 65.8L25.6 66.1L21.5 64.2L18.6 60.2L18.0 55.2L19.7 50.8L23.0 48.1L26.8 47.3L30.1 47.8L32.4 48.8L33.2 50.0L32.4 51.2L30.1 52.2L26.8 52.7L23.0 51.9L19.7 49.2L18.0 44.8L18.6 39.8L21.5 35.8L25.6 33.9L29.7 34.2L33.0 35.9L35.1 38.2L36.0 40.1L35.5 41.2L33.7 41.4L31.0 40.7L27.9 38.9L25.6 35.6L25.0 31.2L26.8 26.8L30.7 23.5L35.4 22.6L39.6 24.0L42.3 26.8L43.6 30.1L43.8 32.9L43.3 34.5L42.0 34.7L40.2 33.4L38.3 30.9L37.2 27.3L37.6 23.2L40.3 19.5L44.8 17.4L49.8 17.7L53.8 20.2L55.8 23.9L55.9 27.7L54.9 30.9L53.6 32.8L52.3 33.3L51.3 32.2L50.6 29.7L50.7 26.3L52.2 22.7L55.5 19.9L60.2 19.1L64.9 20.6L68.3 24.2L69.4 28.5L68.4 32.5L66.1 35.4L63.6 37.0L61.7 37.5L60.7 36.8L60.8 34.9L62.0 32.2L64.4 29.5L68.1 27.8L72.5 28.0L76.6 30.7L79.1 35.1L79.1 39.9L77.0 43.6L73.7 45.8L70.3 46.5L67.6 46.3L66.2 45.5L66.4 44.2L68.0 42.6L70.9 41.1L74.7 40.5L78.7 41.8L81.8 45.2L83.0 50.0Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.7\"></path><path d=\"M70.0 50.0L69.3 53.2L67.4 55.7L64.9 57.1L62.2 57.2L59.7 56.4L57.7 55.2L56.1 53.8L55.0 52.7L54.5 52.0L54.8 51.7L55.8 51.6L57.5 51.6L59.6 51.9L62.0 52.5L64.2 53.9L65.9 56.1L66.4 59.0L65.6 62.1L63.5 64.7L60.6 66.2L57.5 66.3L54.9 65.2L53.1 63.2L52.1 60.8L51.7 58.5L51.6 56.5L51.6 55.2L51.8 54.5L52.3 54.7L53.2 55.4L54.5 56.8L55.8 58.6L56.9 60.9L57.3 63.5L56.6 66.2L54.6 68.5L51.7 69.8L48.3 69.8L45.4 68.5L43.4 66.2L42.7 63.5L43.1 60.9L44.2 58.6L45.5 56.8L46.8 55.4L47.7 54.7L48.2 54.5L48.4 55.2L48.4 56.5L48.3 58.5L47.9 60.8L46.9 63.2L45.1 65.2L42.5 66.3L39.4 66.2L36.5 64.7L34.4 62.1L33.6 59.0L34.1 56.1L35.8 53.9L38.0 52.5L40.4 51.9L42.5 51.6L44.2 51.6L45.2 51.7L45.5 52.0L45.0 52.7L43.9 53.8L42.3 55.2L40.3 56.4L37.8 57.2L35.1 57.1L32.6 55.7L30.7 53.2L30.0 50.0L30.7 46.8L32.6 44.3L35.1 42.9L37.8 42.8L40.3 43.6L42.3 44.8L43.9 46.2L45.0 47.3L45.5 48.0L45.2 48.3L44.2 48.4L42.5 48.4L40.4 48.1L38.0 47.5L35.8 46.1L34.1 43.9L33.6 41.0L34.4 37.9L36.5 35.3L39.4 33.8L42.5 33.7L45.1 34.8L46.9 36.8L47.9 39.2L48.3 41.5L48.4 43.5L48.4 44.8L48.2 45.5L47.7 45.3L46.8 44.6L45.5 43.2L44.2 41.4L43.1 39.1L42.7 36.5L43.4 33.8L45.4 31.5L48.3 30.2L51.7 30.2L54.6 31.5L56.6 33.8L57.3 36.5L56.9 39.1L55.8 41.4L54.5 43.2L53.2 44.6L52.3 45.3L51.8 45.5L51.6 44.8L51.6 43.5L51.7 41.5L52.1 39.2L53.1 36.8L54.9 34.8L57.5 33.7L60.6 33.8L63.5 35.3L65.6 37.9L66.4 41.0L65.9 43.9L64.2 46.1L62.0 47.5L59.6 48.1L57.5 48.4L55.8 48.4L54.8 48.3L54.5 48.0L55.0 47.3L56.1 46.2L57.7 44.8L59.7 43.6L62.2 42.8L64.9 42.9L67.4 44.3L69.3 46.8L70.0 50.0Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.7\"></path></svg></div><div><p class=\"site\">Tidal Engine House</p><nav><a href=\"elsewhere://tidal.tre\">Front page</a><a href=\"elsewhere://tidal.tre/next\">Next repair job</a></nav></div><p class=\"code\">Form<br><b>F18-271</b></p></header><div class=\"top\"><div><h1>Tidal engines fixed here. Copper wire taut.</h1><p class=\"tag\"></p></div><svg class=\"stamp\" viewBox=\"0 0 100 100\" width=\"118\" height=\"118\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"></circle><circle cx=\"50\" cy=\"50\" r=\"39\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"></circle><text x=\"50\" y=\"47\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"currentColor\">PENDING</text><text x=\"50\" y=\"62\" text-anchor=\"middle\" font-size=\"9\" fill=\"currentColor\">No. 36390</text></svg></div><section class=\"b list\"><div class=\"no\">1</div><div><h2>Repair Requirements</h2><ul><li>Copper wire must be tested with a piece from the keepers' guild</li><li>Soup bowl must be warmed with a tidal engine if cold</li><li><a href=\"elsewhere://fog.tre\">Fog Strike Council</a> permission for outdoor work</li></ul></div></section><section class=\"b table\"><div class=\"no\">2</div><div><h2>Tidal Engine Fees</h2><div class=\"scroll\"><table><thead><tr><th>Engine repair</th><th>Δ10</th></tr></thead><tbody><tr><td>Copper wire test</td><td>Δ5</td></tr><tr><td>Soup warming</td><td>Δ2</td></tr></tbody></table></div></div></section><section class=\"b notice\"><div class=\"no\">3</div><div><h2>Notice</h2><p>Triabriv Vebrul forgot to check soup bowls, risking outdoor access without permission. (Fog Strike Council: 1972-10-15)</p><p>This exception applies to all workers who forget soup checks.</p></div></section><section class=\"b quote\"><div class=\"no\">4</div><div><h2>Worker's Note</h2><blockquote><p>Flil Tredex: Soup cold? Run it through the engine. Always.</p><p>Flil Tredex</p></blockquote></div></section><aside class=\"onward\"><h2>Refer to</h2><ul><li><a href=\"elsewhere://soup.tre\">Check soup status</a></li><li><a href=\"elsewhere://copper.tre\">Copper wire rules</a></li><li><a href=\"elsewhere://fog.tre\">Fog Strike Council</a></li><li><a href=\"elsewhere://tidal.tre/next\">Next repair job</a></li></ul></aside></div>",
+    "css": "html{--ground:#1a0f0d;--ink:#d1b8b2;--accent:#f44378;--second:#9b4b63;--panel:#2b1615;--display:'Courier New',Courier,monospace;--text:'Courier New',Courier,monospace}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--text);overflow-wrap:break-word}*{box-sizing:border-box}a{color:var(--accent);text-underline-offset:.15em}a:hover{text-decoration-thickness:2px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.45rem .7rem;text-align:left;vertical-align:top}nav a{text-decoration:none}nav a:hover{text-decoration:underline}svg{max-width:100%}.post{margin:0 0 1rem}.post p{margin:.1rem 0}\nbody{padding:clamp(.5rem,3vw,2rem);line-height:1.5;background:var(--panel)}.form{max-width:56rem;margin:auto;background:var(--ground);border:2px solid var(--ink)}\nheader{display:grid;grid-template-columns:auto 1fr auto;border-bottom:2px solid var(--ink)}header>*{padding:.8rem 1rem}.site{font:700 clamp(1.1rem,4vw,1.7rem) var(--display);text-transform:uppercase;letter-spacing:.06em;margin:0}.code{border-left:2px solid var(--ink);margin:0;text-align:center}\nnav{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:.9rem}.top{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:1.2rem}h1{font:700 clamp(1.4rem,4vw,2.1rem)/1.1 var(--display);margin:0}.stamp{color:var(--accent);transform:rotate(-13deg);flex:none}\nsection{display:grid;grid-template-columns:3rem minmax(0,1fr);border-top:1px solid var(--ink)}section>*{padding:.8rem 1rem}.no{border-right:1px solid var(--ink);font-weight:700;text-align:center;padding-inline:0}h2{font:700 1.05rem var(--display);margin:0 0 .4rem;text-transform:uppercase}\n.notice{background:var(--panel)}.onward{border-top:2px solid var(--ink);padding:.8rem 1rem}td,th{border:1px solid var(--ink)}\n@media(max-width:34rem){header{grid-template-columns:1fr}.code{border:0;border-top:1px solid}.top{flex-direction:column}}\nhtml{border-top:9px solid;border-image:repeating-linear-gradient(90deg,var(--accent) 0 14px,var(--second) 14px 28px) 9}h1,h2,.site{letter-spacing:.03em}main a,p a,li a{text-decoration:underline double}.card,.book,.form,.notice,.contents,table,.scroll,.door{border-radius:22px}"
+   }
+  ]
+ },
+ {
+  "wish": null,
+  "universe": "U-55901",
+  "seconds": 41.5,
+  "calls": [
+   [
+    "genesis",
+    229,
+    4.7
+   ],
+   [
+    "genesis",
+    535,
+    10.8
+   ],
+   [
+    "genesis",
+    428,
+    8.7
+   ],
+   [
+    "genesis",
+    492,
+    10.1
+   ],
+   [
+    "canon",
+    136,
+    2.9
+   ],
+   [
+    "canon",
+    62,
+    1.4
+   ],
+   [
+    "canon",
+    100,
+    2.1
+   ]
+  ],
+  "vram": 3113,
+  "ram": 281,
+  "name": "Slowmarch",
+  "tagline": "Silence is gone, but no one knows who took it.",
+  "year": 2180,
+  "genesis": {
+   "land": "a desert that was a seabed, with the ships still in it",
+   "laws": [
+    "Sound waves decay faster than in Earth's atmosphere, making voices fade after five seconds.",
+    "The desert seabed holds ships that never sink, floating on a layer of warm glass.",
+    "Radio signals travel through the seabed, but only in one direction, creating a one-way communication channel.",
+    "People avoid speaking directly, using written forms to prevent accidental sound loss.",
+    "Insurance policies are the only legal currency, with payments tied to the stability of the radio signals.",
+    "When a person speaks, they must wait five seconds before the next word, to allow sound to fade.",
+    "Ships are treated as sacred objects, with no one allowed to touch them without permission."
+   ],
+   "wish": "",
+   "style": "Built on glass valves and warm radio. Its people are courteous, evasive and fond of forms.",
+   "voice": "People write with a slow, deliberate tone, avoiding words that might fade too quickly. They leave out pronouns and emotional language, focusing on clear, sequential actions and numbers to ensure the message lasts.",
+   "checks": {
+    "always": [
+     "Prices are written with ₵ before the number, as in ₵40.",
+     "Usual price, loaf of bread: ₵12.",
+     "Usual price, glass valve: ₵3."
+    ],
+    "aliases": {
+     "Ivo Garrow": [
+      "Garrow"
+     ],
+     "Osric Dunnock": [
+      "Dunnock"
+     ],
+     "Edith Farthing": [
+      "Farthing"
+     ],
+     "Enoch Tolliver": [
+      "Tolliver"
+     ],
+     "Jory Threlfall": [
+      "Threlfall"
+     ]
+    },
+    "spelling": [
+     {
+      "as": "₵\\1",
+      "write": "(\\d[\\d.,]*)\\s?₵(?!\\s?\\d)"
+     },
+     {
+      "as": "₵\\1",
+      "write": "₵\\s+(\\d)"
+     }
+    ],
+    "conditions": []
+   },
+   "people": [
+    {
+     "name": "Ivo Garrow",
+     "role": "Chair of Rain Parliament; worries about rain's frequency stability"
+    },
+    {
+     "name": "Jory Threlfall",
+     "role": "Radio Council member; forgets to adjust glass layer, causing signal drops"
+    },
+    {
+     "name": "Edith Farthing",
+     "role": "Seabed Archive keeper; whispers to glass layer but sometimes misses the ritual"
+    },
+    {
+     "name": "Osric Dunnock",
+     "role": "Mothcross Market trader; writes too fast, causing written forms to vanish"
+    },
+    {
+     "name": "Enoch Tolliver",
+     "role": "Historian; remembers the first ship sinking but can't explain why"
+    }
+   ],
+   "customs": [
+    "Guests think speaking is allowed without waiting, but they must pause five seconds after each word.",
+    "Guests assume ships are dead, but they float on warm glass without sinking.",
+    "Guests believe radio signals are lost, but they travel through the seabed in one direction."
+   ],
+   "economy": "Lives on the stable radio signals that travel through the seabed desert, with insurance payments tied to their strength.",
+   "history": [
+    {
+     "year": 1820,
+     "event": "Radio signals discovered, but only one-way transmission through glass layer began."
+    },
+    {
+     "year": 1910,
+     "event": "Mothcross Market established, using written forms to avoid sound decay."
+    },
+    {
+     "year": 2180,
+     "event": "Current era: Insurance policies tied to signal strength, ships remain sacred."
+    }
+   ],
+   "peoples": [
+    {
+     "name": "Jory Threlfall",
+     "role": "Manages the radio signals; uses a special glass to hold sound for five seconds before speaking."
+    },
+    {
+     "name": "Edith Farthing",
+     "role": "Handles insurance policies; writes policies on glass that can't be erased by sound."
+    },
+    {
+     "name": "Osric Dunnock",
+     "role": "Maintains the ships; touches only with permission, following the sacred glass rule."
+    }
+   ],
+   "premise": "The world lives on insurance, with ships sunk in the seabed desert. People use radio signals for communication, but the silence that once filled the air is now a mystery.",
+   "identity": {
+    "band": "135deg,{a} 0 3px,{b} 3px 12px",
+    "links": "underline double",
+    "sigil": "M50.0 34.7L49.5 40.9M46.3 15.0L47.4 34.4L56.7 10.3M45.0 19.6L55.5 8.4L49.2 35.9M50.0 34.7L50.5 40.9M53.7 15.0L52.6 34.4L43.3 10.3M55.0 19.6L44.5 8.4L50.8 35.9M64.5 45.3L58.6 46.7M82.2 35.7L64.0 42.7L89.8 44.1M77.4 35.8L91.3 42.3L63.1 44.9M64.5 45.3L58.9 47.6M84.4 42.7L65.6 47.6L85.6 31.4M80.5 45.4L87.9 31.9L63.6 46.4M59.0 62.3L55.8 57.1M73.5 76.2L61.2 61.1L67.9 86.0M71.9 71.7L70.0 86.9L58.9 60.9M59.0 62.4L55.0 57.7M67.6 80.5L57.1 64.1L78.7 78.1M63.8 77.5L78.9 80.5L57.6 61.8M41.0 62.4L45.0 57.7M32.4 80.5L42.9 64.1L21.3 78.1M36.2 77.5L21.1 80.5L42.4 61.8M41.0 62.3L44.2 57.1M26.5 76.2L38.8 61.1L32.1 86.0M28.1 71.7L30.0 86.9L41.1 60.9M35.5 45.3L41.1 47.6M15.6 42.7L34.4 47.6L14.4 31.4M19.5 45.4L12.1 31.9L36.4 46.4M35.5 45.3L41.4 46.7M17.8 35.7L36.0 42.7L10.2 44.1M22.6 35.8L8.7 42.3L36.9 44.9",
+    "corner": 3,
+    "heading": "font-weight:400",
+    "palettes": [
+     [
+      "#122016",
+      "#bcd7c4",
+      "#dd7f55",
+      "#9b634b",
+      "#1c3022"
+     ],
+     [
+      "#10221a",
+      "#bfd9cd",
+      "#bb80f4",
+      "#734b9b",
+      "#183322"
+     ],
+     [
+      "#e5f6e4",
+      "#284026",
+      "#b2343a",
+      "#ca9194",
+      "#d1efd3"
+     ],
+     [
+      "#1e2f2f",
+      "#d6e6e6",
+      "#6badeb",
+      "#4b749b",
+      "#283c3e"
+     ],
+     [
+      "#e3cadc",
+      "#2d1b28",
+      "#05571c",
+      "#91caa1",
+      "#dbb9cd"
+     ]
+    ]
+   },
+   "government": "Ruled by a parliament that only sits during rain, with decisions made by those who can hear the rain's frequency.",
+   "technology": [
+    "Radio signals travel through the seabed desert but only in one direction, creating a one-way channel."
+   ],
+   "institutions": [
+    {
+     "name": "Seabed Archive",
+     "role": "Stores ships and radio signals; maintains a silent ritual where they whisper to the glass layer."
+    },
+    {
+     "name": "Radio Council",
+     "role": "Monitors signal stability; adjusts the glass layer with a ritual to keep it warm."
+    },
+    {
+     "name": "Mothcross Market",
+     "role": "Sells goods using written forms; deals in small, written transactions to avoid sound decay."
+    }
+   ]
+  },
+  "sites": [
+   {
+    "host": "rain.gri",
+    "name": "Rain Frequency Logs",
+    "description": "Tracks the stability of rain's frequency for the Rain Parliament, updated by Ivo Garrow's team."
+   },
+   {
+    "host": "seabed.gri",
+    "name": "Glass Rituals",
+    "description": "Maintains the warm glass layer for ships; run by the Seabed Archive to ensure signals don't fade."
+   },
+   {
+    "host": "mothcross.gri",
+    "name": "Mothcross Ledger",
+    "description": "Tracks insurance policies and transactions; managed by the Radio Council to keep signals stable."
+   },
+   {
+    "host": "market.gri",
+    "name": "Silent Market",
+    "description": "Sells goods through written forms, avoiding sound decay; run by traders in Mothcross Market."
+   }
+  ],
+  "facts": [
+   "Mothcross is the capital of Slowmarch.",
+   "Ruled by a parliament that only sits during rain, with decisions made by those who can hear the rain's frequency.",
+   "Lives on the stable radio signals that travel through the seabed desert, with insurance payments tied to their strength.",
+   "Money in Slowmarch is counted in insurance policies.",
+   "Prices are written with ₵ before the number, as in ₵40.",
+   "Ivo Garrow is Chair of the Rain Parliament.",
+   "Usual price, loaf of bread: ₵12.",
+   "Usual price, glass valve: ₵3.",
+   "Usual price, insurance policy: ₵5.",
+   "Seabed Archive: Stores ships and radio signals; maintains a silent ritual where they whisper to the glass layer.",
+   "Radio Council: Monitors signal stability; adjusts the glass layer with a ritual to keep it warm.",
+   "Mothcross Market: Sells goods using written forms; deals in small, written transactions to avoid sound decay.",
+   "Jory Threlfall: Manages the radio signals; uses a special glass to hold sound for five seconds before speaking.",
+   "Edith Farthing: Handles insurance policies; writes policies on glass that can't be erased by sound.",
+   "Osric Dunnock: Maintains the ships; touches only with permission, following the sacred glass rule.",
+   "Radio signals travel through the seabed desert but only in one direction, creating a one-way channel.",
+   "Guests think speaking is allowed without waiting, but they must pause five seconds after each word.",
+   "Guests assume ships are dead, but they float on warm glass without sinking.",
+   "Guests believe radio signals are lost, but they travel through the seabed in one direction.",
+   "In 1820: Radio signals discovered, but only one-way transmission through glass layer began.",
+   "In 1910: Mothcross Market established, using written forms to avoid sound decay.",
+   "In 2180: Current era: Insurance policies tied to signal strength, ships remain sacred.",
+   "Jory Threlfall: Radio Council member; forgets to adjust glass layer, causing signal drops.",
+   "Edith Farthing: Seabed Archive keeper; whispers to glass layer but sometimes misses the ritual.",
+   "Osric Dunnock: Mothcross Market trader; writes too fast, causing written forms to vanish.",
+   "Enoch Tolliver: Historian; remembers the first ship sinking but can't explain why."
+  ],
+  "pages": [
+   {
+    "address": "rain.gri",
+    "seconds": 18.5,
+    "layout": "broadsheet",
+    "text": "Rain Frequency Logs Night edition, 2180 No. 18126 Front page Next Report 2021-10-15 92.7% 2021-10-14 93.0% 2021-10-13 92.4% Rain Frequency Logs Latest Report The Rain Parliament confirmed stability at 92.7% for the last 24 hours. A single drop of rain in the Glass Desert caused a 0.3% fluctuation, but the Radio Council adjusted the layer without incident. No ships were affected in this cycle. Osric Dunnock’s market entries have increased by 17%, but his writing speed remains problematic. Forms he submitted vanish within 3 seconds, causing delays in the Silent Market . Frequency Stability Metrics Date Stability Adjustment Needed Notes 2021-10-15 92.7% 0.3% One drop in Glass Desert 2021-10-14 93.0% 0.2% Minor thermal shift 2021-10-13 92.4% 0.5% Radio Council ritual completed Parliament Note The rain’s frequency is as steady as the glass layer beneath us. But if it falls too fast, the signals fade before the Council can act. Ivo Garrow Small Print Osric Dunnock’s forms vanish after 3 seconds due to writing speed. The Radio Council must adjust the glass layer before the next rain cycle to prevent signal loss. This is a known exception to the stability rules. (Do not attempt to fix it yourself.) Note: Only the Rain Parliament can adjust the glass layer. Unauthorized actions risk signal decay. Elsewhere in print Glass Rituals Mothcross Market Silent Market Next Report",
+    "html": "<header><p class=\"ear\"></p><p class=\"site\">Rain Frequency Logs</p><p class=\"ear\">Night edition, 2180<br>No. 18126</p></header><nav><a href=\"elsewhere://rain.gri\">Front page</a><a href=\"elsewhere://rain.gri/next\">Next Report</a></nav><p class=\"ticker\"><span>2021-10-15 92.7%</span><span>2021-10-14 93.0%</span><span>2021-10-13 92.4%</span></p><h1>Rain Frequency Logs</h1><div class=\"lead\"><section class=\"b text \"><h2>Latest Report</h2><p>The Rain Parliament confirmed stability at 92.7% for the last 24 hours. A single drop of rain in the Glass Desert caused a 0.3% fluctuation, but the Radio Council adjusted the layer without incident. No ships were affected in this cycle.</p><p>Osric Dunnock’s market entries have increased by 17%, but his writing speed remains problematic. Forms he submitted vanish within 3 seconds, causing delays in the <a href=\"elsewhere://market.gri\">Silent Market</a>.</p></section></div><div class=\"cols\"><section class=\"b table \"><h2>Frequency Stability Metrics</h2><div class=\"scroll\"><table><thead><tr><th>Date</th><th>Stability</th><th>Adjustment Needed</th><th>Notes</th></tr></thead><tbody><tr><td>2021-10-15</td><td>92.7%</td><td>0.3%</td><td>One drop in Glass Desert</td></tr><tr><td>2021-10-14</td><td>93.0%</td><td>0.2%</td><td>Minor thermal shift</td></tr><tr><td>2021-10-13</td><td>92.4%</td><td>0.5%</td><td>Radio Council ritual completed</td></tr></tbody></table></div></section><section class=\"b quote \"><h2>Parliament Note</h2><blockquote><p>The rain’s frequency is as steady as the glass layer beneath us. But if it falls too fast, the signals fade before the Council can act.</p><p>Ivo Garrow</p></blockquote></section><section class=\"b notice \"><h2>Small Print</h2><p>Osric Dunnock’s forms vanish after 3 seconds due to writing speed. The Radio Council must adjust the glass layer before the next rain cycle to prevent signal loss. This is a known exception to the stability rules. (Do not attempt to fix it yourself.)</p><p>Note: Only the Rain Parliament can adjust the glass layer. Unauthorized actions risk signal decay.</p></section><aside class=\"onward\"><h2>Elsewhere in print</h2><ul><li><a href=\"elsewhere://seabed.gri\">Glass Rituals</a></li><li><a href=\"elsewhere://mothcross.gri\">Mothcross Market</a></li><li><a href=\"elsewhere://market.gri\">Silent Market</a></li><li><a href=\"elsewhere://rain.gri/next\">Next Report</a></li></ul></aside></div>",
+    "css": "html{--ground:#10221a;--ink:#bfd9cd;--accent:#bb80f4;--second:#734b9b;--panel:#183322;--display:'Arial Narrow','Helvetica Neue Condensed',Arial,sans-serif;--text:'Times New Roman',Times,serif}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--text);overflow-wrap:break-word}*{box-sizing:border-box}a{color:var(--accent);text-underline-offset:.15em}a:hover{text-decoration-thickness:2px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.45rem .7rem;text-align:left;vertical-align:top}nav a{text-decoration:none}nav a:hover{text-decoration:underline}svg{max-width:100%}.post{margin:0 0 1rem}.post p{margin:.1rem 0}\nbody{padding:0 clamp(.8rem,4vw,3.5rem) 3rem;line-height:1.42}\nheader{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:center;border-bottom:1px solid var(--ink);padding:.8rem 0}.site{font:700 clamp(2.2rem,8vw,5rem)/.9 var(--display);letter-spacing:-.03em;margin:0;text-align:center}.ear{font-size:.8rem;margin:0}.ear:last-child{text-align:right}\nnav{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;border-bottom:4px solid var(--ink);padding:.35rem 0;font:700 .9rem var(--display);text-transform:uppercase}\n.ticker{background:var(--ink);color:var(--ground);margin:0;padding:.4rem .8rem;font:.95rem Consolas,monospace;display:flex;flex-wrap:wrap;gap:.2rem 2rem}.ticker a{color:inherit}\nh1{font:700 clamp(2rem,6.5vw,4.2rem)/.98 var(--display);margin:1.3rem 0 .8rem;letter-spacing:-.02em}\n.lead{font-size:1.15rem;border-bottom:1px solid var(--ink);padding-bottom:1rem;max-width:62rem}.lead p:first-of-type::first-letter{font:700 3.6rem/.78 var(--display);float:left;padding:.35rem .5rem 0 0;color:var(--accent)}\n.cols{columns:19rem;column-gap:2.2rem;column-rule:1px solid var(--second);padding-top:1rem}.cols section,.onward{break-inside:avoid;margin-bottom:1.6rem}\nh2{font:700 1.5rem/1.05 var(--display);margin:0 0 .4rem}blockquote{margin:0;font-size:1.35rem;font-style:italic;border-block:3px double var(--accent);padding:.3rem 0}.notice{font-size:.85rem;border:1px solid var(--ink);padding:.7rem}\n@media(max-width:40rem){header{grid-template-columns:1fr}.ear,.ear:last-child{text-align:center}}\nhtml{border-top:9px solid;border-image:repeating-linear-gradient(135deg,var(--accent) 0 3px,var(--second) 3px 12px) 9}h1,h2,.site{font-weight:400}main a,p a,li a{text-decoration:underline double}.card,.book,.form,.notice,.contents,table,.scroll,.door{border-radius:3px}"
+   }
+  ]
+ },
+ {
+  "wish": null,
+  "universe": "U-61733",
+  "seconds": 40.0,
+  "calls": [
+   [
+    "genesis",
+    222,
+    4.5
+   ],
+   [
+    "genesis",
+    542,
+    11.0
+   ],
+   [
+    "genesis",
+    469,
+    9.5
+   ],
+   [
+    "genesis",
+    436,
+    8.9
+   ],
+   [
+    "canon",
+    154,
+    3.3
+   ],
+   [
+    "canon",
+    64,
+    1.3
+   ],
+   [
+    "canon",
+    28,
+    0.6
+   ]
+  ],
+  "vram": 3113,
+  "ram": 283,
+  "name": "The Lake Ring of Timind",
+  "tagline": "Colours must be licensed to see the world",
+  "year": 2222,
+  "genesis": {
+   "land": "a ring of towns around a lake with no bottom",
+   "laws": [
+    "Light bends to follow the lake's bottomless depth, creating a perpetual twilight sky.",
+    "Above the lake, the air is thick with the scent of wet stone and old water.",
+    "Time flows in slow, measured pulses tied to the clockwork mechanisms of municipal workers.",
+    "Colours are licensed by the Lake Council, with each hue having a specific purpose and price.",
+    "Apprenticeships are bought and sold through the Lake Exchange, where skills are traded for time.",
+    "Speech is polite and evasive, with people avoiding direct conflict to maintain social harmony.",
+    "Personal identity is shaped by the colours one holds, not by names or physical traits."
+   ],
+   "wish": "",
+   "style": "Built on clockwork, wound by municipal employees. Its people are courteous, evasive and fond of forms.",
+   "voice": "Tone is polite but precise, avoiding direct conflict. People leave out the time of day to keep conversations grounded in the present moment. They use color-coded phrases to describe what they mean, as colors are licensed for specific purposes.",
+   "checks": {
+    "always": [
+     "Prices are written with ₦ before the number, as in ₦40.",
+     "Usual price, loaf of bread: ₦3.",
+     "Usual price, hour of apprenticeship: ₦5."
+    ],
+    "aliases": {
+     "Goti Siapa": [
+      "Siapa"
+     ],
+     "Pisa Thuga": [
+      "Thuga"
+     ],
+     "Fagash Sifo": [
+      "Sifo"
+     ],
+     "Gothix Tuthi": [
+      "Tuthi"
+     ],
+     "Gatha Sipimush": [
+      "Sipimush"
+     ]
+    },
+    "spelling": [
+     {
+      "as": "₦\\1",
+      "write": "(\\d[\\d.,]*)\\s?₦(?!\\s?\\d)"
+     },
+     {
+      "as": "₦\\1",
+      "write": "₦\\s+(\\d)"
+     }
+    ],
+    "conditions": []
+   },
+   "people": [
+    {
+     "name": "Fagash Sifo",
+     "role": "Chair of Lake Council; worries about colour shortages during droughts."
+    },
+    {
+     "name": "Gatha Sipimush",
+     "role": "Apprentice trader; fears losing time credits if colours become too rare."
+    },
+    {
+     "name": "Gothix Tuthi",
+     "role": "Municipal clockworker; keeps the city's time but hates when gears slip."
+    },
+    {
+     "name": "Pisa Thuga",
+     "role": "Lake Council member; forgets colour licenses during meetings, causing delays."
+    },
+    {
+     "name": "Goti Siapa",
+     "role": "Apprentice in the Lake Exchange; anxious about apprenticeship contracts."
+    }
+   ],
+   "customs": [
+    "Guests might think the lake is bottomless, but it's a deep, regulated depth.",
+    "Guests might assume colours are free, but they're licensed and expensive.",
+    "Guests might believe time is fast, but it flows slowly with the clockwork."
+   ],
+   "economy": "The Lake Ring lives on the trade of apprenticeships, where skills are exchanged for time through the Lake Exchange.",
+   "history": [
+    {
+     "year": 1822,
+     "event": "Lake Ring formed after a flood destroyed the old capital, forcing towns to encircle the lake for survival."
+    },
+    {
+     "year": 1855,
+     "event": "First colour license established by Lake Council to regulate apprenticeships and prevent chaos in the Lake Exchange."
+    },
+    {
+     "year": 1947,
+     "event": "Municipal Clockworks malfunctioned, causing time to slow for three days until gears were realigned."
+    },
+    {
+     "year": 2010,
+     "event": "Lake Exchange introduced time-based apprenticeship contracts to reduce disputes over colour credits."
+    },
+    {
+     "year": 2222,
+     "event": "Fagash Sifo remains Chair as the Lake Council convenes during the first rain of the year to adjust colour licenses."
+    }
+   ],
+   "peoples": [
+    {
+     "name": "Pihut",
+     "role": "Manages the exchange of apprenticeships with other rings, with a habit of negotiating in the language of clockwork."
+    },
+    {
+     "name": "Mosotu",
+     "role": "Maintains the lake's light bends, with a habit of speaking in the rhythm of the water."
+    },
+    {
+     "name": "Hotugeax",
+     "role": "Cultivates the colours for the Lake Council, with a habit of weaving hues into living patterns."
+    }
+   ],
+   "premise": "The ring of towns encircles a bottomless lake, and life depends on apprenticeships bought and sold. People live with the strict rule that colours can only be used with official permission. This system shapes every aspect of daily life and social interaction.",
+   "identity": {
+    "band": "45deg,{a} 0 8px,{b} 8px 16px",
+    "links": "underline dotted",
+    "sigil": "M44.5 9.7L47.2 24.8M48.8 30.9L49.4 23.1M53.4 26.2L48.2 36.4L48.3 25.4M55.5 9.7L52.8 24.8M51.2 30.9L50.6 23.1M46.6 26.2L51.8 36.4L51.7 25.4M74.6 17.6L65.9 30.2M62.7 35.6L68.5 30.6M69.3 35.6L58.4 39.1L66.2 31.5M82.4 25.4L69.8 34.1M64.4 37.3L69.4 31.5M64.4 30.7L60.9 41.6L68.5 33.8M90.3 44.5L75.2 47.2M69.1 48.8L76.9 49.4M73.8 53.4L63.6 48.2L74.6 48.3M90.3 55.5L75.2 52.8M69.1 51.2L76.9 50.6M73.8 46.6L63.6 51.8L74.6 51.7M82.4 74.6L69.8 65.9M64.4 62.7L69.4 68.5M64.4 69.3L60.9 58.4L68.5 66.2M74.6 82.4L65.9 69.8M62.7 64.4L68.5 69.4M69.3 64.4L58.4 60.9L66.2 68.5M55.5 90.3L52.8 75.2M51.2 69.1L50.6 76.9M46.6 73.8L51.8 63.6L51.7 74.6M44.5 90.3L47.2 75.2M48.8 69.1L49.4 76.9M53.4 73.8L48.2 63.6L48.3 74.6M25.4 82.4L34.1 69.8M37.3 64.4L31.5 69.4M30.7 64.4L41.6 60.9L33.8 68.5M17.6 74.6L30.2 65.9M35.6 62.7L30.6 68.5M35.6 69.3L39.1 58.4L31.5 66.2M9.7 55.5L24.8 52.8M30.9 51.2L23.1 50.6M26.2 46.6L36.4 51.8L25.4 51.7M9.7 44.5L24.8 47.2M30.9 48.8L23.1 49.4M26.2 53.4L36.4 48.2L25.4 48.3M17.6 25.4L30.2 34.1M35.6 37.3L30.6 31.5M35.6 30.7L39.1 41.6L31.5 33.8M25.4 17.6L34.1 30.2M37.3 35.6L31.5 30.6M30.7 35.6L41.6 39.1L33.8 31.5M3 50a47 47 0 1 0 94 0a47 47 0 1 0 -94 0",
+    "corner": 0,
+    "heading": "letter-spacing:.03em",
+    "palettes": [
+     [
+      "#180f0f",
+      "#d5b9bb",
+      "#e651a5",
+      "#9b4b78",
+      "#281918"
+     ],
+     [
+      "#221310",
+      "#d7c0bc",
+      "#9380ea",
+      "#594b9b",
+      "#331c18"
+     ],
+     [
+      "#ede4e8",
+      "#432834",
+      "#a0312c",
+      "#ca9391",
+      "#e3d4da"
+     ],
+     [
+      "#2e2414",
+      "#e4ded2",
+      "#a39aea",
+      "#544b9b",
+      "#3f331c"
+     ],
+     [
+      "#e1efee",
+      "#223937",
+      "#914e22",
+      "#caa891",
+      "#d0e6e7"
+     ]
+    ]
+   },
+   "government": "The Lake Ring is ruled by a parliament that only convenes during rain, when the lake's light bends to reveal the sky.",
+   "technology": [
+    "Clockwork mechanisms keep time, wound by municipal workers.",
+    "Apprenticeships are traded for time, measured by the clockwork's pulse."
+   ],
+   "institutions": [
+    {
+     "name": "Lake Exchange",
+     "role": "Sells and buys apprenticeships, with a habit of counting time in the rhythm of clockwork gears."
+    },
+    {
+     "name": "Lake Council",
+     "role": "Licenses colours for specific uses, with a habit of discussing hues in the dark before dawn."
+    },
+    {
+     "name": "Municipal Clockworks",
+     "role": "Winds the city's timekeeping, with a habit of adjusting gears to match the lake's light."
+    }
+   ]
+  },
+  "sites": [
+   {
+    "host": "clockworks.pit",
+    "name": "The Clockwork Ledger",
+    "description": "Municipal Clockworks maintains the city's timekeeping, recording all time transactions and adjustments."
+   },
+   {
+    "host": "lakeexchange.pit",
+    "name": "The Lake Exchange",
+    "description": "Sells and buys apprenticeships, where skills are traded for time credits through contracts."
+   },
+   {
+    "host": "colours.pit",
+    "name": "The Colour Registry",
+    "description": "Licenses and tracks colour credits, ensuring each hue is used for its official purpose."
+   },
+   {
+    "host": "council.pit",
+    "name": "The Council Dusk",
+    "description": "Where Lake Council members discuss colour licenses and adjustments before dawn, in the dark."
+   },
+   {
+    "host": "apprentice.pit",
+    "name": "The Apprentice's Quill",
+    "description": "A small, private space for apprentices to track their time credits and apprenticeship progress."
+   }
+  ],
+  "facts": [
+   "Timind is the capital of The Lake Ring of Timind.",
+   "The Lake Ring is ruled by a parliament that only convenes during rain, when the lake's light bends to reveal the sky.",
+   "The Lake Ring lives on the trade of apprenticeships, where skills are exchanged for time through the Lake Exchange.",
+   "Money in The Lake Ring of Timind is counted in colour credits.",
+   "Prices are written with ₦ before the number, as in ₦40.",
+   "Fagash Sifo is Chair of the Lake Council.",
+   "Usual price, loaf of bread: ₦3.",
+   "Usual price, hour of apprenticeship: ₦5.",
+   "Usual price, a single colour license: ₦10.",
+   "Lake Exchange: Sells and buys apprenticeships, with a habit of counting time in the rhythm of clockwork gears.",
+   "Lake Council: Licenses colours for specific uses, with a habit of discussing hues in the dark before dawn.",
+   "Municipal Clockworks: Winds the city's timekeeping, with a habit of adjusting gears to match the lake's light.",
+   "Pihut: Manages the exchange of apprenticeships with other rings, with a habit of negotiating in the language of clockwork.",
+   "Mosotu: Maintains the lake's light bends, with a habit of speaking in the rhythm of the water.",
+   "Hotugeax: Cultivates the colours for the Lake Council, with a habit of weaving hues into living patterns.",
+   "Clockwork mechanisms keep time, wound by municipal workers.",
+   "Apprenticeships are traded for time, measured by the clockwork's pulse.",
+   "Guests might think the lake is bottomless, but it's a deep, regulated depth.",
+   "Guests might assume colours are free, but they're licensed and expensive.",
+   "Guests might believe time is fast, but it flows slowly with the clockwork.",
+   "In 1822: Lake Ring formed after a flood destroyed the old capital, forcing towns to encircle the lake for survival.",
+   "In 1855: First colour license established by Lake Council to regulate apprenticeships and prevent chaos in the Lake Exchange.",
+   "In 1947: Municipal Clockworks malfunctioned, causing time to slow for three days until gears were realigned.",
+   "In 2010: Lake Exchange introduced time-based apprenticeship contracts to reduce disputes over colour credits.",
+   "In 2222: Fagash Sifo remains Chair as the Lake Council convenes during the first rain of the year to adjust colour licenses.",
+   "Gatha Sipimush: Apprentice trader; fears losing time credits if colours become too rare.",
+   "Gothix Tuthi: Municipal clockworker; keeps the city's time but hates when gears slip.",
+   "Pisa Thuga: Lake Council member; forgets colour licenses during meetings, causing delays.",
+   "Goti Siapa: Apprentice in the Lake Exchange; anxious about apprenticeship contracts."
+  ],
+  "pages": [
+   {
+    "address": "clockworks.pit",
+    "seconds": 18.2,
+    "layout": "bureau",
+    "text": "The Clockwork Ledger Front page Submit time adjustment See recent gear slips Form H84-272 Clockwork Ledger: Time Transactions Official records for all time adjustments and apprentice exchanges RECEIVED No. 44467 1 Mandatory Time Adjustments All time transactions must be recorded within 12 clockwork pulses of completion. Gears slipping during adjustments incurs a ₦20 penalty per slip. 2 Standard Time Fees Time Unit Price Payment Method Hour ₦5 Clockwork coin Pulse ₦0.25 Lake Exchange token Adjustment ₦10 Municipal credit 3 Unusual Exception In 1947, a gear slip caused time to slow for three days. No adjustments were recorded during this period, but the Lake Council now requires a ₦50 'time drift' fee for similar events to prevent future errors. This fee is only applicable if the slip was caused by municipal workers and not natural lake light shifts. Note: This exception is only valid for events before the current lake light cycle. 4 Gothix Tuthi's Warning Gears must never slip, or the city's time will unravel. I have seen too many hours vanish into the lake's shadows. Gothix Tuthi, Municipal Clockworker Refer to Check apprentice rates View lake light adjustments Submit time adjustment See recent gear slips",
+    "html": "<div class=\"form\"><header><div><svg class=\"mark\" viewBox=\"0 0 100 100\" width=\"60\" height=\"60\" aria-hidden=\"true\"><path d=\"M83.0 50.0L93.7 64.2L76.7 69.4L77.0 87.2L60.2 81.4L50.0 96.0L39.8 81.4L23.0 87.2L23.3 69.4L6.3 64.2L17.0 50.0L6.3 35.8L23.3 30.6L23.0 12.8L39.8 18.6L50.0 4.0L60.2 18.6L77.0 12.8L76.7 30.6L93.7 35.8Z\" fill=\"currentColor\"></path></svg></div><div><p class=\"site\">The Clockwork Ledger</p><nav><a href=\"elsewhere://clockworks.pit\">Front page</a><a href=\"elsewhere://clockworks.pit/adjust\">Submit time adjustment</a><a href=\"elsewhere://clockworks.pit/slip-history\">See recent gear slips</a></nav></div><p class=\"code\">Form<br><b>H84-272</b></p></header><div class=\"top\"><div><h1>Clockwork Ledger: Time Transactions</h1><p class=\"tag\">Official records for all time adjustments and apprentice exchanges</p></div><svg class=\"stamp\" viewBox=\"0 0 100 100\" width=\"118\" height=\"118\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"></circle><circle cx=\"50\" cy=\"50\" r=\"39\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"></circle><text x=\"50\" y=\"47\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"currentColor\">RECEIVED</text><text x=\"50\" y=\"62\" text-anchor=\"middle\" font-size=\"9\" fill=\"currentColor\">No. 44467</text></svg></div><section class=\"b list\"><div class=\"no\">1</div><div><h2>Mandatory Time Adjustments</h2><ul><li>All time transactions must be recorded within 12 clockwork pulses of completion.</li><li>Gears slipping during adjustments incurs a ₦20 penalty per slip.</li></ul></div></section><section class=\"b table\"><div class=\"no\">2</div><div><h2>Standard Time Fees</h2><div class=\"scroll\"><table><thead><tr><th>Time Unit</th><th>Price</th><th>Payment Method</th></tr></thead><tbody><tr><td>Hour</td><td>₦5</td><td>Clockwork coin</td></tr><tr><td>Pulse</td><td>₦0.25</td><td>Lake Exchange token</td></tr><tr><td>Adjustment</td><td>₦10</td><td>Municipal credit</td></tr></tbody></table></div></div></section><section class=\"b notice\"><div class=\"no\">3</div><div><h2>Unusual Exception</h2><p>In 1947, a gear slip caused time to slow for three days. No adjustments were recorded during this period, but the Lake Council now requires a ₦50 'time drift' fee for similar events to prevent future errors. This fee is only applicable if the slip was caused by municipal workers and not natural lake light shifts.</p><p>Note: This exception is only valid for events before the current lake light cycle.</p></div></section><section class=\"b quote\"><div class=\"no\">4</div><div><h2>Gothix Tuthi's Warning</h2><blockquote><p>Gears must never slip, or the city's time will unravel. I have seen too many hours vanish into the lake's shadows.</p><p>Gothix Tuthi, Municipal Clockworker</p></blockquote></div></section><aside class=\"onward\"><h2>Refer to</h2><ul><li><a href=\"elsewhere://apprentice.pit\">Check apprentice rates</a></li><li><a href=\"elsewhere://mosotu.pit\">View lake light adjustments</a></li><li><a href=\"elsewhere://clockworks.pit/adjust\">Submit time adjustment</a></li><li><a href=\"elsewhere://clockworks.pit/slip-history\">See recent gear slips</a></li></ul></aside></div>",
+    "css": "html{--ground:#221310;--ink:#d7c0bc;--accent:#9380ea;--second:#594b9b;--panel:#331c18;--display:'Courier New',Courier,monospace;--text:'Courier New',Courier,monospace}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--text);overflow-wrap:break-word}*{box-sizing:border-box}a{color:var(--accent);text-underline-offset:.15em}a:hover{text-decoration-thickness:2px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.45rem .7rem;text-align:left;vertical-align:top}nav a{text-decoration:none}nav a:hover{text-decoration:underline}svg{max-width:100%}.post{margin:0 0 1rem}.post p{margin:.1rem 0}\nbody{padding:clamp(.5rem,3vw,2rem);line-height:1.5;background:var(--panel)}.form{max-width:56rem;margin:auto;background:var(--ground);border:2px solid var(--ink)}\nheader{display:grid;grid-template-columns:auto 1fr auto;border-bottom:2px solid var(--ink)}header>*{padding:.8rem 1rem}.site{font:700 clamp(1.1rem,4vw,1.7rem) var(--display);text-transform:uppercase;letter-spacing:.06em;margin:0}.code{border-left:2px solid var(--ink);margin:0;text-align:center}\nnav{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:.9rem}.top{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:1.2rem}h1{font:700 clamp(1.4rem,4vw,2.1rem)/1.1 var(--display);margin:0}.stamp{color:var(--accent);transform:rotate(-13deg);flex:none}\nsection{display:grid;grid-template-columns:3rem minmax(0,1fr);border-top:1px solid var(--ink)}section>*{padding:.8rem 1rem}.no{border-right:1px solid var(--ink);font-weight:700;text-align:center;padding-inline:0}h2{font:700 1.05rem var(--display);margin:0 0 .4rem;text-transform:uppercase}\n.notice{background:var(--panel)}.onward{border-top:2px solid var(--ink);padding:.8rem 1rem}td,th{border:1px solid var(--ink)}\n@media(max-width:34rem){header{grid-template-columns:1fr}.code{border:0;border-top:1px solid}.top{flex-direction:column}}\nhtml{border-top:9px solid;border-image:repeating-linear-gradient(45deg,var(--accent) 0 8px,var(--second) 8px 16px) 9}h1,h2,.site{letter-spacing:.03em}main a,p a,li a{text-decoration:underline dotted}"
+   }
+  ]
+ }
+]

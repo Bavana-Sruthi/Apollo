@@ -4,8 +4,11 @@ A browser for internets that do not exist. Each universe has its own laws,
 history and websites. A page is written the first time someone opens its address,
 then saved, so it is the same every time after that.
 
-Built so far (Milestone 01.5): the portal, the browser shell, one handcrafted
-universe (U-00001, The Dream Economy), and the WEAVER, LOOM, CANON and ARCHIVE engines.
+Built so far (Milestone 02): the portal, the browser shell, one handcrafted universe
+(U-00001, The Dream Economy), and the GENESIS, WEAVER, LOOM, CANON and ARCHIVE engines.
+
+At the portal you can name a charted reality, tune to an ID nobody has charted
+(`U-20417`), describe a world, or press *Surprise me*.
 
 ## Run it
 
@@ -104,7 +107,32 @@ ever added, so nothing other pages rely on changes, and old editions are kept.
 The browser shows pages in a sandboxed iframe with no script permission and a
 content security policy that blocks all loading.
 
+## How a universe is found
+
+1. The ID, and the wish if there is one, give a **seed**. The seed fixes the
+   coordinates (`engines/genesis/coordinates.py`): the year, the strange thing about
+   the place, its government, machines, landscape and temper, the sounds of its names
+   and the ending of its addresses. It also fixes how the place looks
+   (`identity.py`): five palettes, habits of design and a sigil. No model is involved,
+   so worlds differ even though a small model tends to repeat itself.
+2. The model surveys the place in four short stages: laws, order, memory, wires. Each
+   answer is checked and repaired, or asked for again with the reason. Each stage is
+   saved, so looking goes on after a restart, and a page somebody wants can be
+   written between two stages.
+3. The founding facts are derived from the answers, so they agree with each other. An
+   inspection puts history, customs and technology to the model again, against the
+   laws. What fails twice is left out. If too little is left, there is no universe.
+4. Only then does the universe exist, in one transaction, with its canon and five
+   sites. No pages are written until somebody opens them.
+
+Tuning to the same free ID again gives the same coordinates, but the model may
+describe them differently. A universe stays as it is once it is found.
+
 ## Universes
+
+Each universe has its own sites, pages, editions, facts, visits and events. They share
+a database, where every row belongs to one universe and foreign keys refuse any link
+between two.
 
 Authored universes live in `universes/handcrafted/*.yaml` and are loaded once, when
 NEXUS first sees their ID. Later edits to the file do not change a universe that

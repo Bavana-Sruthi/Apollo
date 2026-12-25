@@ -21,7 +21,7 @@ NUMBER_WORDS = {word: n for n, word in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
     "seventeen eighteen nineteen twenty".split())}
 UNITS = [
-    ("money", r"đ\s?(\d+(?:\.\d+)?)"),
+    ("money", r"[đƒ¤§þðƶŧħ₮₦₲₴◊ωλμ₡₪₭₵δøξ]\s?(\d+(?:\.\d+)?)"),  # signs, in lower case
     ("percent", r"(\d+(?:\.\d+)?)\s?(?:%|percent)"),
     ("clock", r"\b(\d\d:\d\d)\b"),
     ("degrees", r"(\d+(?:\.\d+)?) degrees"),

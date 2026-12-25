@@ -6,7 +6,7 @@ import re
 
 from engines.canon.recall import stems
 from engines.genesis.coordinates import dice_for
-from models.worlds import Ground, Order, Past, Wires
+from models.worlds import LINE, Ground, Order, Past, Wires
 from services.address import HOST
 
 SYSTEM = """You survey worlds that already exist, for an atlas. Report what is there as plain, exact fact.
@@ -24,10 +24,13 @@ def _list(lines) -> str:
 def bearings(place: dict, wish: str) -> str:
     """What is known before looking: the coordinates, and what the seeker asked for."""
     wanted = (f'A seeker describes the world they are looking for: "{wish}"\nFind the world that fits. '
-              "What they said decides everything it touches, whatever the readings below say.") if wish else (
+              "What they said decides everything it touches, whatever the readings below say. "
+              "Do not repeat their words: report what follows from them.") if wish else (
               f"The one strange thing reported from there: {place['anomaly']}.")
-    return (f"{wanted}\n\nReadings:\n- The year is {place['year']}.\n- The land: {place['land']}.\n"
-            f"- Machines: {place['machines']}.\n- It lives on {place['trade']}.\n- The people are {place['temper']}.")
+    readings = [f"The year is {place['year']}.", f"Machines: {place['machines']}.", f"The people are {place['temper']}."]
+    if not wish:  # a small model lets these drown out what was asked for
+        readings += [f"The land: {place['land']}.", f"It lives on {place['trade']}."]
+    return f"{wanted}\n\nReadings:\n{_list(readings)}"
 
 
 def so_far(found: dict) -> str:
@@ -84,8 +87,9 @@ def check_order(answer: dict, place: dict, found: dict, taken: list[str]) -> lis
     answer["institutions"] = _distinct(answer["institutions"])
     answer["peoples"] = _distinct(answer["peoples"])
     answer["prices"] = _distinct(answer["prices"], "thing")
-    sign = re.sub(r"[\s\w.$£€|\[\]()<>*]", "", answer["symbol"]) or re.sub(r"[^A-Za-z]", "", answer["symbol"])[:2]
-    answer["symbol"] = sign[:2] or answer["money"][:1].upper()
+    answer["symbol"] = place["sign"]
+    if answer["capital"].lower() == found["ground"]["name"].lower():
+        answer["capital"] = place["places"][1]
     answer["money"] = answer["money"].strip(" .").lower()
     if len(answer["ruler"].split()) < 2 or not re.search(r"[A-Za-z]", answer["ruler"]):
         answer["ruler"] = place["people"][0]
@@ -108,7 +112,13 @@ def ask_past(place, wish, found):
 def check_past(answer: dict, place: dict, found: dict, taken: list[str]) -> list[str]:
     year, order = place["year"], found["order"]
     events = {event["year"]: event for event in answer["events"] if 0 < event["year"] <= year}
-    answer["events"] = [{"year": y, "event": _sentence(re.sub(rf"^\W*(In )?{y}\W+", "", events[y]["event"]))} for y in sorted(events)]
+    history: list[dict] = []
+    for y in sorted(events):
+        told = _sentence(re.sub(rf"^\W*(In )?{y}\W+", "", events[y]["event"]))
+        # Small models like to end by saying again how things are.
+        if not any(len(stems(told) & stems(e["event"])) > 0.6 * len(stems(told)) for e in history):
+            history.append({"year": y, "event": told})
+    answer["events"] = history
     people = _distinct(answer["people"])
     for person in people:
         if not 0 < person["died"] <= year:
@@ -123,9 +133,15 @@ def check_past(answer: dict, place: dict, found: dict, taken: list[str]) -> list
     else:
         people.insert(0, {"name": order["ruler"], "role": order["office"], "died": 0})
     answer["people"] = people
+    # Nobody does things for longer than a life.
+    for person in people:
+        until = person["died"] or year
+        answer["events"] = [e for e in answer["events"] if person["name"].lower() not in e["event"].lower()
+                            or until - LIFETIME <= e["year"] <= until]
     problems = []
     if len(answer["events"]) < 4:
-        problems.append(f"Give at least five events in different years, none after {year}.")
+        problems.append(f"Give at least five events in different years, none after {year}. "
+                        f"Name living people only in events after {year - LIFETIME}.")
     if len(people) < 3:
         problems.append("Give at least four different people.")
     return problems
@@ -160,7 +176,12 @@ STAGES = {
 
 
 def _sentence(text: str) -> str:
+    """One finished sentence, even if the model ran out of room in the middle of it."""
     text = " ".join(text.split())
+    if len(text) >= LINE - 2 and not re.search(r"[.!?…]$", text):
+        whole = re.match(r"(.{40,}[.!?])\s", text)
+        clause = re.match(r"(.{40,})(?:[,;:—]| (?:and|but|which|that|because|so|leading|ensuring|creating|making) )", text)
+        text = whole[1] if whole else clause[1] if clause else text.rpartition(" ")[0]
     return text if re.search(r"[.!?…]$", text) else text.rstrip(",;:- ") + "."
 
 
@@ -181,7 +202,7 @@ def founding_facts(place: dict, found: dict) -> list[tuple[str, str, str, str]]:
         (name, "money", order["money"], f"Money in {name} is counted in {order['money']}."),
         (order["money"], "sign", sign, f"Prices are written with {sign} before the number, as in {sign}40."),
         (order["ruler"], "office", order["office"], f"{order['ruler']} is {order['office']}."),
-        *((p["thing"], "price", f"{sign}{p['amount']}", f"The usual price of {p['thing'].lower()} is {sign}{p['amount']}.")
+        *((p["thing"], "price", f"{sign}{p['amount']}", f"Usual price, {p['thing'].lower()}: {sign}{p['amount']}.")
           for p in order["prices"]),
         *((i["name"], "role", i["role"], f"{i['name']}: {_sentence(i['role'])}") for i in [*order["institutions"], *order["peoples"]]),
         *((f"technology of {name}", str(n), line, _sentence(line)) for n, line in enumerate(order["technology"], 1)),
@@ -206,7 +227,7 @@ def checks_for(place: dict, found: dict) -> dict:
     sign = order["symbol"]
     return {
         "always": [f"Prices are written with {sign} before the number, as in {sign}40.",
-                   *(f"The usual price of {p['thing'].lower()} is {sign}{p['amount']}." for p in order["prices"][:2])],
+                   *(f"Usual price, {p['thing'].lower()}: {sign}{p['amount']}." for p in order["prices"][:2])],
         "aliases": {person["name"]: [person["name"].split()[-1]] for person in people if len(person["name"].split()) > 1},
         "conditions": [{
             "who": person["name"], "since": person["died"],
@@ -214,9 +235,8 @@ def checks_for(place: dict, found: dict) -> dict:
             "unless": r"\b(named|portrait|statue|remembered|grave|buried|dead|died|late|memory|museum|if|once)\b",
             "law": f"{person['name']} died in {person['died']}.",
         } for person in people if person["died"]],
-        "spelling": [{"write": rf"(\d[\d.,]*)\s?{re.escape(sign)}(?!\s?\d)", "as": sign.replace("\\", "") + r"\1"},
-                     {"write": rf"{re.escape(sign)}\s+(\d)", "as": sign.replace("\\", "") + r"\1"}]
-        if not sign.isalnum() else [],
+        "spelling": [{"write": rf"(\d[\d.,]*)\s?{re.escape(sign)}(?!\s?\d)", "as": sign + r"\1"},
+                     {"write": rf"{re.escape(sign)}\s+(\d)", "as": sign + r"\1"}],
     }
 
 
@@ -224,14 +244,25 @@ def founding_document(place: dict, found: dict, wish: str, looks: dict) -> dict:
     """`genesis` of the new universe, in the shape WEAVER and CANON already read."""
     ground, order, past, wires = (found[stage] for stage in STAGES)
     return {
-        "premise": ground["premise"], "laws": [*ground["nature"], *ground["society"]],
+        "premise": _sentence(ground["premise"]), "laws": [*ground["nature"], *ground["society"]],
         "institutions": order["institutions"], "people": [{"name": p["name"], "role": p["role"]} for p in past["people"]],
-        "history": past["events"], "voice": wires["voice"],
+        "history": past["events"], "voice": wires["voice"].rpartition(".")[0] + ".",
         "style": f"Built on {place['machines']}. Its people are {place['temper']}.",
         "peoples": order["peoples"], "technology": order["technology"], "customs": order["customs"],
-        "government": order["government"], "economy": order["economy"], "land": place["land"],
+        "government": order["government"], "economy": order["economy"], "land": "" if wish else place["land"],
         "wish": wish, "identity": looks, "checks": checks_for(place, found),
     }
+
+
+LIFETIME = 75  # longest time between something a person did and their death, or now
+
+INSPECTOR = ("You check statements about a world against its laws. A statement disagrees only if it cannot be true while "
+             "the laws hold. Anything the laws do not mention agrees.")
+
+
+def ask_inspector(laws: list[str], statements: list[str]) -> str:
+    numbered = "\n".join(f"{n}. {statement}" for n, statement in enumerate(statements))
+    return f"<laws>\n{_list(laws)}\n</laws>\n\n<statements>\n{numbered}\n</statements>"
 
 
 def readings(found: dict, seed: int) -> list[str]:
