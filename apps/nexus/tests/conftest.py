@@ -32,7 +32,7 @@ def archive(database_url):
     archive = Archive(database_url)
     archive.open()
     with archive.pool.connection() as db:
-        db.execute("TRUNCATE universes, model_calls, signals CASCADE")
+        db.execute("TRUNCATE universes, model_calls, signals, multiverse, mysteries CASCADE")
     archive.load_handcrafted()
     yield archive
     archive.close()

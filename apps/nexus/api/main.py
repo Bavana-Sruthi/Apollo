@@ -1,5 +1,6 @@
 """NEXUS: the HTTP surface."""
 import json
+import logging
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -8,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
+from engines.anomaly.engine import Anomaly
 from engines.chronos.engine import Chronos
 from engines.echo.engine import Echo, Nobody
 from engines.genesis.engine import Genesis, Silent
@@ -22,6 +24,8 @@ from services.llm import Model, ModelProblem, create_model
 from services.meaning import meaning
 from services.resources import Keeper
 from services.settings import Settings, settings as default_settings
+
+log = logging.getLogger("uvicorn.error")
 
 STATUS = {"no_credentials": 503, "offline": 503, "model_missing": 503, "out_of_memory": 503, "busy": 503,
           "timeout": 504, "spend_cap": 429}
@@ -59,6 +63,20 @@ class Winding(BaseModel):
     skip: int = Field(0, ge=0, le=3650)  # days to let pass at once
 
 
+class Trace(BaseModel):
+    mystery: int
+    n: int
+
+
+class Conclusion(BaseModel):
+    mystery: int
+    answer: str = Field(max_length=200)
+
+
+class Notes(BaseModel):
+    text: str = Field(max_length=20000)
+
+
 class Letter(BaseModel):
     """Without text, it asks again for an answer that did not come."""
 
@@ -84,10 +102,20 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         app.state.desk = Desk(Weaver(archive, chosen, settings.page_format), settings.visit_wait_seconds,
                               settings.prefetch_pages, settings.prefetch_delay_seconds)
         app.state.chronos = Chronos(archive, chosen, settings.chronos_pace)
-        app.state.genesis = Genesis(archive, chosen, app.state.desk.turn, app.state.chronos.begin)
+        app.state.anomaly = Anomaly(archive, chosen, meaning(), settings.multiverse_seed)
+
+        def found(universe: dict) -> None:
+            """A universe has come into being. It is there whatever becomes of the rest, which can be made up for."""
+            for begin in (app.state.chronos.begin, app.state.anomaly.join):
+                try:
+                    begin(universe)
+                except Exception:
+                    log.exception("%s was found, but not everything about it is as it should be", universe["id"])
+
+        app.state.genesis = Genesis(archive, chosen, app.state.desk.turn, found, app.state.anomaly.is_hidden)
         app.state.genesis.resume()
         app.state.oracle = Oracle(archive, chosen, meaning())
-        app.state.echo = Echo(archive, chosen, meaning())
+        app.state.echo = Echo(archive, chosen, meaning(), app.state.anomaly.beside, app.state.anomaly.also)
         app.state.post = Post(app.state.echo, app.state.desk.turn)
         app.state.keeper = Keeper(app.state.desk, chosen, settings.memory_tight_mb)
         app.state.keeper.start()
@@ -142,8 +170,13 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
 
     @app.post("/signals", status_code=202)
     def seek(search: Search):
+        wish = search.wish
+        if search.universe_id and (hidden := app.state.anomaly.tune(search.universe_id)) and not archive.universe(search.universe_id):
+            answers, wish = hidden
+            if not answers:
+                return JSONResponse({"code": "silent", "message": wish}, 404)
         try:
-            return app.state.genesis.view(app.state.genesis.seek(search.wish, search.universe_id))
+            return app.state.genesis.view(app.state.genesis.seek(wish, search.universe_id))
         except Silent:
             return JSONResponse({"code": "silent", "message": f"Nothing answers at {search.universe_id}."}, 404)
 
@@ -170,6 +203,10 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     def history(universe_id: str):
         return archive.history(known(universe_id)["id"])
 
+    def seen(universe: dict, page: dict) -> dict:
+        """A page as a visitor sees it, which may have something on it that is not part of it."""
+        return {**{key: page[key] for key in PAGE_FIELDS}, "html": app.state.anomaly.lay_over(universe, page["address"], page["html"])}
+
     # A page that is still being written answers 202 with its progress. Ask again to keep
     # waiting. It gets finished and saved even if the reader leaves.
     @app.post("/universes/{universe_id}/visit")
@@ -181,13 +218,61 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
             return JSONResponse({"writing": result}, 202)
         page, discovered = result
         app.state.desk.look_ahead(found, page)
-        return {**{key: page[key] for key in PAGE_FIELDS}, "discovered": discovered, **app.state.chronos.since(found, page)}
+        return {**seen(found, page), "discovered": discovered, **app.state.chronos.since(found, page)}
 
     # The reader seems about to open this. Nothing is promised.
     @app.post("/universes/{universe_id}/expect", status_code=202)
     def expect(universe_id: str, body: Visit):
         app.state.desk.expect(known(universe_id), normalize(body.address),
                               normalize(body.source) if body.source else None)
+
+    # Between universes. Only what a visitor has found is ever told, and nobody has to look for any of it.
+
+    @app.get("/multiverse")
+    def atlas():
+        return app.state.anomaly.atlas()
+
+    @app.get("/multiverse/route")
+    def route(a: str, b: str):
+        return {"way": app.state.anomaly.route(a.upper(), b.upper())}
+
+    # Lets a sealed universe be reached from others. It cannot be sealed again, as others may lie beside it by then.
+    @app.post("/universes/{universe_id}/unseal")
+    def unseal(universe_id: str):
+        app.state.anomaly.join(stored(universe_id))
+        return app.state.anomaly.atlas()
+
+    @app.post("/universes/{universe_id}/listen")
+    def listen(universe_id: str):
+        return {"heard": app.state.anomaly.listen(known(universe_id))}
+
+    @app.get("/journal")
+    def journal():
+        return app.state.anomaly.journal()
+
+    # Something seen on a page or in a search is put into the journal.
+    @app.post("/journal/keep")
+    def keep(body: Trace):
+        row = next((one for one in app.state.anomaly.between.within_reach() if (one["mystery"], one["n"]) == (body.mystery, body.n)), None)
+        if not row or row["channel"] in ("page", "letter") and not archive.page(row["universe_id"], row["host"]):
+            return {"kept": False}
+        return {"kept": app.state.anomaly.keep(known(row["universe_id"]), body.mystery, body.n)}
+
+    @app.post("/journal/conclude")
+    def conclude(body: Conclusion):
+        return {"ink": app.state.anomaly.conclude(body.mystery, body.answer)}
+
+    @app.post("/journal/notes")
+    def notes(body: Notes):
+        return {"notes": app.state.anomaly.between.notes(body.text)}
+
+    # Has the model tell of an artifact, once. The puzzle has no part in it and does not wait for it.
+    @app.post("/journal/{number}/tell")
+    def tell(number: int):
+        if not app.state.anomaly.may_dress(number):
+            return {"told": False}
+        result = app.state.desk.tell(number, lambda: {"told": app.state.anomaly.dress(number)})
+        return JSONResponse({"writing": result}, 202) if "stage" in result else result
 
     # Time. A universe without a clock stands still until somebody winds it.
 
@@ -234,13 +319,15 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
 
     @app.post("/universes/{universe_id}/search")
     def search(universe_id: str, body: Question):
-        return answered(app.state.oracle.search(known(universe_id), body.query))
+        found = known(universe_id)
+        return {**answered(app.state.oracle.search(found, body.query)), "strays": app.state.anomaly.strays(found["id"], body.query)}
 
     @app.post("/universes/{universe_id}/search/further")
     def further(universe_id: str, body: Question):
         found = known(universe_id)
         result = app.state.desk.reach(found, body.query, lambda: app.state.oracle.reach(found, body.query))
-        return JSONResponse({"writing": result}, 202) if "stage" in result else answered(result)
+        return JSONResponse({"writing": result}, 202) if "stage" in result else {
+            **answered(result), "strays": app.state.anomaly.strays(found["id"], body.query)}
 
     @app.get("/universes/{universe_id}/searches")
     def searches(universe_id: str):
@@ -304,14 +391,14 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         result = app.state.desk.rewrite(known(universe_id), normalize(body.address), body.edition)
         if "stage" in result:
             return JSONResponse({"writing": result}, 202)
-        return {key: result[key] for key in PAGE_FIELDS}
+        return seen(known(universe_id), result)
 
     @app.post("/universes/{universe_id}/editions/show")
     def show(universe_id: str, body: Edition):
         page = existing(universe_id, body.address)
         if not archive.show_edition(page["universe_id"], page["id"], body.edition):
             raise HTTPException(404, "There is no such edition")
-        return {key: existing(universe_id, body.address)[key] for key in PAGE_FIELDS}
+        return seen(known(universe_id), existing(universe_id, body.address))
 
     return app
 

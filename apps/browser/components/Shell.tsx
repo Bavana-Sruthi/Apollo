@@ -13,6 +13,7 @@ import {
 import { type Entry, useSession } from "@/stores/session";
 import Chronicle from "./Chronicle";
 import Correspondence from "./Correspondence";
+import Journal from "./Journal";
 import Letters from "./Letters";
 import PageView from "./PageView";
 import Realities, { Sigil } from "./Realities";
@@ -22,7 +23,7 @@ const control =
   "grid h-9 min-w-9 place-items-center border border-ink/50 px-2 hover:bg-ink hover:text-enamel disabled:pointer-events-none disabled:opacity-40";
 
 const nameOf = ({ address, title }: Entry) =>
-  address === "~" ? "Chronicle" : address[0] === "@" ? (title ?? "Correspondence") : address === "?" ? "Oracle" : address[0] === "?" ? `${address.slice(1)}, in Oracle` : (title ?? address);
+  address === "#" ? "Journal" : address === "~" ? "Chronicle" : address[0] === "@" ? (title ?? "Correspondence") : address === "?" ? "Oracle" : address[0] === "?" ? `${address.slice(1)}, in Oracle` : (title ?? address);
 
 const Arrow = ({ flip = false }) => (
   <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden
@@ -69,6 +70,7 @@ export default function Shell({ reality }: { reality: string }) {
   const searching = entry.address[0] === "?";
   const writing = entry.address[0] === "@";
   const chronicle = entry.address === "~";
+  const journal = entry.address === "#";
 
   function navigate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -169,7 +171,7 @@ export default function Shell({ reality }: { reality: string }) {
             key={`${tab.id} ${tab.index} ${entry.address}`}
             name="address"
             aria-label="Address"
-            defaultValue={writing || chronicle ? "" : searching ? entry.address.slice(1) : entry.address}
+            defaultValue={writing || chronicle || journal ? "" : searching ? entry.address.slice(1) : entry.address}
             placeholder="An address, or words to search for"
             list="sites"
             spellCheck={false}
@@ -222,7 +224,7 @@ export default function Shell({ reality }: { reality: string }) {
         <button
           className={control}
           aria-expanded={editions}
-          disabled={searching || writing || chronicle}
+          disabled={searching || writing || chronicle || journal}
           onClick={() => {
             setHistory(null);
             setLetters(false);
@@ -233,6 +235,15 @@ export default function Shell({ reality }: { reality: string }) {
         </button>
         <button className={control} onClick={leave}>
           Leave
+        </button>
+        <button
+          className={control}
+          onClick={() => {
+            setEditions(false);
+            go("#");
+          }}
+        >
+          Journal
         </button>
       </div>
       {note && (
@@ -267,6 +278,21 @@ export default function Shell({ reality }: { reality: string }) {
             detail={detail}
             query={entry.address.slice(1)}
             onHover={setHover}
+          />
+        ) : journal ? (
+          <Journal
+            key={`${tab.id} ${tab.index}`}
+            onVisit={(place, address) => {
+              if (place === reality) go(address ?? detail?.entry_address ?? entry.address);
+              else
+                getReality(place).then(
+                  (other) => {
+                    enter(other.id, other.entry_address);
+                    if (address) useSession.getState().go(address);
+                  },
+                  () => setNote(`Nothing answers at ${place} yet.`),
+                );
+            }}
           />
         ) : chronicle ? (
           <Chronicle key={`${tab.id} ${tab.index}`} reality={reality} detail={detail} time={time} onTime={setTime} />

@@ -12,6 +12,7 @@ from models.drafts import PageDraft, Verdict
 from services.llm import LanguageModel, ModelProblem, create_model
 from services.providers import ollama as ollama_provider
 from services.providers.ollama import describe
+from services.resources import Memory
 from services.settings import Settings
 
 GOOD = '{"conflicts": []}'
@@ -121,9 +122,21 @@ def test_gpu_crash_falls_back_to_the_processor(archive, ollama):
     assert [body["options"].get("num_gpu") for body in ollama.asked] == [99, None, 0]
 
 
+@pytest.mark.parametrize("message", [
+    "llama-server reported out-of-memory during startup: cudaMalloc failed: out of memory\nggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer",
+    "an error was encountered while running the model: CUDA error\nCUDA error: an illegal memory access was encountered",
+    "llama-server process has terminated: exit status 0xc0000409", "model requires more system memory (5.1 GiB) than is available (2.0 GiB)",
+])
+def test_what_ollama_really_says_when_it_does_not_fit(archive, ollama, message):
+    ollama.answers = [(500, {"error": message}), said(GOOD)]
+    ask(local(archive, ollama))
+    assert [body["options"].get("num_gpu") for body in ollama.asked] == [99, None]
+
+
 def test_the_gpu_is_tried_again_after_a_while(archive, ollama, monkeypatch):
-    now = [1000.0]
+    now, room = [1000.0], [9000]
     monkeypatch.setattr(ollama_provider.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(ollama_provider, "read_memory", lambda: Memory(16000, 4000, room[0]))
     ollama.answers = [CRASH, CRASH, said(GOOD), said(GOOD), said(GOOD), CRASH, said(GOOD)]
     model = local(archive, ollama)
     ask(model)
@@ -133,6 +146,32 @@ def test_the_gpu_is_tried_again_after_a_while(archive, ollama, monkeypatch):
     ask(model)
     ask(model)  # and once it does not fit, one step down is enough
     assert [body["options"].get("num_gpu") for body in ollama.asked] == [99, None, 0, 0, 99, 99, None]
+    # While there is no room for it, it is not even tried, however long that lasts.
+    ollama.answers, ollama.asked[:] = [said(GOOD), CRASH, said(GOOD), said(GOOD), said(GOOD)], []
+    now[0], room[0] = now[0] + 9999, 2000
+    ask(model)
+    room[0] = 9000
+    ask(model)  # there seems to be, but it fails, so the next try is further off
+    now[0] += ollama_provider.TRY_AGAIN + 1
+    ask(model)
+    now[0] += ollama_provider.TRY_AGAIN
+    ask(model)
+    assert [body["options"].get("num_gpu") for body in ollama.asked] == [None, 99, None, None, 99]
+
+
+def test_memory_is_only_judged_where_the_model_runs(archive, ollama, monkeypatch):
+    """In Docker, NEXUS sees the memory of its container and not that of the computer Ollama is on."""
+    now = [1000.0]
+    monkeypatch.setattr(ollama_provider.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(ollama_provider, "read_memory", lambda: Memory(4000, 1000, 1000))
+    ollama.answers = [CRASH, *[said(GOOD)] * 3]
+    model = local(archive, ollama)
+    ask(model)
+    now[0] += ollama_provider.TRY_AGAIN + 1
+    ask(model)
+    model.provider.here = False
+    ask(model)
+    assert [body["options"].get("num_gpu") for body in ollama.asked] == [99, None, None, 99]
 
 
 @pytest.mark.parametrize("answers, code", [

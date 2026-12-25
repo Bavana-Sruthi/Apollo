@@ -4,11 +4,12 @@ A browser for internets that do not exist. Each universe has its own laws,
 history and websites. A page is written the first time someone opens its address,
 then saved, so it is the same every time after that.
 
-Built so far (Milestone 05): the portal, the browser shell, one handcrafted universe
-(U-00001, The Dream Economy), and the GENESIS, WEAVER, LOOM, CANON, ORACLE, ECHO, CHRONOS and ARCHIVE engines.
+Built so far (Milestone 06): the portal, the browser shell, one handcrafted universe
+(U-00001, The Dream Economy), and the GENESIS, WEAVER, LOOM, CANON, ORACLE, ECHO, CHRONOS, ANOMALY and ARCHIVE engines.
 
 At the portal you can name a charted reality, tune to an ID nobody has charted
-(`U-20417`), describe a world, or press *Surprise me*. Inside one, type an address, or words to search that universe's internet. Under each page are the people you can write to, and its *Chronicle* says what has happened there.
+(`U-20417`), describe a world, or press *Surprise me*. Inside one, type an address, or words to search that universe's internet. Under each page are the people you can write to, and its *Chronicle* says what has happened there. Now and then
+something on a page does not belong to it. You can touch it, or not.
 
 ## Run it
 
@@ -221,11 +222,38 @@ few days to reach people, some only as hearsay and some not at all. The dead no 
 `CHRONOS_PACE` in `.env` sets how fast new universes start. Measurements and decisions:
 [docs/benchmarks-05.md](docs/benchmarks-05.md).
 
+## What lies between universes
+
+Most universes touch one or two others, and sometimes something is in the wrong one: a line in another hand on a
+page, an extra sheet with a letter, a search result without an address, a signal. ANOMALY
+(`engines/anomaly`) decides what, and keeps it apart from the universes, which know nothing of it. Whatever you touch is
+kept in the *Journal*; the *Atlas* draws only what you have found out. There is no list of tasks, no score and no hint, and
+nothing is lost by ignoring all of it.
+
+1. **The multiverse is a graph.** When a universe is found, its seed decides what it touches among those already there,
+   and whether that brings a mystery. The same universes in the same order always give the same graph.
+2. **The truth comes first.** Who is one person in two universes, whose hands an object went through, and the five figures
+   of a reality that does not answer. Then the fewest statements that leave only that truth. Then where each
+   is found, so that one leads to the next.
+3. **It is proven before anybody hears of it.** A check walks the whole way knowing only what it has read. A
+   mystery with a clue out of reach, two answers, or a clue too many is thrown away.
+4. **The words of a clue are the logic**, put into sentences without a model. The model is only asked to describe the
+   object, once, is told nothing else, and is refused if it says anything that could be taken for a clue.
+5. **Universes stay apart.** What does not belong is laid over a page or beside a letter when it is shown. It is never in
+   the page, the search index, canon or a prompt. One thing gets through: once you have found out that two
+   people are the same, each has dreamt of the other's name.
+6. **A hidden reality** cannot be guessed or come across by chance. Tune to it once its figures can be worked out, and
+   GENESIS finds it.
+
+**Universes from before ANOMALY, the Dream Economy among them, are sealed.** *Let it be reached*, in the Atlas, opens
+one, for good. `MULTIVERSE_SEED` in `.env` fixes what the multiverse grows from. Measurements and decisions:
+[docs/benchmarks-06.md](docs/benchmarks-06.md).
+
 ## Universes
 
 Each universe has its own time, sites, pages, editions, facts, visits, searches, people, letters and events. They share
 a database, where every row belongs to one universe and foreign keys refuse any link
-between two.
+between two. What concerns more than one of them is in tables of its own, which only `services/between.py` touches.
 
 Authored universes live in `universes/handcrafted/*.yaml` and are loaded once, when
 NEXUS first sees their ID. Later edits to the file do not change a universe that
@@ -240,9 +268,11 @@ Universes are stored in the `elsewhere_archive` Docker volume.
 ```sh
 cd apps/nexus && uv run pytest       # engines; uses its own database
 cd apps/nexus && uv run pytest -m live   # asks the real Ollama one question
-cd apps/browser && npm run e2e       # visits, restarts everything, compares
+cd apps/browser && npm run e2e       # visits, restarts everything, compares; solves a mystery
 cd apps/browser && npm run offline   # real model, no internet; see e2e/offline.mjs
 cd apps/nexus && uv run python -m benchmarks.sealed   # real model, NEXUS cut off from the internet
 ```
+
+To run parts of the engine tests at the same time, give each its own `TEST_SLOT`, which is its own database.
 
 Only `live`, `offline` and `sealed` call a model. Benchmarks are in `apps/nexus/benchmarks`. The browser test restarts the Postgres container.

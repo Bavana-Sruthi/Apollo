@@ -5,6 +5,7 @@ import {
   expectVisit,
   type Finding,
   getSearches,
+  keep,
   NexusError,
   type RealityDetail,
   type SearchAnswer,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/nexus";
 import { useSession } from "@/stores/session";
 import { Sigil } from "./Realities";
+import Trace from "./Trace";
 
 /** Realities written by hand have no colours of their own. */
 const PLAIN = ["#ece7d6", "#241d2b", "#7a2436", "#b9ad8c", "#ddd6bf"] as const;
@@ -41,6 +43,7 @@ export default function SearchView({
   const [past, setPast] = useState<SearchEntry[] | null>(null);
   const [further, setFurther] = useState(false);
   const [problem, setProblem] = useState("");
+  const [kept, setKept] = useState<number[]>([]);
   const current = useRef(true);
   const progress = useProgress((all) => all[`${reality} ?${query}`]);
   const [ground, ink, accent, , panel] = detail?.identity?.palettes[0] ?? PLAIN;
@@ -174,6 +177,17 @@ export default function SearchView({
                 ))}
               </p>
             )}
+            {answer.strays?.map((stray) => (
+              <section key={stray.n} aria-label="No address" className={`mt-7 ${kept.includes(stray.n) ? "opacity-60" : "faint"}`}>
+                <p className="mb-1 font-dial text-[0.7rem]">No address. It was not here a moment ago.</p>
+                <Trace sigil={stray.sigil} text={stray.text}>
+                  <button className="mt-1 underline underline-offset-4" style={{ color: accent }} disabled={kept.includes(stray.n)}
+                    onClick={() => keep(stray).then(() => setKept([...kept, stray.n]), () => {})}>
+                    {kept.includes(stray.n) ? "It is in your journal now" : "Keep it"}
+                  </button>
+                </Trace>
+              </section>
+            ))}
             <ol className="mt-7 space-y-7" aria-label="Results">
               {shown.map((finding) => (
                 <Result key={finding.address} reality={reality} finding={finding} accent={accent} onHover={onHover} />

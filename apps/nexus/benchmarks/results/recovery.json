@@ -1,0 +1,80 @@
+[
+ {
+  "what": "as usual",
+  "seconds": 10.5,
+  "problem": "",
+  "next_time": {
+   "num_gpu": 99
+  },
+  "model_is": "100% on the GPU",
+  "reservable_mb": 535
+ },
+ {
+  "what": "its process ends while it answers",
+  "seconds": 0.9,
+  "problem": "out_of_memory: Ollama could not run qwen3:4b. This is usually a lack of memory.",
+  "next_time": {},
+  "model_is": "100% on the GPU",
+  "reservable_mb": 4581
+ },
+ {
+  "what": "and again",
+  "seconds": 9.4,
+  "problem": "out_of_memory: Ollama could not run qwen3:4b. This is usually a lack of memory.",
+  "next_time": {
+   "num_gpu": 0
+  },
+  "model_is": "66% on the GPU",
+  "reservable_mb": 4567
+ },
+ {
+  "what": "a third time",
+  "seconds": 9.5,
+  "problem": "out_of_memory: Ollama could not run qwen3:4b. This is usually a lack of memory.",
+  "next_time": {
+   "num_gpu": 0
+  },
+  "model_is": "0% on the GPU",
+  "reservable_mb": 4494
+ },
+ {
+  "what": "straight afterwards",
+  "seconds": 20.6,
+  "problem": "",
+  "next_time": {
+   "num_gpu": 0
+  },
+  "model_is": "0% on the GPU",
+  "reservable_mb": 1250
+ },
+ {
+  "what": "still before it is time",
+  "seconds": 18.4,
+  "problem": "",
+  "next_time": {
+   "num_gpu": 0
+  },
+  "model_is": "0% on the GPU",
+  "reservable_mb": 1329
+ },
+ {
+  "what": "when it is time to try again",
+  "seconds": 9.7,
+  "problem": "",
+  "next_time": {
+   "num_gpu": 99
+  },
+  "model_is": "100% on the GPU",
+  "reservable_mb": 511
+ },
+ {
+  "what": "and from then on",
+  "seconds": 3.1,
+  "problem": "",
+  "next_time": {
+   "num_gpu": 99
+  },
+  "model_is": "100% on the GPU",
+  "reservable_mb": 483
+ }
+]

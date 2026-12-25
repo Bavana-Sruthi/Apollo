@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { expectVisit, NexusError, visit, type WebPage, writeEdition } from "@/lib/nexus";
+import { expectVisit, keep, NexusError, visit, type WebPage, writeEdition } from "@/lib/nexus";
 import { type Entry, useSession } from "@/stores/session";
 import Editions from "./Editions";
 import People from "./People";
@@ -50,6 +50,7 @@ export default function PageView({
   const [attempt, setAttempt] = useState(0);
   const [rewriting, setRewriting] = useState(false);
   const [failure, setFailure] = useState("");
+  const [kept, setKept] = useState(false);
   const { address, source } = entry;
 
   useEffect(() => {
@@ -127,6 +128,16 @@ export default function PageView({
       if (!link) return;
       event.preventDefault();
       const href = link.getAttribute("href")!;
+      const stray = /^anomaly:(\d+)\.(\d+)$/.exec(href);
+      if (stray) {
+        // It stays on the page, only fainter.
+        keep({ mystery: Number(stray[1]), n: Number(stray[2]) }).then(() => {
+          setKept(true);
+          const trace = link.closest<HTMLElement>(".stray");
+          if (trace) Object.assign(trace.style, { animation: "none", opacity: "0.5" });
+        }, () => {});
+        return;
+      }
       if (href.startsWith("#")) {
         inside.getElementById(href.slice(1))?.scrollIntoView();
       } else if (href.startsWith(SCHEME)) {
@@ -160,6 +171,14 @@ export default function PageView({
         className="block min-h-0 w-full flex-1 border-0 bg-white"
         onLoad={(event) => wire(event.currentTarget)}
       />
+      {kept && (
+        <p role="status" className="shrink-0 border-t border-ink/40 bg-enamel px-3 py-2 font-engraved text-lg italic">
+          It is in your journal now.{" "}
+          <button className="underline underline-offset-4 hover:text-signal-ink" onClick={() => go("#")}>
+            Look at it
+          </button>
+        </p>
+      )}
       {!!page.since?.length && (
         <section aria-label="Out of date" className="flex shrink-0 flex-wrap items-center gap-x-4 border-t border-ink/40 bg-enamel px-3 py-2">
           <p className="min-w-0 flex-1 truncate" title={page.since.join(" ")}>

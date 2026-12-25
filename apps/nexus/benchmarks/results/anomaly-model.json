@@ -1,0 +1,98 @@
+{
+ "artifacts": 6,
+ "told": 5,
+ "answers": 10,
+ "median_s": 1.3,
+ "log": [
+  {
+   "thing": "key",
+   "attempt": 1,
+   "seconds": 7.2,
+   "refused": "",
+   "title": "Unfit Key",
+   "account": "It hangs in the corner, cold and silent. The room feels thinner around it, as if the air has been pulled inward.",
+   "whisper": "I tried to turn it in the lock, but it wouldn\u2019t move."
+  },
+  {
+   "thing": "teacup",
+   "attempt": 1,
+   "seconds": 1.4,
+   "refused": "it says 'between'",
+   "title": "The cup that holds the space between",
+   "account": "It sits on the windowsill, a perfect circle of ceramic and light. The air around it feels slightly thinner, as if the room is holding its breath.",
+   "whisper": "It\u2019s not empty, but it\u2019s not full either."
+  },
+  {
+   "thing": "teacup",
+   "attempt": 2,
+   "seconds": 1.5,
+   "refused": "it says 'half'",
+   "title": "The Unfailing Cup",
+   "account": "It sits on the windowsill, half-full of liquid that never quite drains. The room feels heavier with each passing hour, as if the cup holds a weight it was never meant to.",
+   "whisper": "It\u2019s too full, but it\u2019s not overflowing."
+  },
+  {
+   "thing": "teacup",
+   "attempt": 3,
+   "seconds": 1.3,
+   "refused": "",
+   "title": "The Full Cup",
+   "account": "It sits on the counter, a perfect circle of ceramic that holds the echo of light. The room feels heavier with each passing moment, as if the cup is breathing.",
+   "whisper": "It\u2019s always full, but never quite empty."
+  },
+  {
+   "thing": "photograph",
+   "attempt": 1,
+   "seconds": 1.1,
+   "refused": "",
+   "title": "Empty Chair",
+   "account": "It sits at the edge of the room, a flat, silent shape. The air feels thinner where it rests.",
+   "whisper": "I think it\u2019s waiting."
+  },
+  {
+   "thing": "hinge",
+   "attempt": 1,
+   "seconds": 1.2,
+   "refused": "",
+   "title": "Hinge Without a Door",
+   "account": "It hangs in the air, a thin line of metal without a handle. The room feels heavier with it, as if breathing through a crack.",
+   "whisper": "This is not a door."
+  },
+  {
+   "thing": "lens",
+   "attempt": 1,
+   "seconds": 1.2,
+   "refused": "it says 'before'",
+   "title": "Past View",
+   "account": "It shows the room as it was a minute before you entered. The air feels thinner with each glance, like time is breathing slower.",
+   "whisper": "This is how I see the room now."
+  },
+  {
+   "thing": "lens",
+   "attempt": 2,
+   "seconds": 1.3,
+   "refused": "it says 'before'",
+   "title": "Past Through Glass",
+   "account": "It shows the room as it was a minute before this moment, the image soft and slightly blurred. The air feels heavier with the weight of time that has just been seen.",
+   "whisper": "I don't want to see it again."
+  },
+  {
+   "thing": "lens",
+   "attempt": 3,
+   "seconds": 1.3,
+   "refused": "it says 'before'",
+   "title": "Past-Focus Lens",
+   "account": "It shows the room as it was a minute before this moment. The air feels colder when it\u2019s active, as if time itself has paused just enough to linger.",
+   "whisper": "I should have left it behind."
+  },
+  {
+   "thing": "whistle",
+   "attempt": 1,
+   "seconds": 1.4,
+   "refused": "",
+   "title": "Whistle of Unheeded Air",
+   "account": "It hangs in the corner, a small silver disc with a single, unbroken ring. The air around it feels thinner, as if the room holds its breath just a little too long.",
+   "whisper": "It doesn\u2019t belong here."
+  }
+ ]
+}

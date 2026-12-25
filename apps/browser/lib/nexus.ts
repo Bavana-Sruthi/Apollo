@@ -89,6 +89,7 @@ export type SearchAnswer = {
   indexing: boolean;
   /** Whether to look further out: by itself, if asked to, not again, or not at all. */
   reach: "now" | "offer" | "done" | "never";
+  strays: Stray[];
 };
 
 export type SearchEntry = {
@@ -128,6 +129,8 @@ export type Message = {
   text: string;
   signed: string;
   created_at: string;
+  /** Something that came with it and was not written by them. */
+  aside: Stray | null;
 };
 
 export type Domain = "economy" | "politics" | "culture" | "technology" | "environment";
@@ -165,6 +168,32 @@ export type Chronicle = {
   /** Whether something nobody foresaw may be listened for: by itself, if asked to, or not now. */
   further: "now" | "offer" | "never";
 };
+
+/** Something that is not from where it was found. */
+export type Stray = { mystery: number; n: number; text: string; kept: boolean; sigil: string };
+
+export type Atlas = {
+  /** Realities that can be reached from others. The rest are sealed. */
+  open: string[];
+  connections: { a: string; b: string; kind: "touch" | "double" | "artifact" | "parallel" | "origin"; said: string }[];
+  /** Realities something can be heard from that is not of them. */
+  signals: string[];
+};
+
+export type Thread = {
+  number: number;
+  title: string;
+  account: string;
+  whisper: string;
+  told: boolean;
+  artifact: string;
+  sigil: string;
+  found: { n: number; stage: number; universe_id: string; channel: "page" | "letter" | "search" | "signal"; host: string | null; found_on: number | null; text: string }[];
+  stages: { n: number; kind: string; question: string; options: string[]; lists: string[][]; answer: string | null; begun: boolean; leads: string[] }[];
+  opened: string | null;
+};
+
+export type Journal = { threads: Thread[]; notes: string };
 
 export class NexusError extends Error {
   constructor(
@@ -306,6 +335,28 @@ export const getChronicle = (id: string, domain?: Domain, before?: number) =>
 export const imagineFurther = (id: string) =>
   untilWritten<{ found: boolean }>(id, "~", `/universes/${id}/chronicle/further`, {}).finally(() =>
     useProgress.setState({ [`${id} ~`]: undefined }),
+  );
+
+export const getAtlas = () => call<Atlas>("/multiverse");
+
+export const getRoute = (a: string, b: string) => call<{ way: string[] | null }>(`/multiverse/route?a=${a}&b=${b}`);
+
+export const unseal = (id: string) => call<Atlas>(`/universes/${id}/unseal`, {});
+
+export const listen = (id: string) => call<{ heard: Stray | null }>(`/universes/${id}/listen`, {});
+
+export const getJournal = () => call<Journal>("/journal");
+
+export const keep = ({ mystery, n }: Pick<Stray, "mystery" | "n">) => call<{ kept: boolean }>("/journal/keep", { mystery, n });
+
+export const conclude = (mystery: number, answer: string) =>
+  call<{ ink: "holds" | "fades" | "early" }>("/journal/conclude", { mystery, answer });
+
+export const keepNotes = (text: string) => call<{ notes: string }>("/journal/notes", { text });
+
+export const tell = (mystery: number) =>
+  untilWritten<{ told: boolean }>("", `mystery ${mystery}`, `/journal/${mystery}/tell`, {}).finally(() =>
+    useProgress.setState({ [` mystery ${mystery}`]: undefined }),
   );
 
 export const getPeople = (id: string, address: string) =>

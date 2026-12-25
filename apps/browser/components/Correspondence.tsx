@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, Fragment, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import {
   getCorrespondence,
   type Inhabitant,
@@ -11,6 +11,7 @@ import {
   write,
 } from "@/lib/nexus";
 import { useSession } from "@/stores/session";
+import Trace from "./Trace";
 
 const PLAIN = ["#ece7d6", "#241d2b", "#7a2436", "#b9ad8c", "#ddd6bf"] as const;
 
@@ -140,7 +141,7 @@ export default function Correspondence({
   const face = chat ? "font-dial text-sm leading-relaxed" : "text-xl leading-relaxed";
   const waiting = messages.at(-1)?.from_visitor && coming === null;
 
-  const sheet = (message: Pick<Message, "from_visitor" | "text" | "signed"> & { created_at?: string }, n: number) => {
+  const sheet = (message: Pick<Message, "from_visitor" | "text" | "signed"> & { aside?: Message["aside"] }, n: number) => {
     const mine = message.from_visitor;
     const who = mine ? message.signed || "You" : person.name;
     if (chat)
@@ -185,7 +186,17 @@ export default function Correspondence({
         </header>
 
         <ol className={`mt-7 ${chat ? "space-y-4" : "space-y-6"}`} aria-label="Correspondence" aria-live="polite">
-          {messages.map(sheet)}
+          {messages.map((message, n) => (
+            <Fragment key={message.id}>
+              {sheet(message, n)}
+              {message.aside && (
+                <li className="ml-6 max-w-[60ch]" aria-label="Something else was in the envelope">
+                  <p className="mb-1 font-dial text-[0.7rem]">Something else came with it. {person.name} did not write this.</p>
+                  <Trace sigil={message.aside.sigil} text={message.aside.text} />
+                </li>
+              )}
+            </Fragment>
+          ))}
           {!!coming && sheet({ from_visitor: false, text: coming, signed: "" }, messages.length)}
         </ol>
         {!messages.length && coming === null && <p className="text-lg italic">{words.empty}</p>}

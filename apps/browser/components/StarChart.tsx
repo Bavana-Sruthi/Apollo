@@ -1,4 +1,4 @@
-import type { Reality, Signal } from "@/lib/nexus";
+import type { Atlas, Reality, Signal } from "@/lib/nexus";
 
 /** Small seeded generator: the same sky every time. */
 function sequence(seed: number) {
@@ -66,11 +66,20 @@ export default function StarChart({
   realities,
   chosen,
   signal,
+  atlas,
+  way,
+  inspecting = false,
   onChoose,
 }: {
   realities: Reality[];
   chosen?: string;
   signal?: Signal | null;
+  /** What has been found out about how the realities hang together. */
+  atlas?: Atlas | null;
+  /** A route to show, from one reality to the next. */
+  way?: string[];
+  /** Whether choosing a reality looks at it instead of opening it. */
+  inspecting?: boolean;
   onChoose: (reality: Reality) => void;
 }) {
   const places = spread(realities.map(({ id }) => id));
@@ -78,6 +87,21 @@ export default function StarChart({
   const target =
     signal?.state === "seeking" ? positionOf(signal.universe_id) : null;
   const locked = signal ? signal.done.length / signal.stages.length : 0;
+  /** Bent towards the middle, so that two lines never lie on top of each other. */
+  const thread = (a: string, b: string, bend = 0.25) => {
+    const from = places.get(a);
+    const to = places.get(b);
+    if (!from || !to) return "";
+    const x = (from.x + to.x) / 2 + (500 - (from.x + to.x) / 2) * bend;
+    const y = (from.y + to.y) / 2 + (500 - (from.y + to.y) / 2) * bend;
+    return `M${from.x} ${from.y}Q${x} ${y} ${to.x} ${to.y}`;
+  };
+  const strands = new Map<string, { a: string; b: string; kinds: Set<string> }>();
+  for (const { a, b, kind } of atlas?.connections ?? []) {
+    const strand = strands.get(`${a} ${b}`) ?? { a, b, kinds: new Set<string>() };
+    strand.kinds.add(kind);
+    strands.set(`${a} ${b}`, strand);
+  }
   return (
     <svg
       viewBox="0 0 1000 1000"
@@ -123,14 +147,28 @@ export default function StarChart({
           here
         </text>
       </g>
+      <g aria-hidden>
+        {[...strands.values()].map(({ a, b, kinds }) => (
+          <g key={`${a} ${b}`}>
+            <path d={thread(a, b)} strokeWidth="1.5" strokeDasharray={kinds.has("origin") ? undefined : "1 6"} strokeLinecap="round" />
+            {(kinds.has("double") || kinds.has("artifact")) && (
+              <path d={thread(a, b, 0.42)} stroke="var(--color-signal)" strokeWidth={kinds.has("double") ? 2.5 : 1.2} />
+            )}
+          </g>
+        ))}
+        {way?.slice(1).map((next, n) => (
+          <path key={next} d={thread(way[n], next)} stroke="var(--color-signal)" strokeWidth="5" />
+        ))}
+      </g>
       {realities.map((reality) => {
         const { x, y } = places.get(reality.id)!;
+        const sealed = !!atlas && !atlas.open.includes(reality.id);
         return (
           <g
             key={reality.id}
             role="button"
             tabIndex={0}
-            aria-label={`Open ${reality.name}, ${reality.id}`}
+            aria-label={`${inspecting ? "Look at" : "Open"} ${reality.name}, ${reality.id}`}
             className="group cursor-pointer outline-none"
             transform={`translate(${x} ${y})`}
             onClick={() => onChoose(reality)}
@@ -146,8 +184,12 @@ export default function StarChart({
               r="30"
               stroke="var(--color-signal)"
               strokeWidth={chosen === reality.id ? 5 : 1.5}
+              strokeDasharray={inspecting && sealed ? "5 6" : undefined}
               className="group-hover:stroke-[4] group-focus-visible:stroke-[4]"
             />
+            {atlas?.signals.includes(reality.id) && (
+              <circle className="faint" r="41" stroke="var(--color-signal)" strokeWidth="3" strokeDasharray="1 9" strokeLinecap="round" />
+            )}
             {reality.identity ? (
               <path
                 d={reality.identity.sigil}

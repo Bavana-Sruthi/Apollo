@@ -90,8 +90,11 @@ def _bare(name: str) -> str:
 
 
 class Echo:
-    def __init__(self, archive: Archive, model: Model, meaning):
-        self.archive, self.model, self.meaning = archive, model, meaning
+    def __init__(self, archive: Archive, model: Model, meaning, beside: Callable[[dict, dict, str], dict | None] = lambda *_: None,
+                 also: Callable[[str, str], str | None] = lambda *_: None):
+        """`beside` says what comes with an answer that whoever answers did not write, and `also` who somebody is
+        elsewhere. Both know of more than one universe, which nothing in here does."""
+        self.archive, self.model, self.meaning, self.beside, self.also = archive, model, meaning, beside, also
 
     # Who can be written to
 
@@ -209,7 +212,8 @@ class Echo:
                 prompt += f"\n\nYou have written this before, so write something else, and answer what was asked: {stale}"
         else:
             raise ModelProblem("bad_answer", "The answer could not be made out.")
-        return self.archive.add_message(universe_id, person_id, False, text, person["name"])
+        aside = self.beside(universe, person, messages[-1]["text"])  # kept apart, so that nobody there ever reads it
+        return self.archive.add_message(universe_id, person_id, False, text, person["name"], aside)
 
     @staticmethod
     def _site(person: dict) -> dict:
@@ -229,7 +233,7 @@ class Echo:
                 pages.append({"title": row["title"], "text": self._passage(body(row["html"]), asked)})
         lately = self._lately(universe, person, asked)
         return prompts.reply(universe, person, known, blank and not pages and not lately, self.archive.ties(universe_id, person["id"]), close, pages,
-                             messages[-RECENT - 1:], lately)
+                             messages[-RECENT - 1:], lately, self.also(universe_id, person["name"]))
 
     def _lately(self, universe: dict, person: dict, asked: str) -> list[dict]:
         """What they have lived through that bears on a message, and what is on everybody's mind. News takes
