@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     # Where the interface runs during development. Otherwise NEXUS serves it itself, from `interface`.
     browser_origin: str = "http://localhost:3000"
     interface: Path = ROOT / "apps" / "browser" / "out"
+    # Where backups go.
+    backups: Path = ROOT / "backups"
     # Other names NEXUS answers to, such as that of a container. As JSON: ["nexus"]
     also_known_as: list[str] = []
     # Test runs only: writes placeholder pages without calling a model.

@@ -1,7 +1,8 @@
 """ARCHIVE: the database. Saved pages are the truth; nothing regenerates them."""
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from decimal import Decimal
+from pathlib import Path
 
 import psycopg
 import yaml
@@ -20,33 +21,64 @@ def _vector(values: Sequence[float] | None) -> str | None:
 class Archive:
     def __init__(self, url: str):
         self.url = url
-        # The check replaces connections that died with a restarted database.
-        self.pool = ConnectionPool(url, kwargs={"row_factory": dict_row}, open=False, max_size=10,
-                                   check=ConnectionPool.check_connection)
+        self.pool = self._pool()
 
-    def open(self) -> None:
+    def _pool(self) -> ConnectionPool:
+        # The check replaces connections that died with a restarted database.
+        return ConnectionPool(self.url, kwargs={"row_factory": dict_row}, open=False, max_size=10, check=ConnectionPool.check_connection)
+
+    def open(self, before_change: Callable[[], object] | None = None) -> None:
+        """`before_change` is called if the tables of an archive that is in use are about to change."""
         self.pool.open(wait=True, timeout=15)
+        if before_change and self.behind():
+            before_change()
         self.migrate()
         self.load_handcrafted()
 
     def close(self) -> None:
         self.pool.close()
 
+    def reopen(self) -> None:
+        """After the database has been replaced by another of the same name."""
+        self.pool = self._pool()
+        self.open()
+
     # Setup
 
-    def migrate(self) -> None:
+    @staticmethod
+    def known_migrations() -> list[str]:
+        return sorted(path.name for path in (ROOT / "database" / "migrations").glob("*.sql"))
+
+    @staticmethod
+    def handcrafted() -> list[Path]:
+        return sorted((ROOT / "universes" / "handcrafted").glob("*.yaml"))
+
+    def _done(self, db) -> set[str]:
+        there = db.execute("SELECT to_regclass('schema_migrations') AS t").fetchone()["t"]
+        return {row["name"] for row in db.execute("SELECT name FROM schema_migrations")} if there else set()
+
+    def behind(self) -> bool:
+        """Whether this archive was in use before some of the migrations there are now."""
+        with self.pool.connection() as db:
+            done = self._done(db)
+        return bool(done) and bool(set(self.known_migrations()) - done)
+
+    def migrate(self, only: set[str] | None = None) -> None:
+        """All that are missing, or none of them. An archive a newer version has changed is not opened."""
         with self.pool.connection() as db:
             db.execute("SELECT pg_advisory_xact_lock(727)")
             db.execute("CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY)")
-            done = {row["name"] for row in db.execute("SELECT name FROM schema_migrations")}
-            for path in sorted((ROOT / "database" / "migrations").glob("*.sql")):
-                if path.name not in done:
-                    db.execute(path.read_text(encoding="utf-8"))
-                    db.execute("INSERT INTO schema_migrations VALUES (%s)", (path.name,))
+            done = self._done(db)
+            if newer := done - set(self.known_migrations()):
+                raise RuntimeError(f"A newer version of ELSEWHERE has used this archive ({sorted(newer)[-1]}). Use that one, or restore a backup.")
+            for name in self.known_migrations():
+                if name not in done and (only is None or name in only):
+                    db.execute((ROOT / "database" / "migrations" / name).read_text(encoding="utf-8"))
+                    db.execute("INSERT INTO schema_migrations VALUES (%s)", (name,))
 
     def load_handcrafted(self) -> None:
         """Adds authored universes once. An existing universe is never rewritten."""
-        for path in sorted((ROOT / "universes" / "handcrafted").glob("*.yaml")):
+        for path in self.handcrafted():
             world = yaml.safe_load(path.read_text(encoding="utf-8"))
             facts, sites = world.pop("facts"), world.pop("sites")
             columns = ("id", "name", "tagline", "year", "seed", "stability", "entry_address")

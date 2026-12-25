@@ -221,6 +221,11 @@ def founding_facts(place: dict, found: dict) -> list[tuple[str, str, str, str]]:
     return kept
 
 
+# What the dead do not do, unless it is said of them that they are dead. Files from elsewhere may hold no other patterns than these.
+CANNOT = r"\b(is|says|said|told|writes|works|lives|teaches|runs|still|today|will|tomorrow|next)\b"
+UNLESS = r"\b(named|portrait|statue|remembered|grave|buried|dead|died|late|memory|museum|if|once)\b"
+
+
 def checks_for(place: dict, found: dict) -> dict:
     """What CANON can hold pages to without a model. The same format as universes/canon."""
     order, people = found["order"], found["past"]["people"]
@@ -231,8 +236,7 @@ def checks_for(place: dict, found: dict) -> dict:
         "aliases": {person["name"]: [person["name"].split()[-1]] for person in people if len(person["name"].split()) > 1},
         "conditions": [{
             "who": person["name"], "since": person["died"],
-            "cannot": r"\b(is|says|said|told|writes|works|lives|teaches|runs|still|today|will|tomorrow|next)\b",
-            "unless": r"\b(named|portrait|statue|remembered|grave|buried|dead|died|late|memory|museum|if|once)\b",
+            "cannot": CANNOT, "unless": UNLESS,
             "law": f"{person['name']} died in {person['died']}.",
         } for person in people if person["died"]],
         "spelling": [{"write": rf"(\d[\d.,]*)\s?{re.escape(sign)}(?!\s?\d)", "as": sign + r"\1"},
