@@ -7,12 +7,14 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from engines.genesis.engine import Genesis, Silent
+from engines.oracle.engine import Oracle
 from engines.weaver.desk import Desk
 from engines.weaver.engine import Weaver
 from services.address import BadAddress, normalize
 from services.archive import Archive
 from services.fake_model import FakeModel
 from services.llm import Model, ModelProblem, create_model
+from services.meaning import meaning
 from services.resources import Keeper
 from services.settings import Settings, settings as default_settings
 
@@ -31,6 +33,10 @@ class Visit(BaseModel):
 class Edition(BaseModel):
     address: str
     edition: int  # to replace, or to show
+
+
+class Question(BaseModel):
+    query: str = Field(min_length=1, max_length=200, pattern=r"\S")
 
 
 class Search(BaseModel):
@@ -52,6 +58,7 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
                               settings.prefetch_pages, settings.prefetch_delay_seconds)
         app.state.genesis = Genesis(archive, chosen, app.state.desk.turn)
         app.state.genesis.resume()
+        app.state.oracle = Oracle(archive, chosen, meaning())
         app.state.keeper = Keeper(app.state.desk, chosen, settings.memory_tight_mb)
         app.state.keeper.start()
         yield
@@ -146,6 +153,30 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     def expect(universe_id: str, body: Visit):
         app.state.desk.expect(known(universe_id), normalize(body.address),
                               normalize(body.source) if body.source else None)
+
+    # Searching. The first answer never waits for a model. `reach` says whether ORACLE should look
+    # further by itself ("now"), only if the reader wants it to ("offer"), or not again ("done").
+
+    def answered(result: dict) -> dict:
+        keeper = app.state.keeper
+        handy = keeper.level == "calm" or (keeper.level == "tight" and keeper.loaded)
+        reach = ("never" if not result.pop("can_reach") else "done" if result["reached"] else
+                 "now" if result["thin"] and handy else "offer")
+        return {**{key: result[key] for key in ("query", "also", "results", "seconds", "indexing")}, "reach": reach}
+
+    @app.post("/universes/{universe_id}/search")
+    def search(universe_id: str, body: Question):
+        return answered(app.state.oracle.search(known(universe_id), body.query))
+
+    @app.post("/universes/{universe_id}/search/further")
+    def further(universe_id: str, body: Question):
+        found = known(universe_id)
+        result = app.state.desk.reach(found, body.query, lambda: app.state.oracle.reach(found, body.query))
+        return JSONResponse({"writing": result}, 202) if "stage" in result else answered(result)
+
+    @app.get("/universes/{universe_id}/searches")
+    def searches(universe_id: str):
+        return archive.searches(known(universe_id)["id"])
 
     def existing(universe_id: str, address: str) -> dict:
         page = archive.page(known(universe_id)["id"], normalize(address))

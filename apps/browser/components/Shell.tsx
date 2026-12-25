@@ -7,12 +7,16 @@ import {
   type HistoryEntry,
   type RealityDetail,
 } from "@/lib/nexus";
-import { useSession } from "@/stores/session";
+import { type Entry, useSession } from "@/stores/session";
 import PageView from "./PageView";
 import Realities, { Sigil } from "./Realities";
+import SearchView from "./SearchView";
 
 const control =
   "grid h-9 min-w-9 place-items-center border border-ink/50 px-2 hover:bg-ink hover:text-enamel disabled:pointer-events-none disabled:opacity-40";
+
+const nameOf = ({ address, title }: Entry) =>
+  address === "?" ? "Oracle" : address[0] === "?" ? `${address.slice(1)}, in Oracle` : (title ?? address);
 
 const Arrow = ({ flip = false }) => (
   <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden
@@ -38,22 +42,19 @@ export default function Shell({ reality }: { reality: string }) {
 
   const tab = session.tabs.find(({ id }) => id === session.active)!;
   const entry = tab.entries[tab.index];
+  const searching = entry.address[0] === "?";
 
   function navigate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const asked = String(new FormData(event.currentTarget).get("address"))
-      .trim()
+    const typed = String(new FormData(event.currentTarget).get("address")).trim();
+    const asked = typed
       .toLowerCase()
       .replace(/^[a-z]+:\/\//, "")
       .replace(/\/+$/, "");
-    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(asked)) {
-      setNote("");
-      go(asked);
-    } else {
-      setNote(
-        "That is not an address. Search is not built yet, so try something like dreambank.uni.",
-      );
-    }
+    setNote("");
+    setEditions(false);
+    // Whatever is not an address is something to search for.
+    go(/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(asked) ? asked : `?${typed.slice(0, 200)}`);
   }
 
   async function toggleHistory() {
@@ -87,15 +88,15 @@ export default function Shell({ reality }: { reality: string }) {
               <button
                 className="min-w-0 flex-1 truncate px-3 py-2.5 text-left"
                 aria-current={active ? "page" : undefined}
-                title={at.title ?? at.address}
+                title={nameOf(at)}
                 onClick={() => selectTab(each.id)}
               >
-                {at.title ?? at.address}
+                {nameOf(at)}
               </button>
               {session.tabs.length > 1 && (
                 <button
                   className="px-2.5 py-2.5 hover:text-signal-ink"
-                  aria-label={`Close ${at.title ?? at.address}`}
+                  aria-label={`Close ${nameOf(at)}`}
                   onClick={() => closeTab(each.id)}
                 >
                   ×
@@ -141,7 +142,8 @@ export default function Shell({ reality }: { reality: string }) {
             key={`${tab.id} ${tab.index} ${entry.address}`}
             name="address"
             aria-label="Address"
-            defaultValue={entry.address}
+            defaultValue={searching ? entry.address.slice(1) : entry.address}
+            placeholder="An address, or words to search for"
             list="sites"
             spellCheck={false}
             autoCapitalize="none"
@@ -157,12 +159,22 @@ export default function Shell({ reality }: { reality: string }) {
             ))}
           </datalist>
         </form>
+        <button
+          className={control}
+          onClick={() => {
+            setEditions(false);
+            go("?");
+          }}
+        >
+          Search
+        </button>
         <button className={control} aria-expanded={!!history} onClick={toggleHistory}>
           History
         </button>
         <button
           className={control}
           aria-expanded={editions}
+          disabled={searching}
           onClick={() => {
             setHistory(null);
             setEditions(!editions);
@@ -181,14 +193,24 @@ export default function Shell({ reality }: { reality: string }) {
       )}
 
       <div className="relative min-h-0 flex-1">
-        <PageView
-          key={`${tab.id} ${tab.index} ${entry.address}`}
-          reality={reality}
-          entry={entry}
-          onHover={setHover}
-          editionsOpen={editions}
-          closeEditions={() => setEditions(false)}
-        />
+        {searching ? (
+          <SearchView
+            key={`${tab.id} ${tab.index} ${entry.address}`}
+            reality={reality}
+            detail={detail}
+            query={entry.address.slice(1)}
+            onHover={setHover}
+          />
+        ) : (
+          <PageView
+            key={`${tab.id} ${tab.index} ${entry.address}`}
+            reality={reality}
+            entry={entry}
+            onHover={setHover}
+            editionsOpen={editions}
+            closeEditions={() => setEditions(false)}
+          />
+        )}
         {switching && (
           <Realities
             current={reality}

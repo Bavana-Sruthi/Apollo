@@ -1,5 +1,5 @@
 // Uses the whole application with the real local model and no internet: pages in the Dream
-// Economy, then a universe found from a wish, which must survive a restart of NEXUS.
+// Economy, a universe found from a wish, and a search in it, which must survive a restart of NEXUS.
 //
 //   1. npx next build     (with NEXT_DIST_DIR=.next-e2e NEXT_PUBLIC_NEXUS_URL=http://localhost:8100)
 //   2. disconnect from the internet
@@ -126,6 +126,41 @@ try {
   say(`${entry} was written and opened in ${(Date.now() - started) / 1000} s`);
   const there = await frame.locator("body").innerHTML();
 
+  // ORACLE: a search, sites nobody has come across, and one of them opened.
+  const bar = page.locator('input[name="address"]');
+  const results = page.getByRole("list", { name: "Results" }).getByRole("link");
+  const settled = () => page.waitForFunction(() => document.querySelector("main ol") && !document.querySelector("main [role=status]").textContent.trim());
+  const world = (await ask("/universes")).find((universe) => universe.id !== "U-00001").id;
+  const search = (id, query) => ask(`/universes/${id}/search`, { query });
+  const near = await search("U-00001", "marketplace for used dreams");
+  if (near.results[0]?.address !== "nightmarket.uni") throw new Error(`Search by meaning found ${JSON.stringify(near.results[0])}`);
+  started = Date.now();
+  await bar.fill("lost umbrellas");
+  await bar.press("Enter");
+  await settled();
+  const further = page.getByRole("button", { name: "Look further out" });
+  if (await further.isVisible()) {
+    await further.click();
+    await page.getByRole("status").filter({ hasText: "Listening" }).waitFor();
+    await settled();
+  }
+  const titles = await results.allInnerTexts();
+  if (!(await search(world, "lost umbrellas")).results.some((result) => !result.opened && result.address !== entry)) throw new Error("ORACLE found nothing new");
+  say(`${titles.length} pages about lost umbrellas after ${(Date.now() - started) / 1000} s: ${titles.slice(0, 3).join(" / ")}`);
+  if ((await search("U-00001", "lost umbrellas")).results.some((result) => !/\.(uni|club)$/.test(result.address.split("/")[0]))) throw new Error("The search leaked");
+  started = Date.now();
+  await results.first().click();
+  await page.waitForFunction(() => !document.querySelector('input[name="address"]').value.includes(" "));
+  await frame.locator("h1").waitFor();
+  const lost = await bar.inputValue();
+  const umbrellas = await frame.locator("body").innerHTML();
+  say(`${lost} was written and opened in ${(Date.now() - started) / 1000} s`);
+  const kept = JSON.stringify((await search(world, "lost umbrellas")).results);
+  await bar.fill(entry);
+  await bar.press("Enter");
+  await page.waitForFunction((address) => document.querySelector('input[name="address"]').value === address, entry);
+  await frame.locator("h1").waitFor();
+
   const gone = once(nexus, "exit");
   nexus.kill();
   await gone;
@@ -136,7 +171,15 @@ try {
   if ((await page.locator('input[name="address"]').inputValue()) !== entry || (await frame.locator("body").innerHTML()) !== there)
     throw new Error(`${entry} changed`);
   const found = (await ask("/universes")).find((universe) => universe.id !== "U-00001");
-  if (found.name !== name || found.pages !== 1) throw new Error(`${name} is not as it was: ${JSON.stringify(found)}`);
+  if (found.name !== name || found.pages !== (lost === entry ? 1 : 2)) throw new Error(`${name} is not as it was: ${JSON.stringify(found)}`);
+  if (JSON.stringify((await search(world, "lost umbrellas")).results) !== kept) throw new Error("The search finds something else now");
+  if (!(await ask(`/universes/${world}/searches`)).some((past) => past.query === "lost umbrellas")) throw new Error("The search was forgotten");
+  await bar.fill(lost);
+  await bar.press("Enter");
+  await page.waitForFunction((address) => document.querySelector('input[name="address"]').value === address, lost);
+  await frame.locator("h1").waitFor();
+  if ((await frame.locator("body").innerHTML()) !== umbrellas) throw new Error(`${lost} changed`);
+  say("The search finds the same pages after the restart, and is remembered.");
   if (JSON.stringify(await ask("/universes/U-00001/history")) !== dreams) throw new Error("The Dream Economy was touched");
   say(`After a restart of NEXUS, ${name} is exactly as it was, and the Dream Economy was not touched.`);
   if (strangers.size) throw new Error(`The browser asked for ${[...strangers]}`);

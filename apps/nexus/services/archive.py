@@ -1,4 +1,5 @@
 """ARCHIVE: the database. Saved pages are the truth; nothing regenerates them."""
+from collections.abc import Sequence
 from contextlib import contextmanager
 from decimal import Decimal
 
@@ -10,6 +11,10 @@ from psycopg_pool import ConnectionPool
 
 from models.drafts import Claim
 from services.settings import ROOT
+
+
+def _vector(values: Sequence[float] | None) -> str | None:
+    return values and "[" + ",".join(f"{value:.6f}" for value in values) + "]"
 
 
 class Archive:
@@ -190,6 +195,11 @@ class Archive:
                 "pages": db.execute(
                     """SELECT address, title FROM pages WHERE universe_id = %s ORDER BY id DESC LIMIT 40""",
                     (universe_id,)).fetchall(),
+                "listing": db.execute(
+                    """SELECT title, words FROM findings
+                       WHERE universe_id = %(u)s AND address = %(a)s AND reached
+                         AND NOT EXISTS (SELECT 1 FROM pages WHERE universe_id = %(u)s AND address = %(a)s)""",
+                    {"u": universe_id, "a": address}).fetchone(),
             }
 
     # Writing
@@ -324,6 +334,170 @@ class Archive:
         with psycopg.connect(self.url, autocommit=True) as db:
             db.execute("SELECT pg_advisory_lock(hashtextextended(%s, 0))", (f"{universe_id} {address}",))
             yield  # closing the connection releases the lock
+
+    # Searching. Every query names its universe, and the database refuses rows that belong to two.
+
+    def known_facts(self, universe_id: str) -> list[dict]:
+        """The founding facts, then the newest of the others."""
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT subject, attribute, value, statement FROM facts WHERE universe_id = %s
+                   ORDER BY page_id IS NOT NULL, CASE WHEN page_id IS NULL THEN id ELSE -id END LIMIT 400""",
+                (universe_id,)).fetchall()
+
+    def unindexed(self, universe_id: str, with_meaning: bool, limit: int) -> list[dict]:
+        """Up to `limit` pages whose shown edition is not the one in the index, and addresses it has not heard of.
+        `html` is null for whatever nobody has opened."""
+        with self.pool.connection() as db:
+            pages = db.execute(
+                """SELECT p.address, p.id AS page_id, p.edition, p.title, s.name AS site_name, '' AS words, p.html
+                   FROM pages p JOIN sites s ON s.id = p.site_id
+                   LEFT JOIN findings f ON f.universe_id = p.universe_id AND f.address = p.address
+                   WHERE p.universe_id = %s AND (f.edition IS DISTINCT FROM p.edition OR (%s AND f.meaning IS NULL))
+                   ORDER BY p.id DESC LIMIT %s""",
+                (universe_id, with_meaning, limit)).fetchall()
+            if len(pages) == limit:
+                return pages
+            others = db.execute(
+                """WITH heard AS (
+                       SELECT s.host AS address, s.name AS title, s.name AS site_name, s.description AS words, 0 AS turn
+                       FROM sites s WHERE s.universe_id = %(u)s
+                         -- Known only for a page ORACLE came across, which is listed itself.
+                         AND NOT EXISTS (SELECT 1 FROM findings f WHERE f.universe_id = s.universe_id AND f.reached
+                                         AND split_part(f.address, '/', 1) = s.host)
+                       UNION ALL
+                       SELECT l.target_address, l.label, coalesce(s.name, split_part(l.target_address, '/', 1)),
+                              coalesce(s.description || ' ', '') || 'Linked from ' || p.title || '.', p.id
+                       FROM links l JOIN pages p ON p.id = l.page_id
+                       LEFT JOIN sites s ON s.universe_id = p.universe_id AND s.host = split_part(l.target_address, '/', 1)
+                       WHERE p.universe_id = %(u)s AND l.label <> ''
+                       UNION ALL
+                       SELECT f.address, f.title, f.site_name, f.words, -1 FROM findings f
+                       WHERE f.universe_id = %(u)s AND f.meaning IS NULL AND %(m)s)
+                   SELECT DISTINCT ON (h.address) h.address, NULL::bigint AS page_id, NULL::int AS edition, h.title, h.site_name,
+                          h.words, NULL AS html
+                   FROM heard h
+                   WHERE NOT EXISTS (SELECT 1 FROM pages p WHERE p.universe_id = %(u)s AND p.address = h.address)
+                     AND NOT EXISTS (SELECT 1 FROM findings f WHERE f.universe_id = %(u)s AND f.address = h.address
+                                     AND (f.meaning IS NOT NULL OR NOT %(m)s))
+                   ORDER BY h.address, h.turn LIMIT %(n)s""", {"u": universe_id, "m": with_meaning, "n": limit - len(pages)}).fetchall()
+        return pages + others
+
+    def index(self, universe_id: str, rows: list[dict]) -> None:
+        with self.pool.connection() as db, db.cursor() as cursor:
+            cursor.executemany(
+                """INSERT INTO findings (universe_id, address, page_id, edition, title, site_name, words, meaning)
+                   VALUES (%(u)s, %(address)s, %(page_id)s, %(edition)s, %(title)s, %(site_name)s, %(words)s, %(meaning)s::vector)
+                   ON CONFLICT (universe_id, address) DO UPDATE SET page_id = excluded.page_id, edition = excluded.edition,
+                       title = excluded.title, site_name = excluded.site_name, words = excluded.words, meaning = excluded.meaning
+                   -- Somebody may have opened and indexed it since this row was read.
+                   WHERE excluded.page_id IS NOT NULL OR findings.page_id IS NULL""",
+                [{**row, "u": universe_id, "meaning": _vector(row["meaning"])} for row in rows])
+
+    def matches(self, universe_id: str, *, strict: str, words: list[str], names: list[str], beginnings: list[str],
+                barred: str, host: str | None, meaning: Sequence[float] | None, alike: float, most: int = 100) -> list[dict]:
+        """The best matches of each kind. `words` and `names` hold a score for each term, 0 if it is absent,
+        `having_words` and `having_names` how many entries have it, and `known` how many there are."""
+        with self.pool.connection() as db:
+            return db.execute(
+                """WITH q AS MATERIALIZED (
+                       SELECT websearch_to_tsquery('english', %(strict)s) AS strict, websearch_to_tsquery('english', %(barred)s) AS barred,
+                              ARRAY(SELECT websearch_to_tsquery('english', term) FROM unnest(%(words)s::text[])
+                                    WITH ORDINALITY AS t(term, n) ORDER BY n) AS words,
+                              ARRAY(SELECT websearch_to_tsquery('english', term) FROM unnest(%(names)s::text[])
+                                    WITH ORDINALITY AS t(term, n) ORDER BY n)
+                              || ARRAY(SELECT to_tsquery('simple', term) FROM unnest(%(starts)s::text[])
+                                    WITH ORDINALITY AS t(term, n) ORDER BY n) AS names),
+                   -- Each term has its own shortlist, so that a common word cannot crowd out a rare one.
+                   short AS (
+                       SELECT best.id FROM q, unnest(q.words || q.names || q.strict) AS term, LATERAL (
+                           SELECT f.id FROM findings f WHERE f.universe_id = %(u)s AND numnode(term) > 0 AND f.search @@ term
+                             AND (%(host)s::text IS NULL OR split_part(f.address, '/', 1) = %(host)s)
+                             AND NOT (numnode(q.barred) > 0 AND f.search @@ q.barred)
+                           ORDER BY ts_rank('{0.3, 0.3, 0.5, 1}', f.search, term, 1) DESC, f.id LIMIT %(most)s) best
+                       UNION
+                       (SELECT f.id FROM findings f, q WHERE f.universe_id = %(u)s
+                             AND (%(host)s::text IS NULL OR split_part(f.address, '/', 1) = %(host)s)
+                             AND NOT (numnode(q.barred) > 0 AND f.search @@ q.barred)
+                             AND (1 - (f.meaning <=> %(meaning)s::vector) >= %(alike)s
+                                  OR (%(everything)s AND %(host)s::text IS NOT NULL))
+                        ORDER BY f.meaning <=> %(meaning)s::vector, f.id LIMIT %(most)s)),
+                   counts AS MATERIALIZED (
+                       SELECT (SELECT count(*) FROM findings f WHERE f.universe_id = %(u)s) AS known,
+                              ARRAY(SELECT (SELECT count(*) FROM findings f WHERE f.universe_id = %(u)s AND f.search @@ term)
+                                    FROM unnest(q.words) WITH ORDINALITY AS t(term, n) ORDER BY n) AS having_words,
+                              ARRAY(SELECT (SELECT count(*) FROM findings f WHERE f.universe_id = %(u)s AND f.search @@ term)
+                                    FROM unnest(q.names) WITH ORDINALITY AS t(term, n) ORDER BY n) AS having_names
+                       FROM q),
+                   scored AS (
+                       SELECT f.id, f.address, f.title, f.site_name, f.page_id IS NOT NULL AS opened, counts.*,
+                              CASE WHEN numnode(q.strict) > 0 AND f.search @@ q.strict
+                                   THEN ts_rank_cd('{0.3, 0.3, 0.5, 1}', f.search, q.strict, 1) END AS exact,
+                              ARRAY(SELECT ts_rank('{0.3, 0.3, 0.5, 1}', f.search, term, 1)
+                                    FROM unnest(q.words) WITH ORDINALITY AS t(term, n) ORDER BY n) AS words,
+                              ARRAY(SELECT ts_rank('{0.3, 0.3, 0.5, 1}', f.search, term, 1)
+                                    FROM unnest(q.names) WITH ORDINALITY AS t(term, n) ORDER BY n) AS names,
+                              1 - (f.meaning <=> %(meaning)s::vector) AS alike
+                       FROM short JOIN findings f USING (id), q, counts)
+                   SELECT id, address, title, site_name, opened, known, having_words, having_names, exact, words, names,
+                          CASE WHEN alike >= %(alike)s THEN alike END AS alike,
+                          (SELECT count(*) FROM links l JOIN pages p ON p.id = l.page_id
+                           WHERE p.universe_id = %(u)s AND l.target_address = scored.address) AS inbound
+                   FROM scored""",
+                {"u": universe_id, "strict": strict, "words": words, "names": [f'"{name}"' for name in names],
+                 "starts": [f"{word}:*" for word in beginnings if word.isalnum()], "barred": barred, "most": most,
+                 "host": host, "meaning": _vector(meaning), "alike": alike, "everything": not strict}).fetchall()
+
+    def excerpts(self, universe_id: str, ids: list[int], words: str) -> list[dict]:
+        """What to show for each result, in the order given. Words that were looked for are in ⟦⟧."""
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT f.address, f.title, f.site_name, f.page_id IS NOT NULL AS opened,
+                          ts_headline('english', f.words, websearch_to_tsquery('english', %s), 'StartSel=⟦, StopSel=⟧, ' ||
+                                      CASE WHEN length(f.words) <= 300 THEN 'HighlightAll=true'
+                                           ELSE 'MaxWords=34, MinWords=18, MaxFragments=2, FragmentDelimiter=" … "' END) AS excerpt
+                   FROM unnest(%s::bigint[]) WITH ORDINALITY AS wanted(id, place) JOIN findings f ON f.id = wanted.id
+                   WHERE f.universe_id = %s ORDER BY wanted.place""", (words, ids, universe_id)).fetchall()
+
+    def record_search(self, universe_id: str, query: str, results: int) -> None:
+        """Asking the same thing again right away, as a reload does, is not another search."""
+        with self.pool.connection() as db:
+            db.execute(
+                """INSERT INTO searches (universe_id, query, results) SELECT %(u)s, %(q)s, %(n)s
+                   WHERE %(q)s IS DISTINCT FROM (SELECT query FROM searches WHERE universe_id = %(u)s ORDER BY id DESC LIMIT 1)""",
+                {"u": universe_id, "q": query, "n": results})
+
+    def searches(self, universe_id: str, limit: int = 30) -> list[dict]:
+        """What was looked for, latest first, each thing once."""
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT query, results, searched_at FROM (
+                       SELECT DISTINCT ON (lower(query)) id, query, results, searched_at FROM searches
+                       WHERE universe_id = %s ORDER BY lower(query), id DESC) latest
+                   ORDER BY id DESC LIMIT %s""", (universe_id, limit)).fetchall()
+
+    def has_reached(self, universe_id: str, key: str) -> bool:
+        with self.pool.connection() as db:
+            return bool(db.execute("SELECT 1 FROM reaches WHERE universe_id = %s AND query = %s", (universe_id, key)).fetchone())
+
+    def save_reach(self, universe_id: str, key: str, finds: list[dict]) -> None:
+        """New sites and what is known of their pages, all or nothing. Nothing that exists is changed."""
+        with self.pool.connection() as db:
+            if not db.execute("INSERT INTO reaches (universe_id, query) VALUES (%s, %s) ON CONFLICT DO NOTHING RETURNING 1",
+                              (universe_id, key)).fetchone():
+                return
+            for find in finds:
+                db.execute(
+                    """INSERT INTO sites (universe_id, host, name, description, style_notes)
+                       VALUES (%(u)s, %(host)s, %(site_name)s, %(description)s, %(style_notes)s) ON CONFLICT DO NOTHING""",
+                    {**find, "u": universe_id})
+                db.execute(
+                    """INSERT INTO findings (universe_id, address, title, site_name, words, reached)
+                       VALUES (%(u)s, %(address)s, %(title)s, %(site_name)s, %(words)s, true)
+                       ON CONFLICT (universe_id, address) DO UPDATE SET title = excluded.title, words = excluded.words,
+                           site_name = excluded.site_name, reached = true, meaning = NULL WHERE findings.page_id IS NULL""",
+                    {**find, "u": universe_id})
+            self._event(db, universe_id, "oracle.reached", {"query": key, "addresses": [find["address"] for find in finds]})
 
     # Spending
 

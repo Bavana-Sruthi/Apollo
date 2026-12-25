@@ -32,7 +32,8 @@ class Claude:
     max_prompt_chars = None
 
     def __init__(self, settings: Settings):
-        self.models = {"weaver": settings.weaver_model, "genesis": settings.weaver_model, "canon": settings.canon_model}
+        self.models = {"weaver": settings.weaver_model, "genesis": settings.weaver_model, "oracle": settings.weaver_model,
+                       "canon": settings.canon_model}
         for name in self.models.values():
             if not name.startswith("claude-"):
                 raise RuntimeError(f"MODEL_PROVIDER=anthropic cannot run {name}. Set WEAVER_MODEL and CANON_MODEL.")

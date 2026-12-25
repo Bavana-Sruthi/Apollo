@@ -256,14 +256,6 @@ def founding_document(place: dict, found: dict, wish: str, looks: dict) -> dict:
 
 LIFETIME = 75  # longest time between something a person did and their death, or now
 
-INSPECTOR = ("You check statements about a world against its laws. A statement disagrees only if it cannot be true while "
-             "the laws hold. Anything the laws do not mention agrees.")
-
-
-def ask_inspector(laws: list[str], statements: list[str]) -> str:
-    numbered = "\n".join(f"{n}. {statement}" for n, statement in enumerate(statements))
-    return f"<laws>\n{_list(laws)}\n</laws>\n\n<statements>\n{numbered}\n</statements>"
-
 
 def readings(found: dict, seed: int) -> list[str]:
     """A few lines to show while the rest is still out of reach. Never the name: that comes last."""

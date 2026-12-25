@@ -2,6 +2,7 @@
 .env
 .env.*
 **/.venv
+**/.vectors
 **/node_modules
 **/.next
 **/.next-e2e

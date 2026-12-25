@@ -1,0 +1,29 @@
+# query | the address that answers it best
+quiet hours|ministry-of-sleep.uni/quiet
+Great Insomnia|sleepedia.uni/great-insomnia
+lull rate|dreamwatch.uni/lull
+sleeper's licence|ministry-of-sleep.uni/licence
+Halloway Museum opening times|halloway-museum.uni
+strike|somnambulists.uni/strike
+lucid dreams|sleepedia.uni/lucid
+nightmare collection fee|disposal.uni/fees
+interest rate news|dreamwatch.uni/lull
+apartment to let|hesper-lets.uni
+bread prices|bakers.uni/prices
+public transport at night|hesper-trams.uni/night
+get my money back|nightmarket.uni/returns
+richest person in the world|dreamwatch.uni/venn
+history of money|sleepedia.uni/coins
+can't pay the landlord|insomnia.club/rent
+how to fall asleep|insomnia.club/tea
+buy caffeine illegally|insomnia.club/coffee
+noise complaint|ministry-of-sleep.uni/quiet
+bank account in debt|dreambank.uni/overdrafts
+stock exchange suspended|dreamwatch.uni/pillow
+children selling dreams|ministry-of-sleep.uni/minors
+dream about flying|nightmarket.uni/flying
+seaside memories|nightmarket.uni/childhood
+get rid of a bad dream|disposal.uni/fees
+who invented dream extraction|sleepedia.uni/staircase
+trade union action|somnambulists.uni/strike
+nightmare dealer on a boat|threnody.uni

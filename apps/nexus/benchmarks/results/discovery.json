@@ -1,0 +1,92 @@
+[
+ {
+  "universe": "U-00001",
+  "query": "lost umbrellas",
+  "seconds": 22.8,
+  "reported": 5,
+  "kept": 4,
+  "new_sites": 4,
+  "problem": ""
+ },
+ {
+  "universe": "U-00001",
+  "query": "wedding music",
+  "seconds": 12.7,
+  "reported": 4,
+  "kept": 3,
+  "new_sites": 3,
+  "problem": ""
+ },
+ {
+  "universe": "U-00001",
+  "query": "how to repair a kettle",
+  "seconds": 13.3,
+  "reported": 4,
+  "kept": 4,
+  "new_sites": 1,
+  "problem": ""
+ },
+ {
+  "universe": "U-00001",
+  "query": "night school",
+  "seconds": 13.4,
+  "reported": 5,
+  "kept": 3,
+  "new_sites": 1,
+  "problem": ""
+ },
+ {
+  "universe": "U-00001",
+  "query": "cheap boots",
+  "seconds": 13.0,
+  "reported": 4,
+  "kept": 4,
+  "new_sites": 3,
+  "problem": ""
+ },
+ {
+  "universe": "U-79494",
+  "query": "lost umbrellas",
+  "seconds": 13.7,
+  "reported": 5,
+  "kept": 5,
+  "new_sites": 5,
+  "problem": ""
+ },
+ {
+  "universe": "U-79494",
+  "query": "wedding music",
+  "seconds": 12.4,
+  "reported": 4,
+  "kept": 2,
+  "new_sites": 2,
+  "problem": ""
+ },
+ {
+  "universe": "U-79494",
+  "query": "how to repair a kettle",
+  "seconds": 12.4,
+  "reported": 4,
+  "kept": 4,
+  "new_sites": 1,
+  "problem": ""
+ },
+ {
+  "universe": "U-79494",
+  "query": "night school",
+  "seconds": 11.5,
+  "reported": 4,
+  "kept": 4,
+  "new_sites": 0,
+  "problem": ""
+ },
+ {
+  "universe": "U-79494",
+  "query": "cheap boots",
+  "seconds": 10.1,
+  "reported": 4,
+  "kept": 4,
+  "new_sites": 2,
+  "problem": ""
+ }
+]

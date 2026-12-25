@@ -7,5 +7,7 @@ RUN uv sync --locked --no-dev --no-cache
 COPY database /elsewhere/database
 COPY universes /elsewhere/universes
 COPY apps/nexus .
+# The word vectors ORACLE searches by meaning with.
+RUN .venv/bin/python -m services.meaning
 USER nobody
 CMD [".venv/bin/uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]

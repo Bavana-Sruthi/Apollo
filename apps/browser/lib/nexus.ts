@@ -67,6 +67,33 @@ export type EditionEntry = {
   created_at: string;
 };
 
+/** One search result. `opened` is false for a page nobody has been to. */
+export type Finding = {
+  address: string;
+  title: string;
+  site_name: string;
+  opened: boolean;
+  excerpt: { text: string; hit: boolean }[];
+};
+
+export type SearchAnswer = {
+  query: string;
+  /** What the people of this reality call things like it. */
+  also: string[];
+  results: Finding[];
+  seconds: number;
+  /** An old archive is still being indexed, so asking again will find more. */
+  indexing: boolean;
+  /** Whether to look further out: by itself, if asked to, not again, or not at all. */
+  reach: "now" | "offer" | "done" | "never";
+};
+
+export type SearchEntry = {
+  query: string;
+  results: number;
+  searched_at: string;
+};
+
 export class NexusError extends Error {
   constructor(
     readonly code: string,
@@ -119,7 +146,7 @@ export const getHistory = (id: string) =>
   call<HistoryEntry[]>(`/universes/${id}/history`);
 
 export type Progress = {
-  stage: "waiting" | "weaver" | "canon";
+  stage: "waiting" | "weaver" | "genesis" | "canon" | "oracle";
   characters: number;
 };
 
@@ -129,7 +156,7 @@ export const useProgress = create<Record<string, Progress | undefined>>()(
 );
 
 /** NEXUS answers within seconds, so a page that takes longer is asked for repeatedly. */
-async function untilWritten(
+async function untilWritten<T extends object = WebPage>(
   id: string,
   address: string,
   path: string,
@@ -138,7 +165,7 @@ async function untilWritten(
   let dropped = 0;
   for (;;) {
     try {
-      const answer = await call<WebPage | { writing: Progress }>(
+      const answer = await call<T | { writing: Progress }>(
         path,
         body,
       );
@@ -172,8 +199,22 @@ export function visit(id: string, address: string, source?: string) {
   return request;
 }
 
+export const search = (id: string, query: string) =>
+  call<SearchAnswer>(`/universes/${id}/search`, { query });
+
+/** Has the model find pages nobody has come across. Takes seconds, not milliseconds. */
+export const searchFurther = (id: string, query: string) =>
+  untilWritten<SearchAnswer>(id, `?${query}`, `/universes/${id}/search/further`, {
+    query,
+  }).finally(() =>
+    useProgress.setState({ [`${id} ?${query}`]: undefined }),
+  );
+
+export const getSearches = (id: string) =>
+  call<SearchEntry[]>(`/universes/${id}/searches`);
+
 /** Tells NEXUS a page will probably be wanted, so it can start early. */
-export function expectVisit(id: string, address: string, source: string) {
+export function expectVisit(id: string, address: string, source?: string) {
   call(`/universes/${id}/expect`, { address, source }).catch(() => {});
 }
 

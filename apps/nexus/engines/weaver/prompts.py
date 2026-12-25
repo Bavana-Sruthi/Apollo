@@ -80,6 +80,8 @@ def _request(address: str, around: dict, discovered: list[dict], source: dict | 
             parts.append(f"The site looks like this: {site['style_notes']}")
     else:
         parts.append("Nobody has visited this site yet. Decide what it is and give it a look of its own.")
+    if listing := around.get("listing"):
+        parts.append(_promise(listing))
     if sibling:
         parts.append(
             f"Another page of the same site is {sibling['address']} ({sibling['title']}). Reuse its header, "
@@ -145,10 +147,13 @@ def words_request(universe: dict, address: str, around: dict, facts: list[dict],
     site, sibling, world = around["site"], around["sibling"], universe["genesis"]
     labels = [link["label"] for link in around["inbound"]]
     about = " ".join([address.replace("/", " ").replace("-", " ").replace(".", " "), *labels,
+                      *((around.get("listing") or {}).values()),
                       site["description"] if site else ""])
     parts = []
     if site:
         parts.append(f"Site: {site['name']}. {site['description']} {site['style_notes']}".strip())
+    if listing := around.get("listing"):
+        parts.append(_promise(listing))
     if sibling:
         parts.append(f"Its front page is already written: \"{sibling['title']}\". Do not repeat what is there.")
     if around["inbound"]:
@@ -175,6 +180,11 @@ def words_request(universe: dict, address: str, around: dict, facts: list[dict],
                  + (f" Good blocks for it: {HINTS[layout]}." if layout else "")
                  + " Link to two other sites and to two more pages of this one.")
     return "\n\n".join(parts)
+
+
+def _promise(listing: dict) -> str:
+    """The page was in search results before it was written, so it has to be what they said."""
+    return f"Search results already show it as \"{listing['title']}\" with this excerpt, so both must be true of it: \"{listing['words']}\""
 
 
 def _near(text: str, labels: list[str], reach: int = 160) -> str:

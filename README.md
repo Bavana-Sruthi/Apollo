@@ -4,11 +4,11 @@ A browser for internets that do not exist. Each universe has its own laws,
 history and websites. A page is written the first time someone opens its address,
 then saved, so it is the same every time after that.
 
-Built so far (Milestone 02): the portal, the browser shell, one handcrafted universe
-(U-00001, The Dream Economy), and the GENESIS, WEAVER, LOOM, CANON and ARCHIVE engines.
+Built so far (Milestone 03): the portal, the browser shell, one handcrafted universe
+(U-00001, The Dream Economy), and the GENESIS, WEAVER, LOOM, CANON, ORACLE and ARCHIVE engines.
 
 At the portal you can name a charted reality, tune to an ID nobody has charted
-(`U-20417`), describe a world, or press *Surprise me*.
+(`U-20417`), describe a world, or press *Surprise me*. Inside one, type an address, or words to search that universe's internet.
 
 ## Run it
 
@@ -22,8 +22,8 @@ On Windows, once `ollama pull qwen3:4b` is done:
   and opens it.
 - **`elsewhere-stop.cmd`** closes it all. Nothing in the archive is lost.
 
-It runs its own Ollama on port 11435, with a cap on the prompts Ollama would
-otherwise keep in memory, and leaves any Ollama you already use alone. Logs are in
+It runs its own Ollama on port 11435 (or the next free one), with a cap on the prompts Ollama would
+otherwise keep in memory, and stops only what it started itself. Any other Ollama is left alone. Logs are in
 `.run`.
 
 ### By hand, for development
@@ -34,7 +34,8 @@ ollama pull qwen3:4b
 docker compose up -d --wait
 
 # one terminal
-cd apps/nexus && uv run uvicorn api.main:app --port 8000
+cd apps/nexus && uv run python -m services.meaning   # once: 30 MB of word vectors, for search
+uv run uvicorn api.main:app --port 8000
 
 # another
 cd apps/browser && npm install && npm run dev
@@ -129,9 +130,34 @@ content security policy that blocks all loading.
 Tuning to the same free ID again gives the same coordinates, but the model may
 describe them differently. A universe stays as it is once it is found.
 
+## How a search works
+
+Searching never runs the model. ORACLE (`engines/oracle`) keeps an index in PostgreSQL of every page
+somebody has opened, and of every address only known from a link or a site's description. It is
+brought up to date at the start of each search, so nothing else has to maintain it.
+
+1. **Expansion.** The fact closest to the query says what people there call the thing: someone who
+   asks for the interest rate also gets the lull rate.
+2. **Retrieval.** PostgreSQL full-text search looks for all of the words, for any of them, and for
+   the local name. pgvector compares meanings.
+3. **Ranking.** Words that few pages have count for more. The four scores are added up, each as a
+   share of the best of its kind. Pages that are linked to more, already open, or named exactly like
+   the query move up, and one site cannot fill the page.
+4. **Reaching further.** If there is little to find, the model reports four or five pages about it
+   that nobody has come across, on sites that become part of the world. That happens once for each
+   query, and when memory is short only if you ask for it. A page is written when somebody opens it,
+   and WEAVER is told what the search result promised.
+
+`"exact phrase"`, `-without` and `site:host` work as you would expect. Searches are kept for each
+universe, behind the *Search* button.
+
+Meanings come from a table of word vectors that is read from disk, not from a second model, which
+would make Ollama unload the first. Without the table, search goes by words alone.
+Measurements: [docs/benchmarks-03.md](docs/benchmarks-03.md).
+
 ## Universes
 
-Each universe has its own sites, pages, editions, facts, visits and events. They share
+Each universe has its own sites, pages, editions, facts, visits, searches and events. They share
 a database, where every row belongs to one universe and foreign keys refuse any link
 between two.
 
@@ -150,6 +176,7 @@ cd apps/nexus && uv run pytest       # engines; uses its own database
 cd apps/nexus && uv run pytest -m live   # asks the real Ollama one question
 cd apps/browser && npm run e2e       # visits, restarts everything, compares
 cd apps/browser && npm run offline   # real model, no internet; see e2e/offline.mjs
+cd apps/nexus && uv run python -m benchmarks.sealed   # real model, NEXUS cut off from the internet
 ```
 
-Only `live` and `offline` call a model. Benchmarks are in `apps/nexus/benchmarks`. The browser test restarts the Postgres container.
+Only `live`, `offline` and `sealed` call a model. Benchmarks are in `apps/nexus/benchmarks`. The browser test restarts the Postgres container.

@@ -1,0 +1,27 @@
+# Pages of the Dream Economy, written by hand: address | site | title | words
+dreambank.uni/overdrafts|Hesper & Daughters Dreambank|Overdrafts and arrears|If your balance falls below zero we will write to you twice. After that the sum is recovered from your next licensed night.
+dreambank.uni/hardship|Hesper & Daughters Dreambank|Nightmare hardship desk|Customers who hold more nightmares than they can afford may speak to a clerk between 20:00 and 02:00. Bring the vials.
+dreambank.uni/vials|Hesper & Daughters Dreambank|Vial deposit terms|Glass vials are kept at 4 degrees. We are not responsible for dreams that fade in the post.
+sleepedia.uni/staircase|Sleepedia|The Staircase Dream|The first extracted dream, taken by Imre Halloway in 2094. It shows a staircase and, according to one editor, a dog.
+sleepedia.uni/lucid|Sleepedia|Lucid dreaming|A sleeper who knows they are asleep. Lucid dreams keep poorly in glass and are refused by most banks.
+sleepedia.uni/great-insomnia|Sleepedia|Great Insomnia|Eleven nights in 2131 during which almost nobody in Port Hesper slept. The cause was never established.
+sleepedia.uni/coins|Sleepedia|Coin|A small metal disc once used for payment. The last one was buried in 2109.
+nightmarket.uni/flying|Nightmarket|FLYING, barely used|One owner. Slight turbulence near the end. Not a falling dream, whatever the last buyer says.
+nightmarket.uni/childhood|Nightmarket|Box of summer holidays|Eight dreams of a beach, sold together. The seller no longer remembers the beach.
+nightmarket.uni/returns|Nightmarket|No refunds|Once dreamt it is yours. Complaints may be shouted at the stall on the left.
+dreamwatch.uni/lull|Dreamwatch|Reserve holds lull rate at 2.25|Governor Akintola left the rate unchanged for the ninth month. Savers yawned.
+dreamwatch.uni/venn|Dreamwatch|Venn fortune grows in sleep|Odalys Venn, asleep since 2172, added another four million drowses this quarter. Teodor Quill signed for them.
+dreamwatch.uni/pillow|Dreamwatch|Trading halted at the Pillow after a cough|Dealers may only whisper. A junior broker has apologised in writing.
+insomnia.club/tea|insomnia.club|what actually works|warm milk, no. counting, no. my neighbour reads me the tram timetable and i get about an hour
+insomnia.club/rent|insomnia.club|behind on rent again|third month awake. landlord wants 900 and i have nothing to sell. does anybody know a kind clerk
+insomnia.club/coffee|insomnia.club|where to get coffee without a prescription|do not post pharmacies here. moderators read this. so does the ministry
+ministry-of-sleep.uni/licence|Ministry of Sleep|Renewing a sleeper's licence|Every three years, by supervised nap. Arrive tired. Applicants who snore are not disadvantaged.
+ministry-of-sleep.uni/quiet|Ministry of Sleep|Quiet hours|From 20:00 to 11:00 bells, drills and arguments are prohibited in Port Hesper. Report a disturbance in writing.
+ministry-of-sleep.uni/minors|Ministry of Sleep|Dreams of persons under sixteen|It is an offence to buy them, to store them, or to ask.
+halloway-museum.uni|Halloway Museum|Visiting the first dream|Open from dusk. The vial is on the second floor. There is no lift and visitors find this funny.
+threnody.uni|Basil Threnody|Nightmares bought, held and moved on|I work from the barge Second Thoughts. Knock on the hull. No landlords.
+bakers.uni/prices|Port Hesper Bakers' Guild|Today's loaves|White đ3, seeded đ4, burnt đ1. Ovens start at 04:00, quietly, by agreement.
+somnambulists.uni/strike|Somnambulists' Union|Strike ballot|Members will sleep badly on purpose from Monday. Nobody is asked to stay awake.
+disposal.uni/fees|Bureau of Nightmare Disposal|Collection fees|An ordinary nightmare costs đ600 to remove. Recurring ones are charged once. Absorbers are licensed and tired.
+hesper-lets.uni|Hesper Lets|One-room flats|Blackout curtains, thick walls, from đ900 a month. The upstairs neighbours are professionals.
+hesper-trams.uni/night|Port Hesper Trams|Night service|Felt wheels after 20:00. Drivers will not announce stops. Passengers asleep at the depot are left until morning.
