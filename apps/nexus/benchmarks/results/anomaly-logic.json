@@ -18,7 +18,7 @@
    },
    "route": {
     "median_ms": 0.01,
-    "p95_ms": 0.01,
+    "p95_ms": 0.02,
     "worst_ms": 0.02,
     "of": 30
    },
@@ -34,21 +34,21 @@
    "parts": 1,
    "longest_way": 9,
    "join": {
-    "median_ms": 1.64,
-    "p95_ms": 1.74,
-    "worst_ms": 1.82,
+    "median_ms": 1.45,
+    "p95_ms": 1.45,
+    "worst_ms": 1.47,
     "of": 5
    },
    "neighbours": {
-    "median_ms": 0.49,
-    "p95_ms": 0.49,
-    "worst_ms": 0.57,
+    "median_ms": 0.45,
+    "p95_ms": 0.45,
+    "worst_ms": 0.49,
     "of": 3
    },
    "route": {
     "median_ms": 0.11,
     "p95_ms": 0.15,
-    "worst_ms": 0.17,
+    "worst_ms": 0.16,
     "of": 30
    },
    "clusters": {
@@ -63,27 +63,27 @@
    "parts": 1,
    "longest_way": 14,
    "join": {
-    "median_ms": 16.53,
-    "p95_ms": 16.68,
-    "worst_ms": 18.98,
+    "median_ms": 15.43,
+    "p95_ms": 15.5,
+    "worst_ms": 15.82,
     "of": 5
    },
    "neighbours": {
-    "median_ms": 11.22,
-    "p95_ms": 11.22,
-    "worst_ms": 25.92,
+    "median_ms": 8.33,
+    "p95_ms": 8.33,
+    "worst_ms": 22.58,
     "of": 3
    },
    "route": {
     "median_ms": 1.35,
-    "p95_ms": 3.14,
-    "worst_ms": 3.27,
+    "p95_ms": 2.73,
+    "worst_ms": 2.79,
     "of": 30
    },
    "clusters": {
-    "median_ms": 4.94,
-    "p95_ms": 4.94,
-    "worst_ms": 7.34,
+    "median_ms": 4.8,
+    "p95_ms": 4.8,
+    "worst_ms": 5.59,
     "of": 3
    }
   },
@@ -92,65 +92,75 @@
    "parts": 1,
    "longest_way": 11,
    "join": {
-    "median_ms": 199.17,
-    "p95_ms": 208.96,
-    "worst_ms": 224.81,
+    "median_ms": 192.37,
+    "p95_ms": 194.69,
+    "worst_ms": 220.86,
     "of": 5
    },
    "neighbours": {
-    "median_ms": 254.22,
-    "p95_ms": 254.22,
-    "worst_ms": 325.81,
+    "median_ms": 253.19,
+    "p95_ms": 253.19,
+    "worst_ms": 255.1,
     "of": 3
    },
    "route": {
-    "median_ms": 15.86,
-    "p95_ms": 59.09,
-    "worst_ms": 70.74,
+    "median_ms": 16.11,
+    "p95_ms": 59.24,
+    "worst_ms": 66.31,
     "of": 5
    },
    "clusters": {
-    "median_ms": 117.51,
-    "p95_ms": 117.51,
-    "worst_ms": 131.64,
+    "median_ms": 127.2,
+    "p95_ms": 127.2,
+    "worst_ms": 130.64,
     "of": 3
    }
   }
  },
  "mysteries": {
-  "asked_for": 300,
-  "solvable_and_the_same_twice": 300,
+  "asked_for": 100,
+  "solvable_and_the_same_twice": 100,
   "none_possible": 0,
   "making": {
-   "median_ms": 100.85,
-   "p95_ms": 178.74,
-   "worst_ms": 317.95,
-   "of": 300
+   "median_ms": 164.81,
+   "p95_ms": 256.95,
+   "worst_ms": 326.91,
+   "of": 100
   },
   "whole_proof": {
-   "median_ms": 40.95,
-   "p95_ms": 64.89,
-   "worst_ms": 104.38,
-   "of": 300
+   "median_ms": 68.12,
+   "p95_ms": 113.53,
+   "worst_ms": 165.55,
+   "of": 100
   },
   "walk_only": {
-   "median_ms": 6.96,
-   "p95_ms": 11.09,
-   "worst_ms": 15.5,
-   "of": 300
+   "median_ms": 11.67,
+   "p95_ms": 22.78,
+   "worst_ms": 27.89,
+   "of": 100
   },
   "clues_each": [
-   9,
-   11.3,
-   14
+   7,
+   10.3,
+   13
   ],
   "channels": {
-   "letter": 634,
-   "page": 1248,
-   "search": 600,
-   "signal": 921
+   "letter": 185,
+   "page": 354,
+   "search": 195,
+   "signal": 296
+  },
+  "shapes": {
+   "whose-table-tried": 11,
+   "testimony-table-figures": 10,
+   "whose-order-tried": 14,
+   "testimony-order-tried": 15,
+   "whose-order-figures": 15,
+   "whose-table-figures": 8,
+   "testimony-table-tried": 12,
+   "testimony-order-figures": 15
   },
   "different_artifacts": 18,
-  "different_places": 300
+  "different_places": 100
  }
 }

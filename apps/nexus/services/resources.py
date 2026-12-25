@@ -73,18 +73,20 @@ class Keeper:
         self._stop = threading.Event()
 
     def start(self) -> None:
-        self.look()
+        # Not before anything else can happen: an Ollama that has only just been started takes seconds to answer.
         threading.Thread(target=self._watch, daemon=True).start()
 
     def close(self) -> None:
         self._stop.set()
 
     def _watch(self) -> None:
-        while not self._stop.wait(self.every):
+        while True:
             try:
                 self.look()
             except Exception:
                 log.exception("could not check memory")
+            if self._stop.wait(self.every):
+                return
 
     def look(self) -> None:
         self.memory, self.loaded = self.read(), self.model.loaded()

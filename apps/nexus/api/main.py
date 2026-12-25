@@ -179,6 +179,12 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         """As it is today."""
         return app.state.chronos.now(stored(universe_id))  # whatever has happened since somebody last looked happens here
 
+    @app.get("/alive")
+    def alive():
+        """Whether what has been found can be read, which needs the archive and nothing else."""
+        archive.spent_today()
+        return {"status": "ok"}
+
     @app.get("/health")
     def health():
         archive.spent_today()

@@ -1,0 +1,151 @@
+{
+ "started, archive running, s": 17.5,
+ "atlas of 1000, s": {
+  "median": 0.025,
+  "p95": 0.027,
+  "worst": 0.028,
+  "of": 20
+ },
+ "list of 1000, s": {
+  "median": 0.104,
+  "p95": 0.129,
+  "worst": 0.15,
+  "of": 20
+ },
+ "started again, s": 9.4,
+ "at rest": {
+  "launcher": {
+   "private_mb": 160,
+   "working_set_mb": 195,
+   "cpu_seconds": 2.2
+  },
+  "ollama": {
+   "private_mb": 82,
+   "working_set_mb": 69,
+   "cpu_seconds": 0.5
+  },
+  "nexus": {
+   "private_mb": 61,
+   "working_set_mb": 85,
+   "cpu_seconds": 1.4
+  },
+  "postgresql": "140.3MiB/7.429GiB|6.30%",
+  "graphics_card_mb": 0,
+  "graphics_card_busy_percent": 0
+ },
+ "first page, with loading the model, s": {
+  "median": 27.299,
+  "p95": 27.299,
+  "worst": 27.299,
+  "of": 1
+ },
+ "new page, s": {
+  "median": 17.708,
+  "p95": 18.413,
+  "worst": 18.603,
+  "of": 4
+ },
+ "while writing": {
+  "launcher": {
+   "private_mb": 4261,
+   "working_set_mb": 968,
+   "cpu_seconds": 105.5
+  },
+  "ollama": {
+   "private_mb": 4179,
+   "working_set_mb": 835,
+   "cpu_seconds": 102.8
+  },
+  "nexus": {
+   "private_mb": 62,
+   "working_set_mb": 91,
+   "cpu_seconds": 2.4
+  },
+  "postgresql": "139.6MiB/7.429GiB|0.64%",
+  "graphics_card_mb": 3113,
+  "graphics_card_busy_percent": 0
+ },
+ "known page, s": {
+  "median": 0.022,
+  "p95": 0.024,
+  "worst": 0.025,
+  "of": 40
+ },
+ "search, s": {
+  "median": 0.038,
+  "p95": 0.045,
+  "worst": 0.188,
+  "of": 40
+ },
+ "first words of an answer, s": {
+  "median": 0.523,
+  "p95": 0.561,
+  "worst": 0.575,
+  "of": 5
+ },
+ "whole answer, s": {
+  "median": 2.094,
+  "p95": 2.121,
+  "worst": 2.2,
+  "of": 5
+ },
+ "universes": [
+  {
+   "wish": "a country where every shadow has to be registered",
+   "state": "found",
+   "tries": 1,
+   "seconds": 42.1,
+   "name": "Cinderquay"
+  },
+  {
+   "wish": "a town that votes on the weather",
+   "state": "found",
+   "tries": 1,
+   "seconds": 43.1,
+   "name": "Shopox"
+  },
+  {
+   "wish": "somewhere silence is sold by the metre",
+   "state": "found",
+   "tries": 1,
+   "seconds": 45.3,
+   "name": "Thiflish"
+  }
+ ],
+ "ten years, s": {
+  "median": 0.189,
+  "p95": 0.189,
+  "worst": 0.189,
+  "of": 1
+ },
+ "afterwards": {
+  "launcher": {
+   "private_mb": 4281,
+   "working_set_mb": 990,
+   "cpu_seconds": 284.9
+  },
+  "ollama": {
+   "private_mb": 4191,
+   "working_set_mb": 846,
+   "cpu_seconds": 278.5
+  },
+  "nexus": {
+   "private_mb": 67,
+   "working_set_mb": 98,
+   "cpu_seconds": 5.7
+  },
+  "postgresql": "151.4MiB/7.429GiB|0.92%",
+  "graphics_card_mb": 3117,
+  "graphics_card_busy_percent": 0
+ },
+ "backup, s": {
+  "median": 0.226,
+  "p95": 0.226,
+  "worst": 0.227,
+  "of": 3
+ },
+ "size": {
+  "database_mb": 11.0,
+  "backup_mb": 0.12
+ }
+}

@@ -1,5 +1,6 @@
 """ARCHIVE: the database. Saved pages are the truth; nothing regenerates them."""
 import re
+import secrets
 from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from decimal import Decimal
@@ -22,11 +23,12 @@ def _vector(values: Sequence[float] | None) -> str | None:
 class Archive:
     def __init__(self, url: str):
         self.url = url
+        self.mark = f"elsewhere-{secrets.token_hex(6)}"  # by which the database tells our connections from those of others
         self.pool = self._pool()
 
     def _pool(self) -> ConnectionPool:
         # The check replaces connections that died with a restarted database.
-        return ConnectionPool(self.url, kwargs={"row_factory": dict_row}, open=False, max_size=10, check=ConnectionPool.check_connection)
+        return ConnectionPool(self.url, kwargs={"row_factory": dict_row, "application_name": self.mark}, open=False, max_size=10, check=ConnectionPool.check_connection)
 
     def open(self, before_change: Callable[[], object] | None = None) -> None:
         """`before_change` is called if the tables of an archive that is in use are about to change."""

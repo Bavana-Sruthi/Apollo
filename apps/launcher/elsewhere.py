@@ -13,6 +13,7 @@ A process is only ever ended if its number and the moment it began are those tha
 """
 import argparse
 import ctypes
+import errno
 import json
 import os
 import shutil
@@ -160,14 +161,18 @@ def answers(url: str, timeout: float = 3) -> dict | None:
 
 
 def taken(port: int) -> bool:
+    """Tries to have it for a moment. Knocking instead would take Windows two seconds for each port nobody is at."""
     for family, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
         try:
             with socket.socket(family, socket.SOCK_STREAM) as probe:
-                probe.settimeout(0.5)
-                if probe.connect_ex((host, port)) == 0:
-                    return True
-        except OSError:
-            pass
+                if WINDOWS:
+                    probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                else:
+                    probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                probe.bind((host, port))
+        except OSError as error:
+            if error.errno in (errno.EADDRINUSE, errno.EACCES, 10048, 10013):
+                return True  # anything else means that this computer has no such address
     return False
 
 
@@ -303,7 +308,7 @@ def wake_docker() -> None:
 
 def start(window: bool = True) -> None:
     state = read_state()
-    if ours(state.get("supervisor")) and (answers(f"http://127.0.0.1:{state['port']}/health", 8) or {}).get("status"):
+    if ours(state.get("supervisor")) and (answers(f"http://127.0.0.1:{state['port']}/alive", 8) or {}).get("status"):
         say("ELSEWHERE is running already.")
         return show(state["port"]) if window else None
     clear_up(state)
@@ -331,7 +336,7 @@ def start(window: bool = True) -> None:
         if state.get("said", "").startswith("failed") or child.poll() is not None or time.monotonic() > until:
             stop(quiet=True)
             raise Trouble(f"ELSEWHERE did not start. {state.get('said', '').removeprefix('failed: ')}\n  The last thing NEXUS said:\n{tail(RUN / 'nexus.log')}\n  More is in {RUN}.")
-        time.sleep(0.25)
+        time.sleep(0.1)
     say(f"Ready at http://localhost:{PORT}")
     if window:
         show(PORT)
@@ -447,7 +452,7 @@ def supervise() -> int:
         ready, silent, looked, woken = False, 0, 0.0, 0.0
         began = time.monotonic()
         while True:
-            time.sleep(0.3 if not ready else 1)
+            time.sleep(0.1 if not ready else 1)
             now = time.monotonic()
             if (code := nexus.process.poll() if nexus.process else None) is not None:
                 nexus.process, silent = None, 0
@@ -476,9 +481,9 @@ def supervise() -> int:
                 if child.process is None and now >= child.not_before:
                     child.start()
                     note("starting" if not ready else "recovering")
-            if nexus.process and now - looked > (0.3 if not ready else 15):
+            if nexus.process and now - looked > (0.1 if not ready else 15):
                 looked = now
-                told = answers(f"http://127.0.0.1:{PORT}/health", 3 if not ready else 12)
+                told = answers(f"http://127.0.0.1:{PORT}/alive", 12) if ready or taken(PORT) else None
                 if told:
                     silent = 0
                     if told.get("status") == "ok" and (not ready or read_state().get("said") != "ready"):

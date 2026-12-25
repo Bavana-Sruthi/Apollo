@@ -1,0 +1,36 @@
+{
+ "started, archive running, s": 7.4,
+ "atlas of 1000, s": {
+  "median": 0.025,
+  "p95": 0.026,
+  "worst": 0.026,
+  "of": 20
+ },
+ "list of 1000, s": {
+  "median": 0.092,
+  "p95": 0.131,
+  "worst": 0.132,
+  "of": 20
+ },
+ "started again, s": 7.2,
+ "at rest": {
+  "launcher": {
+   "private_mb": 76,
+   "working_set_mb": 111,
+   "cpu_seconds": 1.4
+  },
+  "ollama": {
+   "private_mb": 81,
+   "working_set_mb": 61,
+   "cpu_seconds": 0.4
+  },
+  "nexus": {
+   "private_mb": 60,
+   "working_set_mb": 78,
+   "cpu_seconds": 1.2
+  },
+  "postgresql": "142.3MiB/7.429GiB|6.68%",
+  "graphics_card_mb": 0,
+  "graphics_card_busy_percent": 0
+ }
+}

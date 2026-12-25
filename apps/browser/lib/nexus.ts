@@ -216,7 +216,7 @@ function lineLost() {
   listening = true;
   useLine.setState({ lost: true });
   const ask = () =>
-    fetch(`${NEXUS}/health`, { cache: "no-store", signal: AbortSignal.timeout(6000) }).then(
+    fetch(`${NEXUS}/alive`, { cache: "no-store", signal: AbortSignal.timeout(6000) }).then(
       (answer) => {
         if (!answer.ok) throw new Error();
         listening = false;

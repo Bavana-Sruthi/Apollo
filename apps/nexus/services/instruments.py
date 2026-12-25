@@ -27,7 +27,7 @@ class Recent(logging.Handler):
 
     def emit(self, record: logging.LogRecord) -> None:
         text = self.format(record)
-        if '"GET /system' not in text and '"GET /health' not in text:  # looking at the log is not news
+        if '"GET /system' not in text and '"GET /health' not in text and '"GET /alive' not in text:  # looking at the log is not news
             self.lines.append({"at": round(record.created), "level": record.levelname.lower(), "text": text[:2000]})
 
 

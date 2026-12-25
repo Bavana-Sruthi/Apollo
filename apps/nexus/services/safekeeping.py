@@ -417,6 +417,8 @@ def restore(archive: Archive, path: Path) -> dict:
     archive.pool.close()
     try:
         with _keeper(archive.url) as server:
+            # A connection of ours that was only just being made may still be there. Nobody else's is touched.
+            server.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = %s", (archive.mark,))
             server.execute(sql.SQL("ALTER DATABASE {} RENAME TO {}").format(sql.Identifier(name), sql.Identifier(aside)))
             try:
                 server.execute(sql.SQL("ALTER DATABASE {} RENAME TO {}").format(sql.Identifier(fresh), sql.Identifier(name)))
