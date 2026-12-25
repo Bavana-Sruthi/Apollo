@@ -129,7 +129,7 @@ def test_nobody_knows_everything(archive, dreams, page):
 
 
 def test_what_they_do_not_know_never_reaches_them(archive, dreams, page):
-    person, model = person_who(archive, dreams, page), Talker()
+    person, model = person_who(archive, dreams, page), Talker("One.", "Two.")
     write(echo(archive), dreams, person, "Hello.")
     with archive.pool.connection() as db:
         db.execute("UPDATE acquaintance a SET how = 'unknown' FROM facts f WHERE f.id = a.fact_id AND f.subject = 'lull rate'")
@@ -190,16 +190,18 @@ def test_what_cannot_be_said_is_left_out(archive, dreams, page, said, kept):
 
 def test_nobody_gets_stuck_on_a_phrase(archive, dreams, page):
     person = person_who(archive, dreams, page)
-    one = echo(archive, Talker("Rain again. Stay safe.", "The boat is late. Stay safe.", "The rain came again.", "Stay safe."))
+    one = echo(archive, model := Talker("Rain again. Stay safe.", "The boat is late. Stay safe.", "The rain came again.",
+                                         "Stay safe.", "Go in peace.", "Stay safe.", "Stay safe."))
     assert write(one, dreams, person, "Hello.")[0]["text"] == "Rain again. Stay safe."
     assert write(one, dreams, person, "Any news?")[0]["text"] == "The boat is late."
     assert write(one, dreams, person, "Is there rain?")[0]["text"] == "The rain came again."  # because it was asked
-    assert write(one, dreams, person, "Goodbye.")[0]["text"] == "Stay safe."  # better than nothing
+    assert write(one, dreams, person, "Goodbye.")[0]["text"] == "Go in peace." and "write something else" in model.prompts[-1]
+    assert write(one, dreams, person, "Goodbye!")[0]["text"] == "Stay safe."  # better than nothing
 
 
 def test_nobody_answers_with_the_visitors_words(archive, dreams, page):
     person = person_who(archive, dreams, page)
-    one = echo(archive, Talker("I keep bees on the wall. Good for me.", "You keep bees on the wall."))
+    one = echo(archive, Talker("The tram was late and I keep bees on the wall. Good for me.", "You keep bees on the wall."))
     assert write(one, dreams, person, "I keep bees on the wall.")[0]["text"] == "Good for me."
     assert write(one, dreams, person, "What do I keep?")[0]["text"] == "You keep bees on the wall."
 

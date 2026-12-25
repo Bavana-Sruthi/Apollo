@@ -52,11 +52,21 @@ class Nobody(Exception):
 
 
 class OutOfTheWorld(Exception):
-    pass
+    """Nobody who lives there would write that."""
+
+
+class Repeating(Exception):
+    """There was nothing in it that they have not written before."""
 
 
 def _plain(sentence: str) -> str:
     return " ".join(re.findall(r"\w+", sentence.lower()))
+
+
+def _of_mine(text: str) -> set[str]:
+    """Whatever somebody says of themselves, as runs of four words: "i keep bees on"."""
+    words = re.findall(r"[\w'’]+", text.lower())
+    return {" ".join(words[at:at + 4]) for at in range(len(words) - 3) if words[at] in ("i", "my")}
 
 
 def _said_before(plain: str, before: list[str], just_now: list[str], asked: str) -> bool:
@@ -184,13 +194,15 @@ class Echo:
         person = self.archive.inhabitant(universe_id, person_id)
         prompt, system = self._mind(universe, person, messages), prompts.voice(universe, person, self._site(person))
         earlier = [message["text"] for message in messages if not message["from_visitor"]]
-        for attempt in range(2):
+        theirs = [message["text"] for message in messages if message["from_visitor"]]
+        for again in (False, True):
             try:
-                text = self._speak(universe, person, system, prompt, messages[-1]["text"], earlier,
-                                   [message["text"] for message in messages if message["from_visitor"]], hear)
+                text = self._speak(universe, person, system, prompt, messages[-1]["text"], earlier, theirs, hear, last=again)
                 break
             except OutOfTheWorld:  # nothing of it was heard
                 continue
+            except Repeating as stale:
+                prompt += f"\n\nYou have written this before, so write something else, and answer what was asked: {stale}"
         else:
             raise ModelProblem("bad_answer", "The answer could not be made out.")
         return self.archive.add_message(universe_id, person_id, False, text, person["name"])
@@ -228,11 +240,11 @@ class Echo:
         return max(parts, key=lambda part: self._near(about, part)).strip()
 
     def _speak(self, universe: dict, person: dict, system: str, prompt: str, asked: str, earlier: list[str],
-               heard: list[str], hear: Callable[[str], None]) -> str:
+               theirs: list[str], hear: Callable[[str], None], last: bool) -> str:
         """Lets each sentence be heard as soon as it is finished, if it is one that can be said there."""
         rules, said, rest = Rules(universe, []), [], ""
         before = [_plain(one) for text in earlier for one in sentences(text)]
-        theirs = [set(_plain(one).split()) for text in heard for one in sentences(text)]
+        given = {phrase for text in theirs for phrase in _of_mine(text)}
         spare: list[str] = []
 
         def say(sentence: str) -> None:
@@ -249,8 +261,7 @@ class Echo:
                 sentence = re.sub(rf"^\s*(?:{re.escape(person['name'])}|You)\s*:\s*", "", sentence).lstrip(" \n\"“")
             if not (plain := _plain(sentence)):
                 return
-            words = set(plain.split())
-            if any(len(words & old) >= 0.7 * len(old) and len(old) > 2 and not {"you", "your"} & (words - old) for old in theirs):
+            if given & _of_mine(sentence):
                 return  # the visitor's own words, given back as if they were theirs
             now = len(said)
             if _said_before(plain, before, before[-now:] if now else [], asked):
@@ -267,6 +278,8 @@ class Echo:
                 say(found[0])
         if rest.strip() and re.search(r"[.!?…\"'”’)\w]\s*$", rest) and not self.model.cut_off:
             say(rest.rstrip().rstrip('"”') if "".join(said).count('"') % 2 == 0 and rest.count('"') == 1 else rest.rstrip())
+        if not said and spare and not last:
+            raise Repeating(spare[0].strip())
         if not said and spare:  # then it bears repeating
             said.append(spare[0])
             hear(spare[0])

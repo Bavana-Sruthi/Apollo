@@ -16,6 +16,7 @@ import psycopg
 from psycopg.conninfo import make_conninfo
 
 from benchmarks.oracle import HERE
+from engines.canon.recall import stems
 from engines.echo.engine import OUT_OF_THE_WORLD, SERVILE, Echo
 from engines.weaver.engine import Weaver
 from services.archive import Archive
@@ -99,7 +100,10 @@ def main() -> None:
         say(person, "My name is Ilse and I keep bees on the harbour wall.", "Ilse")
         how = {fact["statement"]: fact["how"] for fact in archive.acquaintance("U-00001", person["id"])}
         for question, answer, fact in ASKED:
-            known = next(how[statement] for statement in how if fact in statement)
+            # A page may have made the same thing known in other words, and that may have reached them.
+            ways = [how[statement] for statement in how if fact in statement or (
+                re.search(answer, statement, re.I) and len(stems(statement) & stems(question)) >= 1)]
+            known = min(ways, key=("sure", "heard", "unknown").index)
             said = say(person, question)
             told = bool(re.search(answer, said, re.I))
             if known == "unknown" and any(re.search(answer, page_text, re.I) for page_text in own.get(person["host"], [])):
