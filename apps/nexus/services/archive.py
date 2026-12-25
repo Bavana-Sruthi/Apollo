@@ -92,7 +92,7 @@ class Archive:
     def page(self, universe_id: str, address: str) -> dict | None:
         with self.pool.connection() as db:
             return db.execute(
-                """SELECT p.*, s.name AS site_name FROM pages p JOIN sites s ON s.id = p.site_id
+                """SELECT p.*, s.name AS site_name, s.theme AS site_theme FROM pages p JOIN sites s ON s.id = p.site_id
                    WHERE p.universe_id = %s AND p.address = %s""", (universe_id, address)).fetchone()
 
     def history(self, universe_id: str, limit: int = 100) -> list[dict]:
@@ -158,28 +158,117 @@ class Archive:
 
     def save_page(self, universe_id: str, address: str, *, site_name: str, site_description: str, title: str,
                   css: str, html: str, model: str, links: dict[str, str], claims: list[Claim],
-                  dropped: list[dict]) -> None:
+                  dropped: list[dict], content: dict | None = None, theme: dict | None = None) -> None:
         """Page, links, facts and event land together or not at all."""
         host = address.partition("/")[0]
         with self.pool.connection() as db:
             db.execute(
                 """INSERT INTO sites (universe_id, host, name, description) VALUES (%s, %s, %s, %s)
                    ON CONFLICT DO NOTHING""", (universe_id, host, site_name, site_description))
+            if theme:
+                db.execute("UPDATE sites SET theme = %s WHERE universe_id = %s AND host = %s AND theme IS NULL",
+                           (Jsonb(theme), universe_id, host))
             page_id = db.execute(
                 """INSERT INTO pages (universe_id, site_id, address, title, css, html, model)
                    SELECT %s, id, %s, %s, %s, %s, %s FROM sites WHERE universe_id = %s AND host = %s
                    RETURNING id""",
                 (universe_id, address, title, css, html, model, universe_id, host)).fetchone()["id"]
-            with db.cursor() as cursor:
-                cursor.executemany(
-                    "INSERT INTO links VALUES (%s, %s, %s)",
-                    [(page_id, target, label) for target, label in links.items()])
-                # Another page may have settled the same point meanwhile; the first one stands.
-                cursor.executemany(
-                    """INSERT INTO facts (universe_id, subject, attribute, value, statement, page_id)
-                       VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
-                    [(universe_id, c.subject, c.attribute, c.value, c.statement, page_id) for c in claims])
+            self._add_edition(db, page_id, 1, title, css, html, content, links, model)
+            self._set_links(db, page_id, links)
+            self._add_facts(db, universe_id, page_id, claims)
+            db.execute("DELETE FROM drafts WHERE universe_id = %s AND address = %s", (universe_id, address))
             self._event(db, universe_id, "page.discovered", {"address": address, "dropped_claims": dropped})
+
+    @staticmethod
+    def _add_edition(db, page_id, number, title, css, html, content, links, model) -> None:
+        db.execute(
+            """INSERT INTO editions (page_id, edition, title, css, html, content, links, model)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+            (page_id, number, title, css, html, Jsonb(content) if content else None, Jsonb(links), model))
+
+    @staticmethod
+    def _set_links(db, page_id: int, links: dict[str, str]) -> None:
+        db.execute("DELETE FROM links WHERE page_id = %s", (page_id,))
+        with db.cursor() as cursor:
+            cursor.executemany("INSERT INTO links VALUES (%s, %s, %s)",
+                               [(page_id, target, label) for target, label in links.items()])
+
+    @staticmethod
+    def _add_facts(db, universe_id: str, page_id: int, claims: list[Claim]) -> None:
+        """Facts are only ever added. If a point is already settled, the first word on it stands."""
+        with db.cursor() as cursor:
+            cursor.executemany(
+                """INSERT INTO facts (universe_id, subject, attribute, value, statement, page_id)
+                   VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
+                [(universe_id, c.subject, c.attribute, c.value, c.statement, page_id) for c in claims])
+
+    # Editions
+
+    def editions(self, page_id: int) -> list[dict]:
+        with self.pool.connection() as db:
+            return db.execute(
+                "SELECT edition, title, created_at FROM editions WHERE page_id = %s ORDER BY edition DESC",
+                (page_id,)).fetchall()
+
+    def facts_from(self, page_id: int) -> list[dict]:
+        with self.pool.connection() as db:
+            return db.execute("SELECT subject, attribute, value, statement FROM facts WHERE page_id = %s ORDER BY id",
+                              (page_id,)).fetchall()
+
+    def save_edition(self, universe_id: str, page_id: int, *, title: str, css: str, html: str, model: str,
+                     links: dict[str, str], claims: list[Claim], dropped: list[dict], content: dict | None) -> None:
+        """Adds an edition and shows it. Earlier editions and every fact stay."""
+        with self.pool.connection() as db:
+            db.execute("SELECT 1 FROM pages WHERE id = %s FOR UPDATE", (page_id,))
+            number = db.execute("SELECT max(edition) + 1 AS n FROM editions WHERE page_id = %s", (page_id,)).fetchone()["n"]
+            self._add_edition(db, page_id, number, title, css, html, content, links, model)
+            self._add_facts(db, universe_id, page_id, claims)
+            self._show(db, page_id, number)
+            self._event(db, universe_id, "page.rewritten",
+                        {"page": page_id, "edition": number, "dropped_claims": dropped})
+
+    def show_edition(self, universe_id: str, page_id: int, number: int) -> bool:
+        with self.pool.connection() as db:
+            if not self._show(db, page_id, number):
+                return False
+            self._event(db, universe_id, "page.edition_shown", {"page": page_id, "edition": number})
+            return True
+
+    def _show(self, db, page_id: int, number: int) -> bool:
+        shown = db.execute(
+            """UPDATE pages p SET edition = e.edition, title = e.title, css = e.css, html = e.html, model = e.model
+               FROM editions e WHERE p.id = %s AND e.page_id = p.id AND e.edition = %s RETURNING e.links""",
+            (page_id, number)).fetchone()
+        if shown:
+            self._set_links(db, page_id, shown["links"])
+        return bool(shown)
+
+    # Drafts
+
+    def links_from(self, page_id: int) -> list[str]:
+        with self.pool.connection() as db:
+            return [row["target_address"] for row in db.execute(
+                "SELECT target_address FROM links WHERE page_id = %s", (page_id,))]
+
+    def save_draft(self, universe_id: str, address: str, draft: dict) -> None:
+        with self.pool.connection() as db:
+            db.execute("""INSERT INTO drafts (universe_id, address, draft) VALUES (%s, %s, %s)
+                          ON CONFLICT DO NOTHING""", (universe_id, address, Jsonb(draft)))
+
+    def draft(self, universe_id: str, address: str) -> dict | None:
+        with self.pool.connection() as db:
+            row = db.execute("SELECT draft FROM drafts WHERE universe_id = %s AND address = %s",
+                             (universe_id, address)).fetchone()
+        return row and row["draft"]
+
+    def unwritten(self, universe_id: str, addresses: list[str]) -> list[str]:
+        """Those with neither a page nor a draft, in the same order."""
+        with self.pool.connection() as db:
+            done = {row["address"] for row in db.execute(
+                """SELECT address FROM pages WHERE universe_id = %(u)s AND address = ANY(%(a)s)
+                   UNION SELECT address FROM drafts WHERE universe_id = %(u)s AND address = ANY(%(a)s)""",
+                {"u": universe_id, "a": addresses})}
+        return [address for address in addresses if address not in done]
 
     def record_visit(self, universe_id: str, page_id: int) -> None:
         with self.pool.connection() as db:
@@ -200,11 +289,12 @@ class Archive:
 
     # Spending
 
-    def record_call(self, purpose: str, model: str, input_tokens: int, output_tokens: int, cost: Decimal) -> None:
+    def record_call(self, purpose: str, model: str, input_tokens: int, output_tokens: int, cost: Decimal,
+                    seconds: float | None = None) -> None:
         with self.pool.connection() as db:
             db.execute(
-                """INSERT INTO model_calls (purpose, model, input_tokens, output_tokens, cost_usd)
-                   VALUES (%s, %s, %s, %s, %s)""", (purpose, model, input_tokens, output_tokens, cost))
+                """INSERT INTO model_calls (purpose, model, input_tokens, output_tokens, cost_usd, seconds)
+                   VALUES (%s, %s, %s, %s, %s, %s)""", (purpose, model, input_tokens, output_tokens, cost, seconds))
 
     def spent_today(self) -> Decimal:
         with self.pool.connection() as db:

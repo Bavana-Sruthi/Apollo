@@ -12,9 +12,12 @@ function describe(progress?: Progress) {
 export default function Tuning({
   reality,
   address,
+  again,
 }: {
   reality: string;
   address: string;
+  /** A new edition of a page that already exists. */
+  again?: boolean;
 }) {
   const progress = useProgress((all) => all[`${reality} ${address}`]);
   return (
@@ -44,8 +47,9 @@ export default function Tuning({
           Tuning in {address}
         </h2>
         <p className="mt-4 max-w-[52ch] text-xl">
-          Nobody from here has opened this page before. The first look can take
-          several minutes. After that it stays as you found it.
+          {again
+            ? "Listening for another edition. The one you were reading is kept."
+            : "Nobody from here has opened this page before. The first look can take a minute or so. After that it stays as you found it."}
         </p>
         <p className="mt-4 text-xl italic">{describe(progress)}</p>
       </div>

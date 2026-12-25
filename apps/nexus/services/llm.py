@@ -5,8 +5,11 @@ same for all of them (validation, retries, the spend cap, the record of calls)
 happens here.
 """
 import logging
+import threading
 import time
 from collections.abc import Iterator
+from contextlib import closing
+from contextvars import ContextVar
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Protocol, TypeVar
@@ -27,6 +30,14 @@ class ModelProblem(Exception):
         super().__init__(message)
         self.code = code
         self.retry = retry  # whether asking again could help
+
+
+class Cancelled(Exception):
+    """The answer is no longer wanted."""
+
+
+# Set by whoever may want to interrupt the calls made in this thread.
+cancel: ContextVar[threading.Event | None] = ContextVar("cancel", default=None)
 
 
 class Model(Protocol):
@@ -104,18 +115,22 @@ class LanguageModel:
     def _once(self, request: Request) -> tuple[BaseModel, str]:
         if self.provider.paid and self.archive.spent_today() >= self.daily_cap:
             raise ModelProblem("spend_cap", f"Today's ${self.daily_cap} spend cap is used up. It resets at 00:00 UTC.")
-        text, reply = [], None
+        text, reply, stop, started = [], None, cancel.get(), time.monotonic()
         self.progress = {"stage": request.purpose, "characters": 0}
-        for piece in self.provider.stream(request):
-            if isinstance(piece, Reply):
-                reply = piece
-            else:
-                text.append(piece)
-                self.progress["characters"] += len(piece)
+        with closing(self.provider.stream(request)) as pieces:  # closing it stops the model
+            for piece in pieces:
+                if stop and stop.is_set():
+                    raise Cancelled
+                if isinstance(piece, Reply):
+                    reply = piece
+                else:
+                    text.append(piece)
+                    self.progress["characters"] += len(piece)
         if reply is None:
             raise ModelProblem("model_error", "The model stopped before it finished.", retry=True)
         self.archive.record_call(
-            request.purpose, reply.model, reply.input_tokens, reply.output_tokens, reply.cost)
+            request.purpose, reply.model, reply.input_tokens, reply.output_tokens, reply.cost,
+            time.monotonic() - started)
         if reply.problem:
             raise reply.problem
         try:

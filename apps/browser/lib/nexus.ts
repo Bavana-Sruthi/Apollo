@@ -24,7 +24,8 @@ export type WebPage = {
   css: string;
   html: string;
   created_at: string;
-  discovered: boolean;
+  edition: number;
+  discovered?: boolean;
 };
 
 export type HistoryEntry = {
@@ -32,6 +33,12 @@ export type HistoryEntry = {
   title: string;
   site_name: string;
   visited_at: string;
+};
+
+export type EditionEntry = {
+  edition: number;
+  title: string;
+  created_at: string;
 };
 
 export class NexusError extends Error {
@@ -85,14 +92,19 @@ export const useProgress = create<Record<string, Progress | undefined>>()(
   () => ({}),
 );
 
-/** NEXUS answers within seconds, so a page that takes minutes is asked for repeatedly. */
-async function fetchPage(id: string, address: string, source?: string) {
+/** NEXUS answers within seconds, so a page that takes longer is asked for repeatedly. */
+async function untilWritten(
+  id: string,
+  address: string,
+  path: string,
+  body: unknown,
+) {
   let dropped = 0;
   for (;;) {
     try {
       const answer = await call<WebPage | { writing: Progress }>(
-        `/universes/${id}/visit`,
-        { address, source },
+        path,
+        body,
       );
       if (!("writing" in answer)) return answer;
       dropped = 0;
@@ -112,7 +124,10 @@ export function visit(id: string, address: string, source?: string) {
   const key = `${id} ${address}`;
   let request = underway.get(key);
   if (!request) {
-    request = fetchPage(id, address, source).finally(() => {
+    request = untilWritten(id, address, `/universes/${id}/visit`, {
+      address,
+      source,
+    }).finally(() => {
       underway.delete(key);
       useProgress.setState({ [key]: undefined });
     });
@@ -120,3 +135,25 @@ export function visit(id: string, address: string, source?: string) {
   }
   return request;
 }
+
+/** Tells NEXUS a page will probably be wanted, so it can start early. */
+export function expectVisit(id: string, address: string, source: string) {
+  call(`/universes/${id}/expect`, { address, source }).catch(() => {});
+}
+
+export const getEditions = (id: string, address: string) =>
+  call<EditionEntry[]>(
+    `/universes/${id}/editions?address=${encodeURIComponent(address)}`,
+  );
+
+/** Has a new edition written. `edition` is the one being replaced. */
+export const writeEdition = (id: string, address: string, edition: number) =>
+  untilWritten(id, address, `/universes/${id}/editions`, {
+    address,
+    edition,
+  }).finally(() =>
+    useProgress.setState({ [`${id} ${address}`]: undefined }),
+  );
+
+export const showEdition = (id: string, address: string, edition: number) =>
+  call<WebPage>(`/universes/${id}/editions/show`, { address, edition });

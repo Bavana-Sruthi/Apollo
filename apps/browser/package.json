@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "offline": "node e2e/offline.mjs"
   },
   "dependencies": {
     "@fontsource/im-fell-double-pica": "^5.3.1",

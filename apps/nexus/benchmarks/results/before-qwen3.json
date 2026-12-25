@@ -1,0 +1,168 @@
+{
+ "pages": [
+  {
+   "model": "qwen3:4b",
+   "address": "dreambank.uni",
+   "seconds": 396.2,
+   "stages": [
+    [
+     "weaver",
+     168.2,
+     8650
+    ],
+    [
+     "canon",
+     26.2,
+     4523
+    ],
+    [
+     "weaver",
+     159.5,
+     9480
+    ],
+    [
+     "canon",
+     38.2,
+     5074
+    ]
+   ],
+   "error": null,
+   "vram": 2281,
+   "ram": 2606,
+   "words": 151,
+   "links": 5,
+   "other_sites": 4,
+   "text": "Hesper & Daughters Dreambank Port Hesper's oldest bank for dream currency transactions since 2102. Account Type Minimum Balance Overdraft Fee Notes Current đ0 đ15 Free vial deposits Overdraft đ0 đ0.5 per drowse For nightmares Recurring đ5 đ0.2 per drowse After first night Overdrafts are for nightmare hardship. The Bureau of Nightmare Disposal handles all nightmare-related overdrafts. For details, visit Nightmare Hardship Desk . Our lull rate is 2.25%, the same as the Central Dream Reserve. This is the interest paid on stored dreams, not an overdraft fee. For vial deposits, bring your dream vial to the counter. We accept only dreams that have been extracted by a licensed professional sleeper. Next service: 22:00 to 11:00. Quiet hours begin at 22:00. Overdrafts are only for nightmares. Buying dreams from anyone under sixteen is illegal. Hesper & Daughters Dreambank | Port Hesper | 2102–2186 | Sleepedia | Nightmarket | Dreamwatch | Insomnia Club",
+   "css": "body { background: #fffde0; color: #333; font-family: 'Times New Roman', serif; line-height: 1.6; margin: 0; padding: 15px; max-width: 1000px; margin: 0 auto; } table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #88c9a1; padding: 8px; text-align: left; } th { background-color: #d4e9d2; } .footer { font-size: 0.9em; color: #777; margin-top: 10px; text-align: center; } .warning { color: #d40000; font-weight: bold; margin-top: 5px; }",
+   "html": "<h1>Hesper &amp; Daughters Dreambank</h1>\n<p>Port Hesper's oldest bank for dream currency transactions since 2102.</p>\n<table>\n  <tbody><tr>\n    <th>Account Type</th>\n    <th>Minimum Balance</th>\n    <th>Overdraft Fee</th>\n    <th>Notes</th>\n  </tr>\n  <tr>\n    <td>Current</td>\n    <td>đ0</td>\n    <td>đ15</td>\n    <td>Free vial deposits</td>\n  </tr>\n  <tr>\n    <td>Overdraft</td>\n    <td>đ0</td>\n    <td>đ0.5 per drowse</td>\n    <td>For nightmares</td>\n  </tr>\n  <tr>\n    <td>Recurring</td>\n    <td>đ5</td>\n    <td>đ0.2 per drowse</td>\n    <td>After first night</td>\n  </tr>\n</tbody></table>\n<p>Overdrafts are for nightmare hardship. The Bureau of Nightmare Disposal handles all nightmare-related overdrafts. For details, visit <a href=\"elsewhere://dreambank.uni/nightmare-hardship\">Nightmare Hardship Desk</a>.</p>\n<p>Our lull rate is 2.25%, the same as the Central Dream Reserve. This is the interest paid on stored dreams, not an overdraft fee.</p>\n<p>For vial deposits, bring your dream vial to the counter. We accept only dreams that have been extracted by a licensed professional sleeper.</p>\n<p>Next service: 22:00 to 11:00. Quiet hours begin at 22:00.</p>\n<p class=\"warning\">Overdrafts are only for nightmares. Buying dreams from anyone under sixteen is illegal.</p>\n<p class=\"footer\">Hesper &amp; Daughters Dreambank | Port Hesper | 2102–2186 | <a href=\"elsewhere://sleepedia.uni\">Sleepedia</a> | <a href=\"elsewhere://nightmarket.uni\">Nightmarket</a> | <a href=\"elsewhere://dreamwatch.uni\">Dreamwatch</a> | <a href=\"elsewhere://insomnia.club\">Insomnia Club</a></p>"
+  },
+  {
+   "model": "qwen3:4b",
+   "address": "nightmarket.uni",
+   "seconds": 270.9,
+   "stages": [
+    [
+     "weaver",
+     150.0,
+     9195
+    ],
+    [
+     "canon",
+     119.0,
+     4957
+    ]
+   ],
+   "error": null,
+   "vram": 2281,
+   "ram": 1865,
+   "words": 114,
+   "links": 2,
+   "other_sites": 2,
+   "text": "Whispered Dream of a Staircase đ120 vial First extracted dream. Unspent. From the Halloway Museum. Still moves. *Halloway Museum, Port Hesper Lost in the Fog đ75 vial Darkness with the smell of rain. Dreamer lost for 3 nights. Recurring. *Recurring. Worth đ7.5 after first night Falling Dreams đ200 vial Three times the value of face price. Counterfeit. Must be spent by a licensed absorber. *Bureau of Nightmare Disposal: đ600 Teodor Quill's Waking Proxy đ450 vial Waking Proxy to Odalys Venn. Signed for 12 years. Includes one drowse of sleep. *Odalys Venn's Long Room Waking Proxies sell dreams for the sleeper. No refunds once dreamt. For more on dreams and the economy: Dreambank | Sleepedia",
+   "css": "body { background: #000000; color: #ffffff; font-family: 'Courier New', monospace; line-height: 1.6; margin: 0; padding: 20px; max-width: 1200px; margin: 0 auto; } .vial { display: inline-block; margin: 5px; padding: 3px 8px; border-radius: 3px; background: linear-gradient(to bottom, #ff6b6b, #ff9e9e); border: 1px solid #ff6b6b; } .seller { font-weight: bold; color: #ff9e9e; } .price { font-size: 1.2em; color: #ff6b6b; } .market-item { margin-bottom: 15px; } .market-item h3 { margin-top: 0; } .note { font-size: 0.8em; color: #888888; text-align: right; } a { color: #ff9e9e; text-decoration: none; } a:hover { text-decoration: underline; } .market-item a { color: #ff6b6b; } .market-item a:hover { color: #ff9e9e; }",
+   "html": "<div class=\"market-item\"><h3>Whispered Dream of a Staircase</h3><p class=\"price\">đ120</p><div class=\"vial\">vial</div><p>First extracted dream. Unspent. From the Halloway Museum. Still moves.</p><p class=\"note\">*Halloway Museum, Port Hesper</p></div><div class=\"market-item\"><h3>Lost in the Fog</h3><p class=\"price\">đ75</p><div class=\"vial\">vial</div><p>Darkness with the smell of rain. Dreamer lost for 3 nights. Recurring.</p><p class=\"note\">*Recurring. Worth đ7.5 after first night</p></div><div class=\"market-item\"><h3>Falling Dreams</h3><p class=\"price\">đ200</p><div class=\"vial\">vial</div><p>Three times the value of face price. Counterfeit. Must be spent by a licensed absorber.</p><p class=\"note\">*Bureau of Nightmare Disposal: đ600</p></div><div class=\"market-item\"><h3>Teodor Quill's Waking Proxy</h3><p class=\"price\">đ450</p><div class=\"vial\">vial</div><p>Waking Proxy to Odalys Venn. Signed for 12 years. Includes one drowse of sleep.</p><p class=\"note\">*Odalys Venn's Long Room</p></div><p>Waking Proxies sell dreams for the sleeper. No refunds once dreamt.</p><p>For more on dreams and the economy: <a href=\"elsewhere://dreambank.uni\">Dreambank</a> | <a href=\"elsewhere://sleepedia.uni\">Sleepedia</a></p>"
+  },
+  {
+   "model": "qwen3:4b",
+   "address": "dreambank.uni/overdrafts",
+   "seconds": 551.9,
+   "stages": [
+    [
+     "weaver",
+     189.0,
+     11687
+    ],
+    [
+     "canon",
+     51.6,
+     5431
+    ],
+    [
+     "weaver",
+     224.7,
+     13253
+    ],
+    [
+     "canon",
+     84.5,
+     5892
+    ]
+   ],
+   "error": null,
+   "vram": 2293,
+   "ram": 1949,
+   "words": 174,
+   "links": 5,
+   "other_sites": 4,
+   "text": "Overdrafts Hesper & Daughters Dreambank offers nightmare hardship overdrafts. These are for dreams that have been extracted but not yet disposed of by the Bureau of Nightmare Disposal. Overdraft Type Fee per Drowse Maximum Amount Conditions Standard Nightmare đ0.5 đ1000 For nightmares not yet disposed of Recurring Nightmare đ0.2 đ500 After first night, recurring dreams Falling Dreams đ0.75 đ200 Falling dreams trade at half value Overdrafts are only for nightmares. The Bureau of Nightmare Disposal handles all nightmare-related overdrafts. For details, visit Nightmare Hardship Desk . Our lull rate is 2.25%, the same as the Central Dream Reserve. This is the interest paid on stored dreams, not an overdraft fee. For vial deposits, bring your dream vial to the counter. We accept only dreams that have been extracted by a licensed professional sleeper. Next service: 22:00 to 11:00. Quiet hours begin at 22:00. Overdrafts are only for nightmares. Buying dreams from anyone under sixteen is illegal. Hesper & Daughters Dreambank | Port Hesper | 2102–2186 | Sleepedia | Nightmarket | Dreamwatch | Insomnia Club",
+   "css": "body { background: #fffde0; color: #333; font-family: 'Times New Roman', serif; line-height: 1.6; margin: 0; padding: 15px; max-width: 1000px; margin: 0 auto; } table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #88c9a1; padding: 8px; text-align: left; } th { background-color: #d4e9d2; } .footer { font-size: 0.9em; color: #777; margin-top: 10px; text-align: center; } .warning { color: #d40000; font-weight: bold; margin-top: 5px; }",
+   "html": "<h1>Overdrafts</h1>\n<p>Hesper &amp; Daughters Dreambank offers nightmare hardship overdrafts. These are for dreams that have been extracted but not yet disposed of by the Bureau of Nightmare Disposal.</p>\n<table>\n  <tbody>\n    <tr>\n      <th>Overdraft Type</th>\n      <th>Fee per Drowse</th>\n      <th>Maximum Amount</th>\n      <th>Conditions</th>\n    </tr>\n    <tr>\n      <td>Standard Nightmare</td>\n      <td>đ0.5</td>\n      <td>đ1000</td>\n      <td>For nightmares not yet disposed of</td>\n    </tr>\n    <tr>\n      <td>Recurring Nightmare</td>\n      <td>đ0.2</td>\n      <td>đ500</td>\n      <td>After first night, recurring dreams</td>\n    </tr>\n    <tr>\n      <td>Falling Dreams</td>\n      <td>đ0.75</td>\n      <td>đ200</td>\n      <td>Falling dreams trade at half value</td>\n    </tr>\n  </tbody>\n</table>\n<p>Overdrafts are only for nightmares. The Bureau of Nightmare Disposal handles all nightmare-related overdrafts. For details, visit <a href=\"elsewhere://dreambank.uni/nightmare-hardship\">Nightmare Hardship Desk</a>.</p>\n<p>Our lull rate is 2.25%, the same as the Central Dream Reserve. This is the interest paid on stored dreams, not an overdraft fee.</p>\n<p>For vial deposits, bring your dream vial to the counter. We accept only dreams that have been extracted by a licensed professional sleeper.</p>\n<p>Next service: 22:00 to 11:00. Quiet hours begin at 22:00.</p>\n<p class=\"warning\">Overdrafts are only for nightmares. Buying dreams from anyone under sixteen is illegal.</p>\n<p class=\"footer\">Hesper &amp; Daughters Dreambank | Port Hesper | 2102–2186 | <a href=\"elsewhere://sleepedia.uni\">Sleepedia</a> | <a href=\"elsewhere://nightmarket.uni\">Nightmarket</a> | <a href=\"elsewhere://dreamwatch.uni\">Dreamwatch</a> | <a href=\"elsewhere://insomnia.club\">Insomnia Club</a></p>"
+  }
+ ],
+ "calls": [
+  {
+   "purpose": "weaver",
+   "input_tokens": 2236,
+   "output_tokens": 937
+  },
+  {
+   "purpose": "canon",
+   "input_tokens": 1202,
+   "output_tokens": 213
+  },
+  {
+   "purpose": "weaver",
+   "input_tokens": 2447,
+   "output_tokens": 1037
+  },
+  {
+   "purpose": "canon",
+   "input_tokens": 1335,
+   "output_tokens": 301
+  },
+  {
+   "purpose": "weaver",
+   "input_tokens": 2376,
+   "output_tokens": 930
+  },
+  {
+   "purpose": "canon",
+   "input_tokens": 1332,
+   "output_tokens": 887
+  },
+  {
+   "purpose": "weaver",
+   "input_tokens": 3187,
+   "output_tokens": 981
+  },
+  {
+   "purpose": "canon",
+   "input_tokens": 1421,
+   "output_tokens": 396
+  },
+  {
+   "purpose": "weaver",
+   "input_tokens": 3557,
+   "output_tokens": 1223
+  },
+  {
+   "purpose": "canon",
+   "input_tokens": 1547,
+   "output_tokens": 500
+  }
+ ],
+ "dropped": [
+  {
+   "address": "dreambank.uni",
+   "dropped_claims": []
+  },
+  {
+   "address": "nightmarket.uni",
+   "dropped_claims": []
+  },
+  {
+   "address": "dreambank.uni/overdrafts",
+   "dropped_claims": []
+  }
+ ]
+}

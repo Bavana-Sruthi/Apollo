@@ -106,6 +106,15 @@ test("three linked sites survive closing everything", async ({}, info) => {
   await addressBar(page).press("Enter");
   expect(await markOf(page, "dreambank.uni")).toBe(marks["dreambank.uni"]);
 
+  // A new edition reads differently, and the old one is still there.
+  await page.getByRole("button", { name: "Editions" }).click();
+  await page.getByRole("button", { name: "Listen for a new edition" }).click();
+  await expect(inside(page).locator("#mark")).not.toHaveText(marks["dreambank.uni"]);
+  await page.getByRole("button", { name: "Editions" }).click();
+  await expect(page.getByText("Edition 2, showing now")).toBeVisible();
+  await page.getByRole("button", { name: /Edition 1/ }).click();
+  await expect(inside(page).locator("#mark")).toHaveText(marks["dreambank.uni"]);
+
   await page.getByRole("button", { name: "History" }).click();
   await expect(page.getByRole("complementary").getByRole("listitem").first()).toContainText("dreambank.uni");
   await browser.close();

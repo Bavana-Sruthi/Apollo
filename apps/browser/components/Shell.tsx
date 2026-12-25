@@ -28,6 +28,7 @@ export default function Shell({ reality }: { reality: string }) {
   const [history, setHistory] = useState<HistoryEntry[] | null>(null);
   const [hover, setHover] = useState("");
   const [note, setNote] = useState("");
+  const [editions, setEditions] = useState(false);
 
   useEffect(() => {
     getReality(reality).then(setDetail, () => {});
@@ -55,6 +56,7 @@ export default function Shell({ reality }: { reality: string }) {
 
   async function toggleHistory() {
     if (history) return setHistory(null);
+    setEditions(false);
     try {
       setHistory(await getHistory(reality));
     } catch {
@@ -140,6 +142,16 @@ export default function Shell({ reality }: { reality: string }) {
         <button className={control} aria-expanded={!!history} onClick={toggleHistory}>
           History
         </button>
+        <button
+          className={control}
+          aria-expanded={editions}
+          onClick={() => {
+            setHistory(null);
+            setEditions(!editions);
+          }}
+        >
+          Editions
+        </button>
         <button className={control} onClick={leave}>
           Leave
         </button>
@@ -156,6 +168,8 @@ export default function Shell({ reality }: { reality: string }) {
           reality={reality}
           entry={entry}
           onHover={setHover}
+          editionsOpen={editions}
+          closeEditions={() => setEditions(false)}
         />
         {history && (
           <aside

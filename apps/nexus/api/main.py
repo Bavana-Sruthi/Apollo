@@ -18,9 +18,17 @@ STATUS = {"no_credentials": 503, "offline": 503, "model_missing": 503, "out_of_m
           "timeout": 504, "spend_cap": 429}
 
 
+PAGE_FIELDS = ("address", "title", "site_name", "css", "html", "created_at", "edition")
+
+
 class Visit(BaseModel):
     address: str
     source: str | None = None
+
+
+class Edition(BaseModel):
+    address: str
+    edition: int  # to replace, or to show
 
 
 def create_app(settings: Settings = default_settings, model: Model | None = None) -> FastAPI:
@@ -31,8 +39,10 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         archive.open()
         chosen = model or (FakeModel() if settings.nexus_fake_model else create_model(settings, archive))
         app.state.model = chosen
-        app.state.desk = Desk(Weaver(archive, chosen), settings.visit_wait_seconds)
+        app.state.desk = Desk(Weaver(archive, chosen, settings.page_format), settings.visit_wait_seconds,
+                              settings.prefetch_pages, settings.prefetch_delay_seconds)
         yield
+        app.state.desk.close()
         archive.close()
 
     app = FastAPI(title="NEXUS", lifespan=lifespan)
@@ -78,12 +88,45 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     @app.post("/universes/{universe_id}/visit")
     def visit(universe_id: str, body: Visit):
         source = normalize(body.source) if body.source else None
-        result = app.state.desk.visit(known(universe_id), normalize(body.address), source)
+        found = known(universe_id)
+        result = app.state.desk.visit(found, normalize(body.address), source)
         if isinstance(result, dict):
             return JSONResponse({"writing": result}, 202)
         page, discovered = result
-        fields = ("address", "title", "site_name", "css", "html", "created_at")
-        return {**{key: page[key] for key in fields}, "discovered": discovered}
+        app.state.desk.look_ahead(found, page)
+        return {**{key: page[key] for key in PAGE_FIELDS}, "discovered": discovered}
+
+    # The reader seems about to open this. Nothing is promised.
+    @app.post("/universes/{universe_id}/expect", status_code=202)
+    def expect(universe_id: str, body: Visit):
+        app.state.desk.expect(known(universe_id), normalize(body.address),
+                              normalize(body.source) if body.source else None)
+
+    def existing(universe_id: str, address: str) -> dict:
+        page = archive.page(known(universe_id)["id"], normalize(address))
+        if not page:
+            raise HTTPException(404, "Nobody has opened that page yet")
+        return page
+
+    @app.get("/universes/{universe_id}/editions")
+    def editions(universe_id: str, address: str):
+        return archive.editions(existing(universe_id, address)["id"])
+
+    # Writes a new edition of `address`, unless `edition` has already been replaced.
+    @app.post("/universes/{universe_id}/editions")
+    def rewrite(universe_id: str, body: Edition):
+        existing(universe_id, body.address)
+        result = app.state.desk.rewrite(known(universe_id), normalize(body.address), body.edition)
+        if "stage" in result:
+            return JSONResponse({"writing": result}, 202)
+        return {key: result[key] for key in PAGE_FIELDS}
+
+    @app.post("/universes/{universe_id}/editions/show")
+    def show(universe_id: str, body: Edition):
+        page = existing(universe_id, body.address)
+        if not archive.show_edition(page["universe_id"], page["id"], body.edition):
+            raise HTTPException(404, "There is no such edition")
+        return {key: existing(universe_id, body.address)[key] for key in PAGE_FIELDS}
 
     return app
 
