@@ -1,5 +1,6 @@
 """Runs a local model through Ollama. https://docs.ollama.com/api/chat"""
 import json
+import re
 import time
 from collections.abc import Iterator
 
@@ -7,10 +8,17 @@ import httpx
 from pydantic import BaseModel
 
 from services.llm import ModelProblem, Reply, Request
+from services.resources import MODEL_RESERVES, read_memory
 from services.settings import Settings
 
 
-TRY_AGAIN = 180  # seconds after a crash before the GPU is asked for as much as at first
+# How Ollama says that the model did not fit or its process died. Seen with version 0.40 on a 4 GB GPU.
+CRASHED = re.compile(r"terminated|out.of.memory|failed to allocate|CUDA error|cudaMalloc|unable to allocate|more system memory|"
+                     r"forcibly closed|connection (?:was )?(?:reset|refused)|unexpected(?:ly)? (?:EOF|stopped)|\bEOF\b", re.I)
+TRY_AGAIN = 180  # seconds after a crash before the GPU is asked for as much as at first, and twice as long each time it fails
+NOT_LATER = 1800
+ON_PROCESSOR = 3100  # MB that the model takes there, and gives back when it is moved
+TO_SPARE = 300  # MB that should be left once the model is loaded
 
 
 def describe(shape: type[BaseModel]) -> str:
@@ -39,20 +47,20 @@ class Ollama:
     paid = False
 
     def __init__(self, settings: Settings):
-        self.models = {"weaver": settings.weaver_model, "genesis": settings.weaver_model, "oracle": settings.weaver_model, "echo": settings.weaver_model, "chronos": settings.weaver_model,
+        self.models = {"weaver": settings.weaver_model, "genesis": settings.weaver_model, "oracle": settings.weaver_model, "echo": settings.weaver_model, "chronos": settings.weaver_model, "anomaly": settings.weaver_model,
                        "canon": settings.canon_model}
         for name in self.models.values():
             if name.endswith(("-cloud", ":cloud")):
                 raise RuntimeError(f"{name} runs on Ollama's servers, not on this computer. Choose a local model.")
         self.context = settings.ollama_num_ctx
-        self.max_output = {"weaver": self.context * 3 // 8, "genesis": self.context * 3 // 8, "oracle": self.context // 4, "echo": self.context // 8, "chronos": self.context // 12,
+        self.max_output = {"weaver": self.context * 3 // 8, "genesis": self.context * 3 // 8, "oracle": self.context // 4, "echo": self.context // 8, "chronos": self.context // 12, "anomaly": self.context // 12,
                            "canon": self.context // 8}
         # About 4 characters per token in prose, nearer 3 in HTML.
         self.max_prompt_chars = (self.context - self.max_output["weaver"]) * 3
         # A crash is usually too little memory for the GPU, so each step asks less of it: all that fits by the
         # settings, what Ollama thinks best, and the processor alone, which is several times slower.
         self.steps = ({"num_gpu": settings.ollama_gpu_layers}, {}, {"num_gpu": 0})
-        self.step, self.stepped_down = 0, 0.0
+        self.step, self.stepped_down, self.wait = 0, 0.0, TRY_AGAIN
         self.patience = settings.ollama_keep_alive
         self.keep_alive = self.patience
         self.silence = settings.ollama_timeout_seconds
@@ -62,14 +70,17 @@ class Ollama:
                                    timeout=httpx.Timeout(self.silence, connect=5))
 
     def stream(self, request: Request) -> Iterator[str | Reply]:
-        if self.step and time.monotonic() - self.stepped_down > TRY_AGAIN:
-            self.step = 0  # whatever took the memory may have given it back
+        if self.step and time.monotonic() - self.stepped_down > self.wait and self._would_fit():
+            self.step = 0  # whatever took the memory has given it back
+            self.wait = min(self.wait * 2, NOT_LATER)
         while True:
             started = False
             try:
                 for piece in self._chat(request, self.steps[self.step]):
                     started = True
                     yield piece
+                if self.step == 0:
+                    self.wait = TRY_AGAIN
                 return
             except _RunnerCrashed:
                 last = self.step == len(self.steps) - 1
@@ -77,6 +88,12 @@ class Ollama:
                     self.step, self.stepped_down = self.step + 1, time.monotonic()
                 if started or last:
                     raise
+
+    def _would_fit(self) -> bool:
+        """Whether Windows could set aside what the model needs. Loading it onto the GPU takes as much of that as
+        if it stayed in memory, and trying in vain costs the better part of a minute."""
+        given_back = ON_PROCESSOR if self.loaded() else 0
+        return read_memory().reservable + given_back >= MODEL_RESERVES + TO_SPARE
 
     def _chat(self, request: Request, options: dict) -> Iterator[str | Reply]:
         model = self.models[request.purpose]
@@ -126,7 +143,7 @@ class Ollama:
             return ModelProblem("model_missing", f"Ollama does not have {model}. Run: ollama pull {model}")
         if status == 503:
             return ModelProblem("busy", "Ollama has too many requests waiting.", retry=True)
-        if "terminated" in message or "CUDA error" in message:
+        if CRASHED.search(message):
             return _RunnerCrashed("out_of_memory", f"Ollama could not run {model}. This is usually a lack of memory.")
         if "exceeds the available context" in message:
             return ModelProblem("model_error", f"The prompt does not fit the model: {message}. Raise OLLAMA_NUM_CTX.")

@@ -610,16 +610,16 @@ class Archive:
     def messages(self, universe_id: str, person_id: int, after: int = 0) -> list[dict]:
         with self.pool.connection() as db:
             return db.execute(
-                """SELECT id, from_visitor, text, signed, day, created_at FROM messages
+                """SELECT id, from_visitor, text, signed, day, created_at, aside FROM messages
                    WHERE universe_id = %s AND inhabitant_id = %s AND id > %s ORDER BY id""", (universe_id, person_id, after)).fetchall()
 
-    def add_message(self, universe_id: str, person_id: int, from_visitor: bool, text: str, signed: str) -> dict:
+    def add_message(self, universe_id: str, person_id: int, from_visitor: bool, text: str, signed: str, aside: dict | None = None) -> dict:
         with self.pool.connection() as db:
             return db.execute(
-                """INSERT INTO messages (universe_id, inhabitant_id, from_visitor, text, signed, day)
-                   VALUES (%s, %s, %s, %s, %s, coalesce((SELECT day FROM clocks WHERE universe_id = %s), 0))
-                   RETURNING id, from_visitor, text, signed, day, created_at""",
-                (universe_id, person_id, from_visitor, text, signed, universe_id)).fetchone()
+                """INSERT INTO messages (universe_id, inhabitant_id, from_visitor, text, signed, day, aside)
+                   VALUES (%s, %s, %s, %s, %s, coalesce((SELECT day FROM clocks WHERE universe_id = %s), 0), %s)
+                   RETURNING id, from_visitor, text, signed, day, created_at, aside""",
+                (universe_id, person_id, from_visitor, text, signed, universe_id, aside and Jsonb(aside))).fetchone()
 
     def memories(self, universe_id: str, person_id: int) -> list[str]:
         with self.pool.connection() as db:

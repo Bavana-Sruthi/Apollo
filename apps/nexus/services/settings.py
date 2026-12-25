@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     # World days that pass in one real day in a universe found from now on. 0 leaves time standing
     # still. Each universe can be set otherwise from its chronicle.
     chronos_pace: float = Field(24, ge=0, le=365)
+    # What the multiverse grows from. Left out, it is chosen once and kept in the archive.
+    multiverse_seed: int | None = None
     # How long a request waits for a page before answering with its progress.
     visit_wait_seconds: float = 10
     browser_origin: str = "http://localhost:3000"

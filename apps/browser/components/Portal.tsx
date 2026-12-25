@@ -3,6 +3,8 @@
 import { motion, useReducedMotion } from "motion/react";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import {
+  type Atlas as Map,
+  getAtlas,
   hear,
   listRealities,
   listSignals,
@@ -13,6 +15,8 @@ import {
   type Signal,
 } from "@/lib/nexus";
 import { useSession } from "@/stores/session";
+import Atlas from "./Atlas";
+import Journal from "./Journal";
 import Seeking from "./Seeking";
 import StarChart, { positionOf } from "./StarChart";
 
@@ -25,6 +29,11 @@ export default function Portal() {
   const [answer, setAnswer] = useState("");
   const [opening, setOpening] = useState<Reality | null>(null);
   const [signal, setSignal] = useState<Signal | null>(null);
+  const [view, setView] = useState<"door" | "atlas" | "journal">("door");
+  const [atlas, setAtlas] = useState<Map | null>(null);
+  const [looking, setLooking] = useState<string | null>(null);
+  const [way, setWay] = useState<string[]>([]);
+  const chart = useCallback(() => getAtlas().then(setAtlas, () => {}), []);
 
   const listen = useCallback(
     () =>
@@ -39,12 +48,13 @@ export default function Portal() {
   );
   useEffect(() => {
     listen();
+    chart();
     // A search goes on in NEXUS even if this page was closed.
     listSignals().then(
       ([underway]) => underway && setSignal((shown) => shown ?? underway),
       () => {},
     );
-  }, [listen]);
+  }, [listen, chart]);
 
   const following = signal?.state === "seeking" ? signal.id : null;
   useEffect(() => {
@@ -54,7 +64,7 @@ export default function Portal() {
       () =>
         hear(following).then(
           async (heard) => {
-            if (heard.state === "found") await listen();
+            if (heard.state === "found") await Promise.all([listen(), chart()]);
             if (current) setSignal(heard.state === "released" ? null : heard);
           },
           () => {}, // NEXUS may be restarting; it will pick the search up again
@@ -65,7 +75,7 @@ export default function Portal() {
       current = false;
       clearInterval(timer);
     };
-  }, [following, listen]);
+  }, [following, listen, chart]);
 
   async function search(what: { wish?: string; universe_id?: string }) {
     setAnswer("");
@@ -106,6 +116,25 @@ export default function Portal() {
       : null;
   const target = opening && positionOf(opening.id);
 
+  if (view === "journal")
+    return (
+      <div className="flex h-dvh flex-col">
+        <button className="bg-chart px-6 py-3 text-left text-lg underline underline-offset-4 sm:px-12" onClick={() => setView("door")}>
+          Close the journal
+        </button>
+        <div className="min-h-0 flex-1">
+          <Journal
+            onVisit={(id, address) => {
+              const place = realities?.find((one) => one.id === id);
+              if (!place) return;
+              enter(place.id, place.entry_address);
+              if (address) useSession.getState().go(address);
+            }}
+          />
+        </div>
+      </div>
+    );
+
   return (
     <main className="relative grid min-h-dvh overflow-hidden bg-chart lg:grid-cols-[minmax(24rem,5fr)_7fr]">
       <motion.section
@@ -117,7 +146,23 @@ export default function Portal() {
           <p className="text-3xl tracking-[0.32em] sm:text-4xl">ELSEWHERE</p>
           <p className="mt-2 font-dial text-[0.7rem]">Interdimensional browser, v0.2</p>
         </header>
-        {signal ? (
+        {view === "atlas" && atlas ? (
+          <Atlas
+            atlas={atlas}
+            realities={realities ?? []}
+            chosen={realities?.find(({ id }) => id === looking) ?? null}
+            onChoose={setLooking}
+            onOpen={open}
+            onChange={chart}
+            onRoute={setWay}
+            onJournal={() => setView("journal")}
+            onBack={() => {
+              setView("door");
+              setLooking(null);
+              setWay([]);
+            }}
+          />
+        ) : signal ? (
           <Seeking
             signal={signal}
             found={found}
@@ -173,6 +218,16 @@ export default function Portal() {
         </form>
           </>
         )}
+        {view === "door" && (
+          <p className="flex gap-6 text-lg">
+            <button className="underline underline-offset-4 hover:text-signal" onClick={() => setView("atlas")} disabled={!atlas}>
+              Atlas
+            </button>
+            <button className="underline underline-offset-4 hover:text-signal" onClick={() => setView("journal")}>
+              Journal
+            </button>
+          </p>
+        )}
         <p className="font-dial text-[0.7rem] leading-6">
           Known realities: ∞. Charted: {realities?.length ?? "?"}.{" "}
           {lost ? (
@@ -204,9 +259,12 @@ export default function Portal() {
       >
         <StarChart
           realities={realities ?? []}
-          chosen={opening?.id ?? found?.id}
+          chosen={opening?.id ?? (view === "atlas" ? (looking ?? undefined) : found?.id)}
           signal={signal}
-          onChoose={open}
+          atlas={atlas}
+          way={way}
+          inspecting={view === "atlas"}
+          onChoose={view === "atlas" ? (reality) => setLooking(reality.id) : open}
         />
       </motion.div>
     </main>

@@ -84,7 +84,7 @@ Somebody from far away writes to you. Write {form}, 40 to 110 words, in the firs
 
 
 def reply(universe: dict, person: dict, known: list[dict], blank: bool, ties: list[dict], memories: list[str],
-          pages: list[dict], messages: list[dict], lately: list[dict] = ()) -> str:
+          pages: list[dict], messages: list[dict], lately: list[dict] = (), dreamt: str | None = None) -> str:
     """Everything somebody has in mind while they answer the last of `messages`."""
     asked, world = messages[-1], universe["genesis"]
     visitor = person["visitor"]
@@ -101,6 +101,8 @@ def reply(universe: dict, person: dict, known: list[dict], blank: bool, ties: li
         "You have heard, but are not sure:\n" + _list(f"Supposedly: {line}" for line in heard) if heard else "",
         "What has happened there, as far as you know:\n" + _list(
             f"{ago(event['ago'])}: {'' if event['how'] == 'sure' else 'supposedly, '}{event['statement']}" for event in lately) if lately else "",
+        f"You have had the same dream since you were small, in which people call you {dreamt}. You mention it only if asked about dreams, names or "
+        f"{dreamt}, and it unsettles you." if dreamt else "",
         "Your opinions:\n" + _list(f"{one['about']}: {one['view']}" for one in person["persona"]["opinions"]),
         "People you know:\n" + _list(f"{tie['name']}, {tie['relation']}: {tie['feeling']}" for tie in named or ties[:2]) if ties else "",
         "On your own site it says:\n" + _list(f"{page['title']}: {page['text']}" for page in pages) if pages else "",

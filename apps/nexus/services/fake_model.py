@@ -5,6 +5,7 @@ import secrets
 
 from models.drafts import Claim, PageDraft, Verdict
 from models.developments import Development
+from models.dressing import Dressing
 from models.finds import Finds
 from models.people import Persona, Recollection
 from models.worlds import Breaches, Ground, Inspection, Order, Past, Wires
@@ -85,6 +86,8 @@ class FakeModel:
         yield f"I have nothing to add. {secrets.token_hex(4)}."
 
     def ask(self, purpose, system, prompt, shape):
+        if shape is Dressing:
+            return Dressing(title="Placeholder on the shelf", account="It is small and dull. The room is quieter with it.", whisper="I should not have kept it."), "fake"
         if shape is Development:
             return Development(domain="culture", headline="A kettle is named", effect="good", because=0,
                                statement=f"Neighbours agreed on a name for the shared kettle after {secrets.randbelow(80) + 2} meetings."), "fake"

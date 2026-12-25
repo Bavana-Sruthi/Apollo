@@ -29,9 +29,9 @@ class Genesis:
     waits for a stage and not for a whole universe."""
 
     def __init__(self, archive: Archive, model: Model, turn: Callable[[], AbstractContextManager],
-                 found: Callable[[dict], None] = lambda universe: None):
-        """`found` is told of every universe that comes into being."""
-        self.archive, self.model, self.turn, self.found = archive, model, turn, found
+                 found: Callable[[dict], None] = lambda universe: None, hidden: Callable[[str], bool] = lambda place: False):
+        """`found` is told of every universe that comes into being. Nothing `hidden` is come across by chance."""
+        self.archive, self.model, self.turn, self.found, self.hidden = archive, model, turn, found, hidden
         self.stops: dict[int, threading.Event] = {}
 
     # Asking
@@ -43,7 +43,7 @@ class Genesis:
             raise Silent
         for _ in range(50):
             place = universe_id or f"U-{random.SystemRandom().randrange(2, 100000):05}"
-            if place in RESERVED or self.archive.universe(place):
+            if place in RESERVED or self.archive.universe(place) or not universe_id and self.hidden(place):
                 continue
             try:
                 signal = self.archive.add_signal(place, seed_of(place, wish), wish)
