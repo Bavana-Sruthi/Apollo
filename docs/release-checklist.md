@@ -2,7 +2,7 @@
 
 Nothing here publishes anything. That is the last step, and only the owner takes it.
 
-- [ ] `VERSION`: `APP` in `apps/nexus/services/safekeeping.py`, `apps/browser/package.json`, `apps/nexus/pyproject.toml`, `CHANGELOG.md`
+- [ ] `VERSION`: `APP` in `apps/nexus/services/safekeeping.py`, `apps/browser/package.json`, `CHANGELOG.md`
 - [ ] Engine tests, all of them: `uv run pytest`
 - [ ] Browser tests: `npm run e2e`, `npm run contrast`, `npm run lint`, `npx tsc --noEmit`
 - [ ] Real model, sealed off from the internet: `benchmarks.sealed`

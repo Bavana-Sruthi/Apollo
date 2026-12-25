@@ -79,6 +79,24 @@ Each step is tested and committed by itself.
 6. Measurements against the targets, long sessions, the real model without the internet.
 7. Documents for the release.
 
+## Where it stands
+
+| Phase | | |
+|---|---|---|
+| 1 Audit | done | above |
+| 2 Design system | done | [design-system.md](design-system.md), every screen |
+| 3 Experience | done | Sound is made in the browser and off at first |
+| 4 Browser | done | |
+| 5 First visit | done | Docker, Ollama and uv are still programs of their own, installed by the installer after asking |
+| 6 Settings | done | The graphics card is only shown if it is one of NVIDIA's |
+| 7 Engines | done | |
+| 8 Data | done | |
+| 9 Security | done | The release is not signed |
+| 10 Packaging | done | Tauri was measured by way of WebView2 and not built |
+| 11 Targets | all met | [benchmarks-07.md](benchmarks-07.md) |
+| 12 Quality | all but one | The test with the whole computer disconnected needs somebody to pull the plug |
+| 13 Release | prepared | Not published. It needs a licence, a second computer to try it on, and approval |
+
 What is left out on purpose: accounts, updates over the network, telemetry, plug-ins.
 
 ---

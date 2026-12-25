@@ -17,7 +17,7 @@ This is an alpha. Make backups.
 - Only English.
 
 **Worlds**
-- A signal can be lost: it happened to one of the five worlds looked for with the real model while this was made. Listening again goes on from there.
+- A signal can be lost: 2 of 7 were at the first attempt while this was measured. One more attempt is made by itself, and *Listen again* goes on from there.
 - History knows about forty kinds of event. Worlds found before this version keep to the first thirty.
 - Mysteries have eight shapes and eighteen objects. The first is always of the plainest shape.
 - A clue may send you to where you have already been.
