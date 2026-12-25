@@ -360,6 +360,7 @@ function ConditionPanel({ system, onChange }: { system: System; onChange: () => 
       <p className="mt-3 text-note text-faded">
         {LEVELS[memory.level]} {computer.gpu?.name}{computer.gpu && ", "}{computer.cores} cores, {computer.system}. ELSEWHERE {system.version}.
         {model.asks_for && ` The model asks for ${model.asks_for}.`}
+        <span className="mt-1 block">© 2026 Bavana Sruthi. Apache License 2.0. The work of others in it is listed in THIRD_PARTY_NOTICES.md.</span>
       </p>
 
       <section className="mt-6 border-t border-rule pt-5" aria-label="Putting it right">
