@@ -45,11 +45,16 @@ try {
     Say 'The archive is open.'
 
     # Without a cap, Ollama keeps every prompt it has seen in memory, up to 8 GB of them.
-    if (-not (Test-Port $OllamaPort)) {
-        Start-Ours 'ollama' (Get-Command ollama).Source 'serve' $Root @{
-            OLLAMA_HOST = "127.0.0.1:$OllamaPort"; LLAMA_ARG_CACHE_RAM = '0'; OLLAMA_NO_CLOUD = '1'
-            OLLAMA_MAX_LOADED_MODELS = '1'; OLLAMA_NUM_PARALLEL = '1'
-        }
+    # It is always one we started ourselves: another might lack the cap, and could not be closed by us.
+    $OllamaPort = $OllamaPorts | Where-Object { -not (Test-Port $_) } | Select-Object -First 1
+    if (-not $OllamaPort) { throw "Ports $($OllamaPorts[0]) to $($OllamaPorts[-1]) are all in use." }
+    foreach ($port in $OllamaPorts | Where-Object { $_ -lt $OllamaPort }) {
+        $other = Get-Listener $port
+        Say "Port $port belongs to $($other.ProcessName) (process $($other.Id)), which ELSEWHERE did not start. Leaving it alone."
+    }
+    Start-Ours 'ollama' (Get-Command ollama).Source 'serve' $Root @{
+        OLLAMA_HOST = "127.0.0.1:$OllamaPort"; LLAMA_ARG_CACHE_RAM = '0'; OLLAMA_NO_CLOUD = '1'
+        OLLAMA_MAX_LOADED_MODELS = '1'; OLLAMA_NUM_PARALLEL = '1'
     }
     Wait-For 'Ollama' 30 { Test-Url "http://127.0.0.1:$OllamaPort/api/version" }
     Say 'The model is within reach.'

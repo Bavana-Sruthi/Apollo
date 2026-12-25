@@ -61,14 +61,17 @@ export default function SearchView({
   useEffect(() => {
     current.current = true;
     if (query) {
-      search(reality, query).then(
-        (found) => {
-          if (!current.current) return;
-          setAnswer(found);
-          if (found.reach === "now") lookFurther();
-        },
-        (error) => current.current && setProblem(explain(error)),
-      );
+      const ask = () =>
+        search(reality, query).then(
+          (found) => {
+            if (!current.current) return;
+            setAnswer(found);
+            if (found.indexing) ask();
+            else if (found.reach === "now") lookFurther();
+          },
+          (error) => current.current && setProblem(explain(error)),
+        );
+      ask();
     } else {
       getSearches(reality).then(
         (found) => current.current && setPast(found),
@@ -151,7 +154,9 @@ export default function SearchView({
         {answer && (
           <>
             <p className="mt-6 font-dial text-[0.7rem]">
-              {shown.length === 0
+              {answer.indexing
+                ? "Still reading through the archive. More will appear."
+                : shown.length === 0
                 ? "Nothing is known about that yet."
                 : `${shown.length}${shown.length === 20 ? " nearest" : ""} ${shown.length === 1 ? "page" : "pages"} in ${answer.seconds} s`}
             </p>

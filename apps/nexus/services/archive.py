@@ -345,16 +345,19 @@ class Archive:
                    ORDER BY page_id IS NOT NULL, CASE WHEN page_id IS NULL THEN id ELSE -id END LIMIT 400""",
                 (universe_id,)).fetchall()
 
-    def unindexed(self, universe_id: str, with_meaning: bool) -> list[dict]:
-        """Pages whose shown edition is not the one in the index, and addresses it has not heard of.
+    def unindexed(self, universe_id: str, with_meaning: bool, limit: int) -> list[dict]:
+        """Up to `limit` pages whose shown edition is not the one in the index, and addresses it has not heard of.
         `html` is null for whatever nobody has opened."""
         with self.pool.connection() as db:
             pages = db.execute(
                 """SELECT p.address, p.id AS page_id, p.edition, p.title, s.name AS site_name, '' AS words, p.html
                    FROM pages p JOIN sites s ON s.id = p.site_id
                    LEFT JOIN findings f ON f.universe_id = p.universe_id AND f.address = p.address
-                   WHERE p.universe_id = %s AND (f.edition IS DISTINCT FROM p.edition OR (%s AND f.meaning IS NULL))""",
-                (universe_id, with_meaning)).fetchall()
+                   WHERE p.universe_id = %s AND (f.edition IS DISTINCT FROM p.edition OR (%s AND f.meaning IS NULL))
+                   ORDER BY p.id DESC LIMIT %s""",
+                (universe_id, with_meaning, limit)).fetchall()
+            if len(pages) == limit:
+                return pages
             others = db.execute(
                 """WITH heard AS (
                        SELECT s.host AS address, s.name AS title, s.name AS site_name, s.description AS words, 0 AS turn
@@ -377,49 +380,72 @@ class Archive:
                    WHERE NOT EXISTS (SELECT 1 FROM pages p WHERE p.universe_id = %(u)s AND p.address = h.address)
                      AND NOT EXISTS (SELECT 1 FROM findings f WHERE f.universe_id = %(u)s AND f.address = h.address
                                      AND (f.meaning IS NOT NULL OR NOT %(m)s))
-                   ORDER BY h.address, h.turn""", {"u": universe_id, "m": with_meaning}).fetchall()
+                   ORDER BY h.address, h.turn LIMIT %(n)s""", {"u": universe_id, "m": with_meaning, "n": limit - len(pages)}).fetchall()
         return pages + others
 
-    def index(self, universe_id: str, row: dict) -> None:
-        with self.pool.connection() as db:
-            db.execute(
+    def index(self, universe_id: str, rows: list[dict]) -> None:
+        with self.pool.connection() as db, db.cursor() as cursor:
+            cursor.executemany(
                 """INSERT INTO findings (universe_id, address, page_id, edition, title, site_name, words, meaning)
                    VALUES (%(u)s, %(address)s, %(page_id)s, %(edition)s, %(title)s, %(site_name)s, %(words)s, %(meaning)s::vector)
                    ON CONFLICT (universe_id, address) DO UPDATE SET page_id = excluded.page_id, edition = excluded.edition,
                        title = excluded.title, site_name = excluded.site_name, words = excluded.words, meaning = excluded.meaning
                    -- Somebody may have opened and indexed it since this row was read.
                    WHERE excluded.page_id IS NOT NULL OR findings.page_id IS NULL""",
-                {**row, "u": universe_id, "meaning": _vector(row["meaning"])})
+                [{**row, "u": universe_id, "meaning": _vector(row["meaning"])} for row in rows])
 
     def matches(self, universe_id: str, *, strict: str, words: list[str], names: list[str], beginnings: list[str],
-                barred: str, host: str | None, meaning: Sequence[float] | None, alike: float) -> list[dict]:
-        """Everything that matches in any way. `words` and `names` hold a score for each term, 0 if it is absent."""
+                barred: str, host: str | None, meaning: Sequence[float] | None, alike: float, most: int = 100) -> list[dict]:
+        """The best matches of each kind. `words` and `names` hold a score for each term, 0 if it is absent,
+        `having_words` and `having_names` how many entries have it, and `known` how many there are."""
         with self.pool.connection() as db:
             return db.execute(
-                """WITH q AS (SELECT websearch_to_tsquery('english', %(strict)s) AS strict,
-                                     websearch_to_tsquery('english', %(barred)s) AS barred),
+                """WITH q AS MATERIALIZED (
+                       SELECT websearch_to_tsquery('english', %(strict)s) AS strict, websearch_to_tsquery('english', %(barred)s) AS barred,
+                              ARRAY(SELECT websearch_to_tsquery('english', term) FROM unnest(%(words)s::text[])
+                                    WITH ORDINALITY AS t(term, n) ORDER BY n) AS words,
+                              ARRAY(SELECT websearch_to_tsquery('english', term) FROM unnest(%(names)s::text[])
+                                    WITH ORDINALITY AS t(term, n) ORDER BY n)
+                              || ARRAY(SELECT to_tsquery('simple', term) FROM unnest(%(starts)s::text[])
+                                    WITH ORDINALITY AS t(term, n) ORDER BY n) AS names),
+                   -- Each term has its own shortlist, so that a common word cannot crowd out a rare one.
+                   short AS (
+                       SELECT best.id FROM q, unnest(q.words || q.names || q.strict) AS term, LATERAL (
+                           SELECT f.id FROM findings f WHERE f.universe_id = %(u)s AND numnode(term) > 0 AND f.search @@ term
+                             AND (%(host)s::text IS NULL OR split_part(f.address, '/', 1) = %(host)s)
+                             AND NOT (numnode(q.barred) > 0 AND f.search @@ q.barred)
+                           ORDER BY ts_rank('{0.3, 0.3, 0.5, 1}', f.search, term, 1) DESC, f.id LIMIT %(most)s) best
+                       UNION
+                       (SELECT f.id FROM findings f, q WHERE f.universe_id = %(u)s
+                             AND (%(host)s::text IS NULL OR split_part(f.address, '/', 1) = %(host)s)
+                             AND NOT (numnode(q.barred) > 0 AND f.search @@ q.barred)
+                             AND (1 - (f.meaning <=> %(meaning)s::vector) >= %(alike)s
+                                  OR (%(everything)s AND %(host)s::text IS NOT NULL))
+                        ORDER BY f.meaning <=> %(meaning)s::vector, f.id LIMIT %(most)s)),
+                   counts AS MATERIALIZED (
+                       SELECT (SELECT count(*) FROM findings f WHERE f.universe_id = %(u)s) AS known,
+                              ARRAY(SELECT (SELECT count(*) FROM findings f WHERE f.universe_id = %(u)s AND f.search @@ term)
+                                    FROM unnest(q.words) WITH ORDINALITY AS t(term, n) ORDER BY n) AS having_words,
+                              ARRAY(SELECT (SELECT count(*) FROM findings f WHERE f.universe_id = %(u)s AND f.search @@ term)
+                                    FROM unnest(q.names) WITH ORDINALITY AS t(term, n) ORDER BY n) AS having_names
+                       FROM q),
                    scored AS (
-                       SELECT f.id, f.address, f.title, f.site_name, f.page_id IS NOT NULL AS opened, count(*) OVER () AS known,
-                              CASE WHEN numnode(q.strict) > 0 AND f.search @@ q.strict THEN ts_rank_cd('{0.3, 0.3, 0.5, 1}', f.search, q.strict, 1) END AS exact,
-                              ARRAY(SELECT ts_rank('{0.3, 0.3, 0.5, 1}', f.search, websearch_to_tsquery('english', term), 1)
-                                    FROM unnest(%(words)s::text[]) WITH ORDINALITY AS t(term, n) ORDER BY n) AS words,
-                              ARRAY(SELECT ts_rank('{0.3, 0.3, 0.5, 1}', f.search, websearch_to_tsquery('english', term), 1)
-                                    FROM unnest(%(names)s::text[]) WITH ORDINALITY AS t(term, n) ORDER BY n)
-                              || ARRAY(SELECT ts_rank('{0.3, 0.3, 0.5, 1}', f.search, to_tsquery('simple', term), 1)
-                                    FROM unnest(%(starts)s::text[]) WITH ORDINALITY AS t(term, n) ORDER BY n) AS names,
+                       SELECT f.id, f.address, f.title, f.site_name, f.page_id IS NOT NULL AS opened, counts.*,
+                              CASE WHEN numnode(q.strict) > 0 AND f.search @@ q.strict
+                                   THEN ts_rank_cd('{0.3, 0.3, 0.5, 1}', f.search, q.strict, 1) END AS exact,
+                              ARRAY(SELECT ts_rank('{0.3, 0.3, 0.5, 1}', f.search, term, 1)
+                                    FROM unnest(q.words) WITH ORDINALITY AS t(term, n) ORDER BY n) AS words,
+                              ARRAY(SELECT ts_rank('{0.3, 0.3, 0.5, 1}', f.search, term, 1)
+                                    FROM unnest(q.names) WITH ORDINALITY AS t(term, n) ORDER BY n) AS names,
                               1 - (f.meaning <=> %(meaning)s::vector) AS alike
-                       FROM findings f, q
-                       WHERE f.universe_id = %(u)s AND (%(host)s::text IS NULL OR split_part(f.address, '/', 1) = %(host)s)
-                         AND NOT (numnode(q.barred) > 0 AND f.search @@ q.barred))
-                   SELECT id, address, title, site_name, opened, known, exact, words, names,
+                       FROM short JOIN findings f USING (id), q, counts)
+                   SELECT id, address, title, site_name, opened, known, having_words, having_names, exact, words, names,
                           CASE WHEN alike >= %(alike)s THEN alike END AS alike,
                           (SELECT count(*) FROM links l JOIN pages p ON p.id = l.page_id
                            WHERE p.universe_id = %(u)s AND l.target_address = scored.address) AS inbound
-                   FROM scored
-                   WHERE exact IS NOT NULL OR 0 < ANY (words || names) OR alike >= %(alike)s
-                         OR (%(everything)s AND %(host)s::text IS NOT NULL)""",
+                   FROM scored""",
                 {"u": universe_id, "strict": strict, "words": words, "names": [f'"{name}"' for name in names],
-                 "starts": [f"{word}:*" for word in beginnings if word.isalnum()], "barred": barred,
+                 "starts": [f"{word}:*" for word in beginnings if word.isalnum()], "barred": barred, "most": most,
                  "host": host, "meaning": _vector(meaning), "alike": alike, "everything": not strict}).fetchall()
 
     def excerpts(self, universe_id: str, ids: list[int], words: str) -> list[dict]:

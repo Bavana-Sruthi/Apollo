@@ -18,6 +18,7 @@ from models.finds import Finds
 from services.address import BadAddress, normalize
 from services.archive import Archive
 from services.llm import Model, ModelProblem
+from services.meaning import SIZE
 from services.sanitize import read
 
 SHOWN = 20
@@ -26,6 +27,9 @@ PER_SITE = 3  # results from one site before others get their turn
 WEIGHTS = {"exact": 0.5, "loose": 0.25, "wider": 0.3, "alike": 1.0}
 ALIKE = 0.2  # less than this is what nonsense scores
 CLOSE = 0.4  # at least this is about the same thing even if no word is shared
+INDEXING = 1.0  # seconds a search may spend on bringing the index up to date
+BATCH = 100
+NOTHING = [1.0] + [0.0] * (SIZE - 1)  # a direction like any other, near to nothing people ask for
 ENOUGH = 4  # close results; with fewer, the universe has little to say about it
 
 SYSTEM = """You are the index of an internet that already exists. You report pages that are on it.
@@ -42,7 +46,7 @@ class Oracle:
     def search(self, universe: dict, raw: str, remember: bool = True) -> dict:
         started = time.perf_counter()
         query, universe_id = parse(raw), universe["id"]
-        self.catch_up(universe_id)
+        complete = self.catch_up(universe_id)
         names = local_names(query, self.archive.known_facts(universe_id), universe["name"], self.meaning) if query.words else []
         rows = self.archive.matches(
             universe_id, strict=_strict(query), words=[_any([word]) for word in query.words + query.phrases], names=names,
@@ -59,19 +63,30 @@ class Oracle:
         close = sum(row["exact"] is not None or (row["alike"] or 0) >= CLOSE for row in rows)
         return {
             "query": query.text, "also": names, "results": [_shown(row) for row in results],
-            "thin": close < ENOUGH, "reached": self.archive.has_reached(universe_id, query.key),
+            "thin": complete and close < ENOUGH, "indexing": not complete, "reached": self.archive.has_reached(universe_id, query.key),
             "can_reach": bool(query.plain) and not query.host,
             "seconds": round(time.perf_counter() - started, 3),
         }
 
-    def catch_up(self, universe_id: str) -> None:
-        """Indexes whatever was written, rewritten or linked to since the last search."""
-        for row in self.archive.unindexed(universe_id, self.meaning.ready()):
-            html = row.pop("html")
-            words = body(html) if html is not None else row["words"]
-            row["words"] = words.replace("⟦", "[").replace("⟧", "]")
-            vector = self.meaning.of(f"{row['title']}. {row['site_name']}. {row['words'][:1500]}")
-            self.archive.index(universe_id, {**row, "meaning": vector})
+    def catch_up(self, universe_id: str) -> bool:
+        """Indexes whatever was written, rewritten or linked to since the last search. That is a page or
+        two, unless the index is new and the archive is old. Then some of it is left for the next search."""
+        end = time.perf_counter() + INDEXING
+        while rows := self.archive.unindexed(universe_id, self.meaning.ready(), BATCH):
+            self.archive.index(universe_id, [self._entry(row) for row in rows])
+            if len(rows) < BATCH:
+                break
+            if time.perf_counter() > end:
+                return False
+        return True
+
+    def _entry(self, row: dict) -> dict:
+        html = row.pop("html")
+        words = (body(html) if html is not None else row["words"]).replace("⟦", "[").replace("⟧", "]")
+        vector = self.meaning.of(f"{row['title']}. {row['site_name']}. {words[:1500]}")
+        if vector is None and self.meaning.ready():  # not one known word, which must not look like "not indexed yet"
+            vector = NOTHING
+        return {**row, "words": words, "meaning": vector}
 
     # Reaching further
 
@@ -81,9 +96,11 @@ class Oracle:
         if query.plain and not query.host and not self.archive.has_reached(universe_id, query.key):
             facts, sites = self.archive.known_facts(universe_id), self.archive.sites(universe_id)
             prompt = _ask(universe, query, facts, sites)
-            answer, _ = self.model.ask("oracle", SYSTEM, prompt, Finds)
-            finds = self._sound(universe, answer, facts, sites)
-            if not finds:
+            for _ in range(2):
+                answer, _ = self.model.ask("oracle", SYSTEM, prompt, Finds)
+                if finds := self._sound(universe, answer, facts, sites):
+                    break
+            else:
                 raise ModelProblem("bad_answer", "Nothing that came back could be made out.")
             self.archive.save_reach(universe_id, query.key, finds)
         return self.search(universe, raw, remember=False)
@@ -124,9 +141,8 @@ def weigh(rows: list[dict]) -> None:
     """Adds up the words each page has. The fewer pages have a word, the more it says: where
     everything is about dreams, "dream" says nothing."""
     for way, found in (("loose", "words"), ("wider", "names")):
-        having = [sum(score > 0 for score in column) for column in zip(*(row[found] for row in rows))]
         for row in rows:
-            total = sum(score * log(1 + (row["known"] - n + 0.5) / (n + 0.5)) for score, n in zip(row[found], having))
+            total = sum(score * log(1 + (row["known"] - n + 0.5) / (n + 0.5)) for score, n in zip(row[found], row[f"having_{found}"]))
             row[way] = total or None
 
 

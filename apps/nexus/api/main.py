@@ -162,7 +162,7 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         handy = keeper.level == "calm" or (keeper.level == "tight" and keeper.loaded)
         reach = ("never" if not result.pop("can_reach") else "done" if result["reached"] else
                  "now" if result["thin"] and handy else "offer")
-        return {**{key: result[key] for key in ("query", "also", "results", "seconds")}, "reach": reach}
+        return {**{key: result[key] for key in ("query", "also", "results", "seconds", "indexing")}, "reach": reach}
 
     @app.post("/universes/{universe_id}/search")
     def search(universe_id: str, body: Question):

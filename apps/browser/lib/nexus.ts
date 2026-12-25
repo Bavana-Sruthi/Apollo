@@ -82,6 +82,8 @@ export type SearchAnswer = {
   also: string[];
   results: Finding[];
   seconds: number;
+  /** An old archive is still being indexed, so asking again will find more. */
+  indexing: boolean;
   /** Whether to look further out: by itself, if asked to, not again, or not at all. */
   reach: "now" | "offer" | "done" | "never";
 };

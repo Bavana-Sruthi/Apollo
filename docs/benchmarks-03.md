@@ -22,6 +22,15 @@ nowhere on the page ("underage") are the weakest spot.
 
 Word vectors: `potion-base-8M` (30 MB) did as well as `potion-retrieval-32M` (129 MB).
 
+## Without the internet: `benchmarks.sealed`
+
+NEXUS ran in a Docker network with no way out except to PostgreSQL and Ollama, and first had to fail to
+reach four places on the internet. Then: a search by meaning (0.2 s), looking further out (14.5 s), a page it found
+(16.5 s), a restart, and the same results and page again. Ollama had no connection outside this computer.
+
+`npm run offline` covers ORACLE too. Its only run so far does not count for that part: the Wi-Fi came
+back after 33 seconds.
+
 ## Speed and memory
 
 | | |
@@ -33,7 +42,28 @@ Word vectors: `potion-base-8M` (30 MB) did as well as `potion-retrieval-32M` (12
 
 A first version read the vectors with numpy, which set aside 360 MB more. It is gone.
 
+## Large archives: `benchmarks.archive_size`
+
+The labelled pages hidden among others, and a second universe of the same size in the same tables.
+All 48 queries.
+
+| Pages in each universe | Median search | Slowest | First place | In the first three | Results from the other universe |
+|---|---|---|---|---|---|
+| 100 | 27 ms | 42 ms | 29 | 40 | 0 |
+| 1,000 | 51 ms | 79 ms | 28 | 35 | 0 |
+| 10,000 | 104 ms | 175 ms | 27 | 32 | 0 |
+
+At first 10,000 pages took 627 ms, because every weak match was scored. Now PostgreSQL makes a short
+list for each word, each local name and the meaning, and only those are scored. Results are as good.
+
+An archive that has never been searched is indexed at the first search: 19 s for 10,000 pages, a
+second at a time, newest pages first. The browser says so and shows more as it goes. Before, that
+search would have taken over a minute, with every page in memory at once.
+
 ## Reaching further
+
+`benchmarks.discovery`: ten queries in two universes. All ten found something: 43 pages reported, 37
+kept after the checks, 22 new sites, 13 s in the middle.
 
 Real model, universes from the endurance test. It took 7 to 10 seconds, 12 to 16 with the inspection
 that keeps out what breaks a law, and mostly brought 3 to 5 sites nobody had come across. For "lost umbrellas" in

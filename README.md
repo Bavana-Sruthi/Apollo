@@ -22,8 +22,8 @@ On Windows, once `ollama pull qwen3:4b` is done:
   and opens it.
 - **`elsewhere-stop.cmd`** closes it all. Nothing in the archive is lost.
 
-It runs its own Ollama on port 11435, with a cap on the prompts Ollama would
-otherwise keep in memory, and leaves any Ollama you already use alone. Logs are in
+It runs its own Ollama on port 11435 (or the next free one), with a cap on the prompts Ollama would
+otherwise keep in memory, and stops only what it started itself. Any other Ollama is left alone. Logs are in
 `.run`.
 
 ### By hand, for development
@@ -176,6 +176,7 @@ cd apps/nexus && uv run pytest       # engines; uses its own database
 cd apps/nexus && uv run pytest -m live   # asks the real Ollama one question
 cd apps/browser && npm run e2e       # visits, restarts everything, compares
 cd apps/browser && npm run offline   # real model, no internet; see e2e/offline.mjs
+cd apps/nexus && uv run python -m benchmarks.sealed   # real model, NEXUS cut off from the internet
 ```
 
-Only `live` and `offline` call a model. Benchmarks are in `apps/nexus/benchmarks`. The browser test restarts the Postgres container.
+Only `live`, `offline` and `sealed` call a model. Benchmarks are in `apps/nexus/benchmarks`. The browser test restarts the Postgres container.

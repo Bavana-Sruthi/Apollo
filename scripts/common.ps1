@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $Root = Split-Path $PSScriptRoot -Parent
 $Run = Join-Path $Root '.run'
 $State = Join-Path $Run 'processes.json'
-$OllamaPort = 11435   # its own, so that an Ollama you already use is left alone
+$OllamaPorts = 11435..11444   # never 11434, where an Ollama you already use is left alone
 
 function Say($text) { Write-Host "  $text" }
 
@@ -40,14 +40,32 @@ function Get-Ours($entry) {
     if ($process -and $process.StartTime.ToUniversalTime().ToString('o') -eq $entry.started) { $process }
 }
 
+# Who is listening on a port, or nothing.
+function Get-Listener($port) {
+    $id = (Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess
+    if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue }
+}
+
 function Stop-Tree($id) {
-    foreach ($child in Get-CimInstance Win32_Process -Filter "ParentProcessId=$id") { Stop-Tree $child.ProcessId }
+    $process = Get-CimInstance Win32_Process -Filter "ProcessId=$id"
+    if (-not $process) { return }
+    foreach ($child in Get-CimInstance Win32_Process -Filter "ParentProcessId=$id") {
+        # Windows gives numbers out again. Whatever is older than its "parent" is somebody else's.
+        if ($child.CreationDate -ge $process.CreationDate) { Stop-Tree $child.ProcessId }
+    }
     Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
 }
 
+# Stops only what we have a record of having started, and forgets only what has really stopped.
 function Stop-Ours {
+    $left = @()
     foreach ($entry in Get-Started) {
-        if (Get-Ours $entry) { Stop-Tree $entry.id; Say "Stopped $($entry.name)." }
+        $process = Get-Ours $entry
+        if (-not $process) { continue }
+        Stop-Tree $entry.id
+        if ($process.WaitForExit(10000)) { Say "Stopped $($entry.name)." }
+        else { $left += $entry; Say "$($entry.name) (process $($entry.id)) did not stop. Running this again will try again." }
     }
-    if (Test-Path $State) { Remove-Item $State }
+    if ($left.Count) { ConvertTo-Json @($left) | Set-Content $State -Encoding UTF8 }
+    elseif (Test-Path $State) { Remove-Item $State }
 }

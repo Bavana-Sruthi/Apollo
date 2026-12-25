@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api.main import create_app
+from engines.oracle import engine
 from engines.oracle.engine import Oracle, body, rank, spread, weigh
 from engines.oracle.query import local_names, parse
 from engines.weaver import prompts
@@ -92,7 +93,7 @@ def test_without_vectors_words_are_enough_and_meanings_are_added_later(archive, 
     assert addresses(oracle(archive, meaning=Wordless()).search(dreams, "encyclopedia"))[0] == "sleepedia.uni"
     assert rows(archive, "SELECT count(*) n FROM findings WHERE meaning IS NOT NULL")[0]["n"] == 0
     oracle(archive).search(dreams, "newspaper")
-    assert rows(archive, "SELECT count(*) n FROM findings WHERE meaning IS NOT NULL")[0]["n"] >= 2
+    assert rows(archive, "SELECT count(*) n FROM findings WHERE meaning IS NOT NULL")[0]["n"] == 5
 
 
 @pytest.mark.parametrize("odd", ['"', "-", "' OR 1=1 --", "a & | ! b:*", "%s %(u)s", "<b>x</b>", "đ40", "夢", "the of and", "-bank", "site:", "⟦x⟧"])
@@ -124,6 +125,22 @@ def test_written_pages_replace_what_was_only_heard_of(archive, dreams):
     assert addresses(find(dreams, "ferrets")) == []
 
 
+def test_an_old_archive_is_indexed_a_little_at_a_time(archive, dreams, monkeypatch):
+    with archive.pool.connection() as db:
+        db.execute("""INSERT INTO pages (universe_id, site_id, address, title, css, html, model)
+                      SELECT universe_id, id, 'sleepedia.uni/' || n, '☃', '', '<p>☃ ferret' || n || '</p>', 'm'
+                      FROM sites, generate_series(1, 250) n WHERE host = 'sleepedia.uni'""")
+    monkeypatch.setattr(engine, "INDEXING", 0)
+    find = oracle(archive, meaning=Topics()).search
+    assert addresses(find(dreams, "ferret250")) == ["sleepedia.uni/250"]  # the newest pages come first
+    early = find(dreams, "ferret1")
+    assert early["indexing"] and not early["thin"] and early["results"] == []
+    done = find(dreams, "ferret1")
+    assert not done["indexing"] and addresses(done) == ["sleepedia.uni/1"]
+    archive.index = None  # and nothing is ever indexed twice, even if it has no known word
+    assert not find(dreams, "ferret1")["indexing"]
+
+
 def test_menus_are_not_what_a_page_is_about(archive, dreams):
     assert body("<header>Bank</header><main><nav><a>Fees</a></nav><h1>Terms</h1><p>Ferrets.</p></main>") == "Ferrets."
     assert body("<header><h1>All of it</h1></header>") == "All of it"
@@ -152,7 +169,8 @@ def test_ranking():
 
 
 def test_a_word_that_is_everywhere_says_little():
-    pages = [{"known": 9, "words": [.1, 0], "names": []} for _ in range(8)] + [{"known": 9, "words": [0, .1], "names": []}]
+    count = {"known": 9, "having_words": [8, 1], "having_names": []}
+    pages = [{**count, "words": [.1, 0], "names": []} for _ in range(8)] + [{**count, "words": [0, .1], "names": []}]
     weigh(pages)
     assert pages[8]["loose"] > 5 * pages[0]["loose"] and pages[0]["wider"] is None
 

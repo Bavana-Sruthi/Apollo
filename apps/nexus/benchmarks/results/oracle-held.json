@@ -1,11 +1,11 @@
 [
  {
   "way": "words",
-  "first": 11,
-  "in_first_three": 15,
+  "first": 13,
+  "in_first_three": 17,
   "of": 20,
-  "mrr": 0.67,
-  "ms": 27,
+  "mrr": 0.75,
+  "ms": 26,
   "slowest_ms": 32
  },
  {
@@ -13,9 +13,9 @@
   "first": 14,
   "in_first_three": 17,
   "of": 20,
-  "mrr": 0.77,
-  "ms": 25,
-  "slowest_ms": 34
+  "mrr": 0.78,
+  "ms": 22,
+  "slowest_ms": 26
  },
  {
   "way": "both",
@@ -23,8 +23,8 @@
   "in_first_three": 17,
   "of": 20,
   "mrr": 0.75,
-  "ms": 24,
-  "slowest_ms": 42
+  "ms": 23,
+  "slowest_ms": 26
  },
  {
   "way": "both, expanded",
@@ -32,7 +32,7 @@
   "in_first_three": 17,
   "of": 20,
   "mrr": 0.75,
-  "ms": 26,
-  "slowest_ms": 35
+  "ms": 22,
+  "slowest_ms": 25
  }
 ]
