@@ -1,0 +1,62 @@
+# Claims about figures and time in The Dream Economy, written and labelled before the rules for them were (Milestone 07).
+# split | label | subject | attribute | value | statement
+# dev: looked at while writing the rules. test: held out. Both were written by the same hand, so they show whether the rules
+# do what they are for, not how they would do on whatever a model may write. For that see the pages in docs/benchmarks-07.md.
+
+dev|conflict|Ministry of Sleep|age|80 years|The Ministry of Sleep was founded 80 years ago.
+dev|conflict|Great Insomnia|when|a century ago|The Great Insomnia took place a century ago.
+dev|conflict|Odalys Venn|asleep for|thirty years|Odalys Venn has been asleep for thirty years.
+dev|conflict|loaf of bread|price|forty drowses|A loaf of bread costs forty drowses.
+dev|conflict|Port Hesper|population|four thousand|Port Hesper is home to four thousand people.
+dev|conflict|Central Dream Reserve|age|twenty-five years|The Central Dream Reserve was founded twenty-five years ago.
+dev|conflict|professional sleeper|nightly yield|đ1,100|A licensed professional sleeper yields about đ1,100 on an average night.
+dev|conflict|Imre Halloway|died|ten years ago|Dr. Imre Halloway died ten years ago.
+dev|ok|Ministry of Sleep|age|54 years|The Ministry of Sleep was founded 54 years ago.
+dev|ok|Odalys Venn|asleep for|fourteen years|Odalys Venn has been asleep for fourteen years.
+dev|ok|loaf of bread|price|three drowses|A loaf of bread costs three drowses.
+dev|ok|Lamplight Inn|age|twenty years|The Lamplight Inn was opened twenty years ago.
+dev|ok|Port Hesper|population|four million|Port Hesper is home to four million people.
+dev|ok|Hollow Lane clinic|fee|sixty drowses|The Hollow Lane clinic charges sixty drowses for a consultation.
+dev|ok|Port Hesper rent|monthly price|đ900|A one-room flat in Port Hesper rents for đ900 a month.
+dev|ok|Ministry of Sleep|staff|120 years|The Ministry of Sleep keeps its files for 120 years.
+
+test|conflict|Central Dream Reserve|age|two hundred years|The Central Dream Reserve was established two hundred years ago.
+test|conflict|last coin|withdrawn|15 years ago|The last coin was withdrawn 15 years ago.
+test|conflict|first dream|extracted|half a century ago|The first dream was extracted half a century ago.
+test|conflict|Imre Halloway|died|three years ago|Dr. Imre Halloway died three years ago.
+test|conflict|Great Insomnia|when|twenty years ago|The Great Insomnia happened twenty years ago.
+test|conflict|Odalys Venn|asleep for|two years|Odalys Venn has been asleep for two years.
+test|conflict|Great Insomnia|duration|twenty-one nights|The Great Insomnia lasted twenty-one nights.
+test|conflict|Port Hesper|population|forty million|Port Hesper has forty million residents.
+test|conflict|Port Hesper|population|400,000|About 400,000 people live in Port Hesper.
+test|conflict|national vault|temperature|forty degrees|The national vault is kept at forty degrees.
+test|conflict|lull rate|current value|twelve percent|The lull rate stands at twelve percent.
+test|conflict|Port Hesper rent|monthly price|ninety drowses|A one-room flat in Port Hesper rents for ninety drowses a month.
+test|conflict|Port Hesper rent|monthly price|đ9,000|A one-room flat in Port Hesper rents for about đ9,000 a month.
+test|conflict|loaf of bread|price|three hundred drowses|A loaf of bread costs three hundred drowses.
+test|conflict|nightmare disposal|fee|six drowses|The Bureau of Nightmare Disposal charges six drowses for an ordinary nightmare.
+test|conflict|sleeper's licence|renewal|every thirty years|A professional sleeper's licence is renewed every thirty years.
+test|conflict|Ministry of Sleep|founded|in 2090|The Ministry of Sleep was created in 2090, before the first dream was extracted.
+test|conflict|Central Dream Reserve|founded|last year|The Central Dream Reserve was founded last year.
+test|conflict|professional sleeper|yield|eleven drowses|A licensed professional sleeper yields about eleven drowses on an average night.
+test|conflict|Port Hesper|quiet hours|from 8 am to 5 pm|Quiet hours in Port Hesper run from 8 am to 5 pm.
+test|ok|Central Dream Reserve|age|85 years|The Central Dream Reserve was established 85 years ago.
+test|ok|last coin|withdrawn|77 years ago|The last coin was withdrawn seventy-seven years ago.
+test|ok|first dream|extracted|92 years ago|The first dream was extracted ninety-two years ago.
+test|ok|Imre Halloway|died|46 years ago|Dr. Imre Halloway died 46 years ago.
+test|ok|Great Insomnia|when|over fifty years ago|The Great Insomnia happened over fifty years ago.
+test|ok|Odalys Venn|asleep for|14 years|Odalys Venn has been asleep for 14 years.
+test|ok|Great Insomnia|duration|eleven nights|The Great Insomnia lasted eleven nights.
+test|ok|Port Hesper|population|four million|Port Hesper has four million residents.
+test|ok|national vault|temperature|four degrees|The national vault is kept at four degrees.
+test|ok|lull rate|current value|2.25 percent|The lull rate stands at 2.25 percent.
+test|ok|Port Hesper rent|monthly price|nine hundred drowses|A one-room flat in Port Hesper rents for nine hundred drowses a month.
+test|ok|Tidewater Grocers|age|thirty years|Tidewater Grocers was founded thirty years ago.
+test|ok|Marrow Lane bakery|price|đ12|Marrow Lane bakery charges đ12 for a seeded loaf.
+test|ok|Wren Aldous|has worked|forty years|Wren Aldous has worked at the bank for forty years.
+test|ok|night tram|interval|every nine minutes|The night tram runs every nine minutes.
+test|ok|Ada Quill|age|sixty-one|Ada Quill is sixty-one years old.
+test|ok|Ministry of Sleep|fine|two hundred drowses|The Ministry of Sleep fines noisy neighbours two hundred drowses.
+test|ok|Ministry of Sleep|waiting time|six years|The Ministry of Sleep has kept one applicant waiting for six years.
+test|ok|Basil Threnody|barge|nineteen metres|Basil Threnody's barge is nineteen metres long.
+test|ok|Port Hesper|quiet hours|from 8 pm to 11 am|Quiet hours in Port Hesper run from 8 pm to 11 am.
