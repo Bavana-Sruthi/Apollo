@@ -6,7 +6,7 @@ has happened, and so is whatever may follow from an event, with the event as its
 import heapq
 from collections.abc import Callable, Iterator
 
-from engines.chronos.kinds import CHANCES, KINDS, REST, Draft, Moment, quarter
+from engines.chronos.kinds import CHANCES, KINDS, KINDS_LATER, REST, Draft, Moment, chances, quarter
 from engines.chronos.world import Dice, Setting, apply, begin, seal
 
 QUARTER = 91
@@ -16,7 +16,10 @@ TRIES = 4
 ORDER = {"quarter": 0, "follow": 1, "arrive": 2}
 
 
-def start(place: Setting) -> dict:
+EDITION = 2  # of what can happen. New universes begin with this one, and each stays with its own
+
+
+def start(place: Setting, edition: int = 1) -> dict:
     """Day 0, with the first things already on their way."""
     state, dice = begin(place), Dice(place.seed)
     queue = [[QUARTER, ORDER["quarter"], "quarter/1", "quarter", None, {}]]
@@ -24,6 +27,8 @@ def start(place: Setting) -> dict:
         queue.append([dice.between(3, LATE, domain, "first"), ORDER["arrive"], f"{domain}/1", "arrive", None, {}])
     heapq.heapify(queue)
     state["queue"] = queue
+    if edition > 1:
+        state["edition"] = edition
     return state
 
 
@@ -63,7 +68,7 @@ def _next(path: str) -> str:
 
 
 def _choose(moment: Moment, domain: str) -> str:
-    weights = [(kind.__name__, weigh(moment.state["levels"])) for kind, weigh in CHANCES[domain].items()]
+    weights = [(kind.__name__, weigh(moment.state["levels"])) for kind, weigh in chances(moment.state)[domain].items()]
     at = moment.roll(sum(weight for _, weight in weights), "kind")
     for name, weight in weights:
         if at < weight:
@@ -73,7 +78,7 @@ def _choose(moment: Moment, domain: str) -> str:
 
 
 def _attempt(moment: Moment, kind: str, allowed: Callable[[dict, dict], bool]) -> tuple[dict, Draft] | None:
-    domain, make = KINDS[kind]
+    domain, make = KINDS.get(kind) or KINDS_LATER[kind]
     draft = make(moment)
     if not draft:
         return None

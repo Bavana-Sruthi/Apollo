@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { type Atlas as Map, getRoute, listen, NexusError, type Reality, type Stray, unseal } from "@/lib/nexus";
 import Trace from "./Trace";
+import { play } from "@/lib/sound";
+import { Button } from "./ui";
 
 const KINDS = { touch: "Beside it", double: "Somebody", artifact: "Something", parallel: "The same, twice", origin: "By way of it" };
 
@@ -51,7 +53,10 @@ export default function Atlas({
   async function hearIt() {
     try {
       const { heard: stray } = await listen(chosen!.id);
-      if (stray) setHeard({ from: chosen!.id, stray });
+      if (stray) {
+        play("stray");
+        setHeard({ from: chosen!.id, stray });
+      }
       else setNote("It has stopped.");
       await onChange();
     } catch (error) {
@@ -59,7 +64,6 @@ export default function Atlas({
     }
   }
 
-  const button = "border border-line/60 px-5 py-2.5 text-lg hover:border-signal";
   return (
     <section aria-label="Atlas" className="max-w-xl">
       <h1 className="text-4xl italic sm:text-5xl">{chosen ? chosen.name : "How it hangs together"}</h1>
@@ -75,14 +79,12 @@ export default function Atlas({
 
       {chosen && (
         <div className="mt-6 flex flex-wrap gap-3">
-          <button className="bg-signal px-5 py-2.5 text-lg text-chart-deep hover:bg-line" onClick={() => onOpen(chosen)}>
-            Open portal
-          </button>
-          {signal && <button className={button} onClick={hearIt}>Listen</button>}
+          <Button kind="main" onClick={() => onOpen(chosen)}>Open portal</Button>
+          {signal && <Button onClick={hearIt}>Listen</Button>}
           {sealed && (
-            <button className={button} onClick={() => unseal(chosen.id).then(onChange, () => setNote("It would not open."))}>
+            <Button onClick={() => unseal(chosen.id).then(onChange, () => setNote("It would not open."))}>
               Let it be reached
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -94,7 +96,7 @@ export default function Atlas({
       {signal && !heard && <p className="mt-3 text-lg italic">Something is coming from there that is not of it.</p>}
 
       {heard && heard.from === chosen?.id && (
-        <div className="reading mt-6 border-l-2 border-signal pl-5">
+        <div className="reading mt-6 border-l-2 border-sky pl-5">
           <Trace sigil={heard.stray.sigil} text={heard.stray.text} />
           <button className="mt-2 text-lg underline underline-offset-4" onClick={onJournal}>It is in your journal</button>
         </div>
@@ -106,7 +108,7 @@ export default function Atlas({
             const other = one.a === chosen!.id ? one.b : one.a;
             return (
               <li key={n}>
-                <button className="italic underline underline-offset-4 hover:text-signal" onClick={() => onChoose(other)}>{nameOf(other)}</button>
+                <button className="italic underline underline-offset-4 hover:text-gold" onClick={() => onChoose(other)}>{nameOf(other)}</button>
                 <span className="ml-3 font-dial text-[0.65rem]">{KINDS[one.kind]}</span>
                 <p className="max-w-[52ch] leading-snug">{one.said}</p>
               </li>
@@ -117,7 +119,7 @@ export default function Atlas({
       {chosen && atlas.connections.length > 1 && (
         <label className="mt-6 flex flex-wrap items-baseline gap-3 text-lg">
           The way from here to
-          <select value={towards} onChange={(event) => setTowards(event.target.value)} className="border-b border-line bg-chart px-1 py-1">
+          <select value={towards} onChange={(event) => setTowards(event.target.value)} className="border-b border-edge bg-night px-1 py-1">
             <option value="">...</option>
             {realities.filter(({ id }) => id !== chosen.id && atlas.connections.some(({ a, b }) => a === id || b === id)).map(({ id, name }) => (
               <option key={id} value={id}>{name}</option>

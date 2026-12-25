@@ -1,7 +1,10 @@
 """ARCHIVE: the database. Saved pages are the truth; nothing regenerates them."""
-from collections.abc import Sequence
+import re
+import secrets
+from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from decimal import Decimal
+from pathlib import Path
 
 import psycopg
 import yaml
@@ -20,33 +23,65 @@ def _vector(values: Sequence[float] | None) -> str | None:
 class Archive:
     def __init__(self, url: str):
         self.url = url
-        # The check replaces connections that died with a restarted database.
-        self.pool = ConnectionPool(url, kwargs={"row_factory": dict_row}, open=False, max_size=10,
-                                   check=ConnectionPool.check_connection)
+        self.mark = f"elsewhere-{secrets.token_hex(6)}"  # by which the database tells our connections from those of others
+        self.pool = self._pool()
 
-    def open(self) -> None:
+    def _pool(self) -> ConnectionPool:
+        # The check replaces connections that died with a restarted database.
+        return ConnectionPool(self.url, kwargs={"row_factory": dict_row, "application_name": self.mark}, open=False, max_size=10, check=ConnectionPool.check_connection)
+
+    def open(self, before_change: Callable[[], object] | None = None) -> None:
+        """`before_change` is called if the tables of an archive that is in use are about to change."""
         self.pool.open(wait=True, timeout=15)
+        if before_change and self.behind():
+            before_change()
         self.migrate()
         self.load_handcrafted()
 
     def close(self) -> None:
         self.pool.close()
 
+    def reopen(self) -> None:
+        """After the database has been replaced by another of the same name."""
+        self.pool = self._pool()
+        self.open()
+
     # Setup
 
-    def migrate(self) -> None:
+    @staticmethod
+    def known_migrations() -> list[str]:
+        return sorted(path.name for path in (ROOT / "database" / "migrations").glob("*.sql"))
+
+    @staticmethod
+    def handcrafted() -> list[Path]:
+        return sorted((ROOT / "universes" / "handcrafted").glob("*.yaml"))
+
+    def _done(self, db) -> set[str]:
+        there = db.execute("SELECT to_regclass('schema_migrations') AS t").fetchone()["t"]
+        return {row["name"] for row in db.execute("SELECT name FROM schema_migrations")} if there else set()
+
+    def behind(self) -> bool:
+        """Whether this archive was in use before some of the migrations there are now."""
+        with self.pool.connection() as db:
+            done = self._done(db)
+        return bool(done) and bool(set(self.known_migrations()) - done)
+
+    def migrate(self, only: set[str] | None = None) -> None:
+        """All that are missing, or none of them. An archive a newer version has changed is not opened."""
         with self.pool.connection() as db:
             db.execute("SELECT pg_advisory_xact_lock(727)")
             db.execute("CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY)")
-            done = {row["name"] for row in db.execute("SELECT name FROM schema_migrations")}
-            for path in sorted((ROOT / "database" / "migrations").glob("*.sql")):
-                if path.name not in done:
-                    db.execute(path.read_text(encoding="utf-8"))
-                    db.execute("INSERT INTO schema_migrations VALUES (%s)", (path.name,))
+            done = self._done(db)
+            if newer := done - set(self.known_migrations()):
+                raise RuntimeError(f"A newer version of ELSEWHERE has used this archive ({sorted(newer)[-1]}). Use that one, or restore a backup.")
+            for name in self.known_migrations():
+                if name not in done and (only is None or name in only):
+                    db.execute((ROOT / "database" / "migrations" / name).read_text(encoding="utf-8"))
+                    db.execute("INSERT INTO schema_migrations VALUES (%s)", (name,))
 
     def load_handcrafted(self) -> None:
         """Adds authored universes once. An existing universe is never rewritten."""
-        for path in sorted((ROOT / "universes" / "handcrafted").glob("*.yaml")):
+        for path in self.handcrafted():
             world = yaml.safe_load(path.read_text(encoding="utf-8"))
             facts, sites = world.pop("facts"), world.pop("sites")
             columns = ("id", "name", "tagline", "year", "seed", "stability", "entry_address")
@@ -107,9 +142,61 @@ class Archive:
             db.execute("""UPDATE signals SET state = %s, problem = %s, found = CASE WHEN %s = 'released' THEN '{}' ELSE found END
                           WHERE id = %s AND state = 'seeking'""", (state, problem, state, signal_id))
 
+    def take_up(self, signal_id: int, found: dict) -> dict | None:
+        """Goes on with a signal that was lost, from what had come through. None if it was not lost, or somebody is looking there already."""
+        try:
+            with self.pool.connection() as db:
+                return db.execute("""UPDATE signals SET state = 'seeking', problem = NULL, tries = tries + 1, found = %s
+                                     WHERE id = %s AND state = 'lost' RETURNING *""", (Jsonb(found), signal_id)).fetchone()
+        except psycopg.errors.UniqueViolation:
+            return None
+
+    def keep_trying(self, signal_id: int, found: dict) -> dict | None:
+        """The same, before anybody has heard that it was lost. None if it was let go meanwhile."""
+        with self.pool.connection() as db:
+            return db.execute("UPDATE signals SET tries = tries + 1, found = %s WHERE id = %s AND state = 'seeking' RETURNING *", (Jsonb(found), signal_id)).fetchone()
+
     def universe_names(self) -> list[str]:
         with self.pool.connection() as db:
             return [row["name"] for row in db.execute("SELECT name FROM universes")]
+
+    # Bookmarks
+
+    def bookmarks(self, universe_id: str) -> list[dict]:
+        with self.pool.connection() as db:
+            return db.execute("SELECT address, title, created_at FROM bookmarks WHERE universe_id = %s ORDER BY created_at DESC, address", (universe_id,)).fetchall()
+
+    def bookmark(self, universe_id: str, address: str, title: str, kept: bool) -> None:
+        with self.pool.connection() as db:
+            if kept:
+                db.execute("""INSERT INTO bookmarks (universe_id, address, title) VALUES (%s, %s, %s)
+                              ON CONFLICT (universe_id, address) DO UPDATE SET title = excluded.title""", (universe_id, address, title))
+            else:
+                db.execute("DELETE FROM bookmarks WHERE universe_id = %s AND address = %s", (universe_id, address))
+
+    def suggestions(self, universe_id: str, typed: str, limit: int = 8) -> list[dict]:
+        """What somebody may be about to type: where they have been before where they could go, and best of all what they have marked."""
+        like = "%" + re.sub(r"([%_\\])", r"\\\1", typed.strip().lower()) + "%"
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT DISTINCT ON (rank, seen, what) kind, what, title FROM (
+                       SELECT DISTINCT ON (what) * FROM (
+                           SELECT 1 AS rank, 'bookmark' AS kind, address AS what, title, -extract(epoch FROM created_at) AS seen FROM bookmarks WHERE universe_id = %(u)s
+                           UNION ALL SELECT 2, 'page', p.address, p.title, -(SELECT count(*) FROM visits v WHERE v.page_id = p.id) FROM pages p WHERE p.universe_id = %(u)s
+                           UNION ALL SELECT 3, 'site', host, name, id FROM sites WHERE universe_id = %(u)s
+                           UNION ALL SELECT 4, 'search', query, '', -max(id) FROM searches WHERE universe_id = %(u)s GROUP BY query
+                       ) every WHERE lower(what) LIKE %(like)s OR lower(title) LIKE %(like)s ORDER BY what, rank) best
+                   ORDER BY rank, seen, what LIMIT %(limit)s""", {"u": universe_id, "like": like, "limit": limit}).fetchall()
+
+    def size(self) -> dict:
+        with self.pool.connection() as db:
+            return db.execute("""SELECT pg_database_size(current_database()) AS bytes, current_setting('server_version') AS version, (SELECT count(*) FROM universes) AS universes,
+                                 (SELECT count(*) FROM pages) AS pages, (SELECT count(*) FROM drafts) AS drafts, (SELECT count(*) FROM messages) AS messages""").fetchone()
+
+    def clear_drafts(self) -> int:
+        """Pages nobody has asked for. They are written again if somebody does."""
+        with self.pool.connection() as db:
+            return db.execute("DELETE FROM drafts").rowcount
 
     # Reading
 
@@ -593,7 +680,7 @@ class Archive:
     def acquaintance(self, universe_id: str, person_id: int) -> list[dict]:
         with self.pool.connection() as db:
             return db.execute(
-                """SELECT f.id, f.subject, f.statement, a.how FROM acquaintance a JOIN facts f ON f.id = a.fact_id
+                """SELECT f.id, f.subject, f.attribute, f.value, f.statement, a.how FROM acquaintance a JOIN facts f ON f.id = a.fact_id
                    WHERE a.universe_id = %s AND a.inhabitant_id = %s AND f.until IS NULL ORDER BY f.id""", (universe_id, person_id)).fetchall()
 
     def own_pages(self, universe_id: str, host: str, about: str, limit: int = 2) -> list[dict]:

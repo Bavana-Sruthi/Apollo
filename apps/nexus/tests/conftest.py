@@ -1,12 +1,16 @@
 import os
+import tempfile
 
 import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
 
-from services import resources
-from services.archive import Archive
-from services.settings import settings
+os.environ["ALSO_KNOWN_AS"] = '["testserver"]'  # what the test client calls NEXUS
+os.environ["BACKUPS"] = tempfile.mkdtemp(prefix="elsewhere-test-shelf-")  # never the folder with real ones
+
+from services import resources  # noqa: E402
+from services.archive import Archive  # noqa: E402
+from services.settings import settings  # noqa: E402
 
 # Another TEST_SLOT is another database, so that parts of the tests can run at the same time.
 NAME = "elsewhere_test" + os.environ.get("TEST_SLOT", "")

@@ -1,6 +1,8 @@
 import { create } from "zustand";
 
-const NEXUS = process.env.NEXT_PUBLIC_NEXUS_URL ?? "http://localhost:8000";
+/** NEXUS serves this application itself, except during development. */
+const NEXUS =
+  process.env.NEXT_PUBLIC_NEXUS_URL ?? (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "");
 
 export type Identity = {
   /** ground, ink, accent, second, panel */
@@ -204,6 +206,26 @@ export class NexusError extends Error {
   }
 }
 
+/** Whether NEXUS can be heard. `since` counts how often it has come back, so that what failed meanwhile can be tried again. */
+export const useLine = create<{ lost: boolean; since: number }>()(() => ({ lost: false, since: 0 }));
+
+let listening = false;
+/** Once the line is dead, listens until there is something on it again. */
+function lineLost() {
+  if (listening) return;
+  listening = true;
+  useLine.setState({ lost: true });
+  const ask = () =>
+    fetch(`${NEXUS}/alive`, { cache: "no-store", signal: AbortSignal.timeout(6000) }).then(
+      (answer) => {
+        if (!answer.ok) throw new Error();
+        listening = false;
+        useLine.setState((line) => ({ lost: false, since: line.since + 1 }));
+      },
+    ).catch(() => void setTimeout(ask, 1500));
+  setTimeout(ask, 800);
+}
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
@@ -211,13 +233,16 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
       cache: "no-store",
       ...(body !== undefined && {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
+        ...(body instanceof Blob
+          ? { body, headers: { "content-type": "application/octet-stream" } }
+          : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
       }),
     });
   } catch {
+    lineLost();
     throw new NexusError("unreachable", "NEXUS is not answering.");
   }
+  if (response.status === 503 && (await response.clone().json().catch(() => ({}))).code === "archive_closed") lineLost();
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
     throw new NexusError(
@@ -240,11 +265,27 @@ export const hear = (id: number) => call<Signal>(`/signals/${id}`);
 export const release = (id: number) =>
   call<Signal>(`/signals/${id}/release`, {});
 
+/** Goes on with a signal that was lost, from what had come through. */
+export const hearAgain = (id: number) => call<Signal>(`/signals/${id}/again`, {});
+
 export const getReality = (id: string) =>
   call<RealityDetail>(`/universes/${id}`);
 
 export const getHistory = (id: string) =>
   call<HistoryEntry[]>(`/universes/${id}/history`);
+
+export type Bookmark = { address: string; title: string; created_at: string };
+
+export const getBookmarks = (id: string) => call<Bookmark[]>(`/universes/${id}/bookmarks`);
+
+export const setBookmark = (id: string, address: string, kept: boolean) => call<Bookmark[]>(`/universes/${id}/bookmarks`, { address, kept });
+
+export type Suggestion = { kind: "bookmark" | "page" | "site" | "search"; what: string; title: string };
+
+export const suggest = (id: string, typed: string) => call<Suggestion[]>(`/universes/${id}/suggestions?typed=${encodeURIComponent(typed.slice(0, 200))}`);
+
+/** Nobody wants it any more. `address` may also be `?` and the words of a search. */
+export const abandon = (id: string, address: string) => call<{ abandoned: boolean }>(`/universes/${id}/abandon`, { address });
 
 export type Progress = {
   stage: "waiting" | "weaver" | "genesis" | "canon" | "oracle" | "echo" | "chronos";
@@ -450,3 +491,75 @@ export const writeEdition = (id: string, address: string, edition: number) =>
 
 export const showEdition = (id: string, address: string, edition: number) =>
   call<WebPage>(`/universes/${id}/editions/show`, { address, edition });
+
+// The back of the instrument
+
+export type Settings = {
+  model: string;
+  inference: "auto" | "gpu" | "cpu";
+  context: 2048 | 4096 | 8192;
+  idle_minutes: number;
+  write_ahead: number;
+  memory_tight_mb: number;
+  world_days: number;
+  welcomed: boolean;
+};
+
+export type System = {
+  version: string;
+  /** Whether a launcher looks after NEXUS, which can then be started again from here. */
+  supervised: boolean;
+  computer: {
+    system: string;
+    cores: number;
+    memory_mb: number;
+    free_mb: number;
+    reservable_mb: number;
+    disk_free_bytes: number;
+    gpu: { name: string; used_mb: number; total_mb: number; busy_percent: number | null; driver: string } | null;
+  };
+  advice: { said: string; settings: Partial<Settings>; enough: boolean };
+  nexus: { memory_mb: number | null; up_seconds: number };
+  archive: { bytes: number; version: string; universes: number; pages: number; drafts: number; messages: number };
+  model: {
+    provider: string;
+    state: string;
+    models?: Record<string, string>;
+    version?: string | null;
+    installed?: { name: string; bytes: number }[];
+    loaded?: { name: string; bytes: number; vram_bytes: number } | null;
+    asks_for?: string;
+  };
+  memory: { level: "calm" | "tight" | "critical"; free_mb: number; reservable_mb: number; model_loaded: boolean; writing_ahead: boolean };
+  fetching: { model: string; state: "running" | "done" | "stopped" | "failed"; status: string; done_bytes: number; total_bytes: number; problem: string | null } | null;
+  settings: Settings;
+  changed: string[];
+  busy: boolean;
+};
+
+export const getSystem = () => call<System>("/system");
+/** `null` goes back to what the instrument would do by itself. */
+export const changeSettings = (change: { [K in keyof Settings]?: Settings[K] | null }) => call<Settings>("/system/settings", change);
+export const getLog = () => call<{ lines: { at: number; level: string; text: string }[]; folder: string | null }>("/system/log");
+export const fetchModel = (model: string) => call<System["fetching"]>("/system/model/fetch", { model });
+export const stopFetching = () => call("/system/model/fetch/stop", {});
+export const order = (what: "unload" | "recover" | "restart" | "restart-everything" | "stop") => call<{ done: boolean }>(`/system/do/${what}`, {});
+
+export type Holdings = {
+  bytes: number;
+  drafts: number;
+  folder: string;
+  backups: { name: string; bytes: number; made_at: string; automatic: boolean }[];
+  /** Archives that a restoration has taken the place of. */
+  set_aside: { name: string; bytes: number }[];
+};
+
+export const getHoldings = () => call<Holdings>("/archive");
+export const backUp = () => call<{ name: string; bytes: number; rows: number }>("/archive/backup", {});
+export const checkBackup = (name: string) => call<{ made_at: string; made_by: string; universes: number; pages: number }>("/archive/check", { name });
+export const restoreBackup = (name: string) => call<{ set_aside: string; universes: number }>("/archive/restore", { name, confirm: name });
+export const removeBackup = (name: string) => call("/archive/backups/remove", { name, confirm: name });
+export const removeAside = (name: string) => call("/archive/set-aside/remove", { name, confirm: name });
+export const clearDrafts = () => call<{ removed: number }>("/archive/drafts/clear", {});
+export const exportAt = (id: string) => `${NEXUS}/universes/${id}/export`;
+export const bringIn = (file: File) => call<{ id: string; name: string }>("/archive/import", file);

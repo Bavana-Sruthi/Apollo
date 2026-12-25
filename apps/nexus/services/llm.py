@@ -40,6 +40,8 @@ class Cancelled(Exception):
 
 # Set by whoever may want to interrupt the calls made in this thread.
 cancel: ContextVar[threading.Event | None] = ContextVar("cancel", default=None)
+# The same for what somebody has asked for, set if they let it go.
+let_go: ContextVar[threading.Event | None] = ContextVar("let_go", default=None)
 
 
 class Model(Protocol):
@@ -137,6 +139,11 @@ class LanguageModel:
     def status(self) -> dict:
         return self.provider.status()
 
+    def configure(self, *how) -> None:
+        if hasattr(self.provider, "configure"):
+            self.provider.configure(*how)
+            self.max_prompt_chars = self.provider.max_prompt_chars
+
     # Only a model that runs on this computer has anything to load or unload.
 
     def loaded(self) -> bool:
@@ -186,11 +193,11 @@ class LanguageModel:
         """Yields the text and returns the Reply."""
         if self.provider.paid and self.archive.spent_today() >= self.daily_cap:
             raise ModelProblem("spend_cap", f"Today's ${self.daily_cap} spend cap is used up. It resets at 00:00 UTC.")
-        reply, stop, started = None, cancel.get(), time.monotonic()
+        reply, stops, started = None, [stop for stop in (cancel.get(), let_go.get()) if stop], time.monotonic()
         self.progress = {"stage": request.purpose, "characters": 0}
         with closing(self.provider.stream(request)) as pieces:  # closing it stops the model
             for piece in pieces:
-                if stop and stop.is_set():
+                if any(stop.is_set() for stop in stops):
                     raise Cancelled
                 if isinstance(piece, Reply):
                     reply = piece

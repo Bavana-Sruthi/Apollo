@@ -38,10 +38,51 @@ class Finding:
     reason: str = ""
 
 
-def quantities(text: str) -> dict[str, list[str]]:
+TENS = {word: 10 * n for n, word in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)}
+SCALES = {"hundred": 100, "thousand": 1000, "million": 1_000_000}
+_SMALL = "|".join([*TENS, *NUMBER_WORDS])
+WRITTEN = re.compile(rf"\b(?:(?:{_SMALL}|a(?= (?:hundred|thousand|million)))\b(?:[ -](?:and )?(?:{_SMALL}|hundred|thousand|million)\b)*)")
+SPAN = {"decade": 10, "century": 100, "centuries": 100, "decades": 10, "year": 1, "years": 1}
+ROUGHLY = re.compile(r"\b(over|about|around|nearly|almost|some|roughly|more than|less than|at least|or so|under|up to)\b")
+
+
+LIVING = re.compile(r"\b(residents|inhabitants|population|people live|home to)\b", re.I)
+
+
+def figures(text: str) -> str:
+    """Lower case, with numbers that are written out as figures: "four hundred and twelve thousand" is 412000."""
+    def worth(match: re.Match) -> str:
+        total = part = 0
+        last = None
+        for word in re.findall(r"[a-z]+", match[0]):
+            if word in SCALES:
+                part = max(part, 1) * SCALES[word]
+                if SCALES[word] > 100:
+                    total, part = total + part, 0
+            elif word not in ("and", "a"):
+                value = TENS.get(word, NUMBER_WORDS.get(word, 0))
+                if last is not None and not (last in TENS and value < 10) and last not in SCALES:
+                    return match[0]  # "one two": not one number
+                part += value
+            last = word if word not in ("and", "a") else last
+        return str(total + part)
+
     text = re.sub(r"(?<=\d),(?=\d{3})", "", text.lower())
-    text = re.sub(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", lambda m: str(NUMBER_WORDS[m[1]]), text)
-    text = re.sub(r"(\d+(?:\.\d+)?) million", lambda m: str(int(float(m[1]) * 1_000_000)), text)
+    text = WRITTEN.sub(worth, text)
+    return re.sub(r"(\d+(?:\.\d+)?) (hundred|thousand|million)\b", lambda m: str(round(float(m[1]) * SCALES[m[2]])), text)
+
+
+def quantities(text: str, now: int | None = None, money: frozenset = frozenset()) -> dict[str, list[str]]:
+    """The amounts in a text, by what they are amounts of. With `now`, the current year, "eighty years ago" is a year as well, and
+    with the names of its `money`, "forty drowses" is a price."""
+    text = figures(text)
+    if money:
+        text = re.sub(rf"\b(\d+(?:\.\d+)?) (?:{'|'.join(map(re.escape, sorted(money)))})\b", r"đ\1", text)
+    text = re.sub(r"\b(\d{1,2})(?::(\d\d))? ?([ap])\.?m\b", lambda m: f"{int(m[1]) % 12 + 12 * (m[3] == 'p'):02}:{m[2] or '00'}" if int(m[1]) <= 12 else m[0], text)
+    if now and not ROUGHLY.search(text):
+        for pattern in (r"\b(\d+|half a|a) (years?|decades?|century|centuries) ago\b", r"\bbeen\b[^.;]{0,40}? for (\d+|half a|a) (years?|decades?|century|centuries)\b"):
+            text = re.sub(pattern, lambda m: f"{m[0]} since {now - int(SPAN[m[2]] * (int(m[1]) if m[1].isdigit() else 0.5 if m[1] == 'half a' else 1))}", text)
+        text = re.sub(r"\blast year\b", f"last year in {now - 1}", text)
     found = {}
     for unit, pattern in UNITS:
         values = [value.rstrip(".") for value in re.findall(pattern, text)]
@@ -76,7 +117,9 @@ class Rules:
                            for c in known.get("conditions", [])]
         self.names = {self._bare(other): self._bare(name)
                       for name, others in known.get("aliases", {}).items() for other in others}
-        self.facts = [(fact, self._name(fact["subject"]), quantities(fact["statement"]),
+        self.money = frozenset(form for name in [*known.get("money", []), *(fact["value"] for fact in facts if fact["attribute"].lower() == "money")]
+                               for form in (name.lower(), name.lower().removesuffix("s")) if re.fullmatch(r"[^\W\d_][\w' -]{2,40}", form))
+        self.facts = [(fact, self._name(fact["subject"]), quantities(fact["statement"], None, self.money),
                        meanings(f"{fact['attribute']} {fact['statement']}") - meanings(fact["subject"]))
                       for fact in facts]
         self.subjects = [stems(name) for name in {subject for _, subject, _, _ in self.facts}]
@@ -128,7 +171,7 @@ class Rules:
         broken = self.sentence(claim.statement)
         if broken:
             return Finding("conflict", broken)
-        said = quantities(claim.statement)
+        said = quantities(claim.statement, self.year, self.money)
         if any(int(float(y)) > self.year for y in said.get("year", [])) and PAST.search(claim.statement):
             return Finding("conflict", f"It is {self.year}, so this has not happened yet.")
 
@@ -138,12 +181,15 @@ class Rules:
         for fact, about, amounts, fact_topic in self.facts:
             same_subject = about == subject or self._bare(fact["statement"]).startswith(subject + " ")
             shared = topic & fact_topic
+            if same_subject and fact["attribute"].lower() == "population" and LIVING.search(claim.statement):
+                shared = shared | {"home"}  # "has 90,000 residents" shares no word with "4 million people live in"
             if same_subject and stems(claim.value) and stems(claim.value) <= stems(fact["statement"]) \
                     and not said:
                 return Finding("known")
             if same_subject and shared:
                 touches = True
-                same_point = shared & meanings(fact["attribute"])
+                # "It took place in 2131" is about when, whatever words are used for that.
+                same_point = shared & meanings(fact["attribute"]) or fact["attribute"].lower() == "year" or len(shared) > 2
                 same_time = "year" not in said or "year" in amounts
                 for unit in said.keys() & amounts.keys():
                     if unit == "year" and len(said) > 1 and len(amounts) == 1:

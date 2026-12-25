@@ -9,7 +9,7 @@ from html import escape
 from random import Random
 
 from engines.loom import ornament
-from engines.loom.theme import PALETTES, TYPE, chance
+from engines.loom.theme import CUTS, PALETTES, TYPE, chance
 from models.drafts import Block, PageContent
 
 LINK = re.compile(r"\[([^\]\[]+)\]\(([^)\s]+)\)")
@@ -375,7 +375,7 @@ def weave(address: str, site_name: str, year: int, theme: dict, content: PageCon
     display, text = TYPE[theme["type"]]
     variables = (f"html{{--ground:{ground};--ink:{ink};--accent:{accent};--second:{second};--panel:{panel};"
                  f"--display:{display};--text:{text}}}")
-    return html, variables + BASE + css + _habits(theme.get("habits"))
+    return html, variables + BASE + css + CUTS.get(theme.get("cut"), "") + _habits(theme.get("habits"))
 
 
 def _habits(habits: dict | None) -> str:

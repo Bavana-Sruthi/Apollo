@@ -2,12 +2,14 @@
 mark twice proves a page was stored rather than written again."""
 import re
 import secrets
+import time
 
 from models.drafts import Claim, PageDraft, Verdict
 from models.developments import Development
 from models.dressing import Dressing
 from models.finds import Finds
 from models.people import Persona, Recollection
+from services.llm import Cancelled, ModelProblem, let_go
 from models.worlds import Breaches, Ground, Inspection, Order, Past, Wires
 
 HOSTS = ["dreambank.uni", "sleepedia.uni", "nightmarket.uni", "dreamwatch.uni"]
@@ -66,6 +68,7 @@ class FakeModel:
     max_prompt_chars = None
     progress = {"stage": "weaver", "characters": 0}
     cut_off = False
+    broken: set = set()
 
     def status(self):
         return {"provider": "fake", "state": "ready"}
@@ -109,6 +112,16 @@ class FakeModel:
                                  "title": f"{name} notes on {words}", "excerpt": f"The {name.lower()} keeps notes on {words}."}
                                 for name, kind in (("Office", "office"), ("Friends", "forum"), ("Museum", "venue"), ("Shop", "shop"))]), "fake"
         address = re.search(r"<address>(.*?)</address>", prompt).group(1)
+        if address.startswith("slow."):  # takes its time, unless it is let go
+            stop = let_go.get()
+            for _ in range(200):
+                if stop and stop.is_set():
+                    raise Cancelled
+                time.sleep(0.05)
+        if address.startswith("broken."):  # fails the first time
+            if address not in self.broken:
+                self.broken.add(address)
+                raise ModelProblem("out_of_memory", "This computer ran out of memory.")
         links = "".join(f'<li><a href="https://{h}">{h}</a></li>' for h in HOSTS if h != address)
         return PageDraft(
             title=f"Placeholder for {address}",

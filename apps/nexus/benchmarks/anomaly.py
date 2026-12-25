@@ -5,6 +5,7 @@ uv run python -m benchmarks.anomaly archive [count]  a multiverse of so many uni
 uv run python -m benchmarks.anomaly model            what the model says about artifacts. Real model
 uv run python -m benchmarks.anomaly people NAME      puts six universes into an empty database of that name, for the browser test
 """
+import collections
 import copy
 import json
 import statistics
@@ -94,7 +95,7 @@ def logic(count: int) -> None:
     for number in range(1, count + 1):
         some = puzzles.shuffled(Dice(number), faces, "some")[:2 + number % 2]
         started = time.perf_counter()
-        one = mystery.compose(5, number, some, lambda _: False)
+        one = mystery.compose(5, number, some, lambda _: False, shapes=mystery.SHAPES)
         making.append(1000 * (time.perf_counter() - started))
         if not one:
             failed += 1
@@ -106,13 +107,14 @@ def logic(count: int) -> None:
         started = time.perf_counter()
         kept, drawn = mystery.explore(one)
         walking.append(1000 * (time.perf_counter() - started))
-        assert len(kept) == len(one["clues"]) and drawn == 3 and mystery.compose(5, number, some, lambda _: False) == one
+        assert len(kept) == len(one["clues"]) and drawn == 3 and mystery.compose(5, number, some, lambda _: False, shapes=mystery.SHAPES) == one
         made.append(one)
     clues = [clue for one in made for clue in one["clues"]]
     result["mysteries"] = {
         "asked_for": count, "solvable_and_the_same_twice": len(made), "none_possible": failed, "making": spread(making), "whole_proof": spread(proving),
         "walk_only": spread(walking), "clues_each": [min(len(one["clues"]) for one in made), round(len(clues) / len(made), 1), max(len(one["clues"]) for one in made)],
         "channels": {channel: sum(clue["channel"] == channel for clue in clues) for channel in sorted(set(mystery.CHANNELS))},
+        "shapes": dict(collections.Counter("-".join([one["stages"][0]["kind"], one["stages"][1]["kind"], "tried" if any(c["constraint"][0] == "tried" for c in one["clues"]) else "figures"]) for one in made)),
         "different_artifacts": len({one["thing"] for one in made}), "different_places": len({one["hidden"] for one in made})}
     save("logic", result)
 

@@ -13,7 +13,10 @@ def figures(read: str) -> str:
     every = [*(["sum", n] for n in range(46)), ["different"], *(["pair", i, j, n] for i in five for j in five if i < j for n in range(19)),
              *(["more", i, j, n] for i in five for j in five for n in range(1, 10)), *([kind, i, j] for kind in ("larger", "equal", "double") for i in five for j in five),
              *(["odd", i, n] for i in five for n in (0, 1)), *([kind, n] for kind in ("contains", "without") for n in range(10))]
-    possible = puzzles.left(None, [one for one in every if puzzles.say(one, {}) in read])
+    counts = {"none": 0, "one": 1, "two": 2, "three": 3, "four": 4}
+    tried = [["tried", *map(int, digits.split()), counts[placed.lower()], counts[elsewhere]] for digits, placed, elsewhere in re.findall(
+        r"Somebody has tried ([\d ]+)\. (\w+) (?:was|were) right and in (?:its|their) place, and (\w+) (?:was|were) right but in another place\.", read)]
+    possible = puzzles.left(None, [*(one for one in every if puzzles.say(one, {}) in read), *tried])
     assert len(possible) == 1, f"{len(possible)} places are possible"
     return "U-" + "".join(map(str, possible[0]))
 

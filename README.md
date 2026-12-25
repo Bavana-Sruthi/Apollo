@@ -1,33 +1,36 @@
 # ELSEWHERE
 
-A browser for internets that do not exist. Each universe has its own laws,
-history and websites. A page is written the first time someone opens its address,
-then saved, so it is the same every time after that.
+*The internet of worlds that never existed.*
 
-Built so far (Milestone 06): the portal, the browser shell, one handcrafted universe
-(U-00001, The Dream Economy), and the GENESIS, WEAVER, LOOM, CANON, ORACLE, ECHO, CHRONOS, ANOMALY and ARCHIVE engines.
+An instrument that tunes to realities that never were, and lets you browse their internet. Each has its own laws,
+history, people and websites. A page is written the first time someone opens its address,
+then saved, so it is the same every time after that. You can write to the people behind it, let time pass there, and now and then
+come across something that is in the wrong world.
 
-At the portal you can name a charted reality, tune to an ID nobody has charted
-(`U-20417`), describe a world, or press *Surprise me*. Inside one, type an address, or words to search that universe's internet. Under each page are the people you can write to, and its *Chronicle* says what has happened there. Now and then
-something on a page does not belong to it. You can touch it, or not.
+Everything is invented, by a language model on your own computer. No account, no cloud, no cost, and no internet once it is installed.
+
+**v0.1.0-alpha.** Make backups, and read [the known limitations](docs/known-limitations.md).
+
+| | |
+|---|---|
+| [Installing it](docs/installation.md) | [What it runs on](docs/hardware.md) |
+| [Using it](docs/user-guide.md) | [When something is wrong](docs/troubleshooting.md) |
+| [Backups, and worlds that travel](docs/backup.md) | [Security notes](docs/security.md) |
+| [How it is built](docs/architecture.md) | [How it looks, and why](docs/design-system.md) |
+| [Changelog](CHANGELOG.md) | [Measurements](docs/benchmarks-07.md) |
 
 ## Run it
 
-Needs Docker, Node 20.19 or later, [uv](https://docs.astral.sh/uv/) and
-[Ollama](https://ollama.com/download). Everything runs on this computer. After
-the downloads it needs no internet, account or API key.
-
-On Windows, once `ollama pull qwen3:4b` is done:
-
-- **`elsewhere-start.cmd`** starts everything, builds the browser if it has changed,
-  and opens it.
-- **`elsewhere-stop.cmd`** closes it all. Nothing in the archive is lost.
+On Windows: `elsewhere-install.cmd`, which asks before it downloads anything, then **`elsewhere-start.cmd`**. On Linux and macOS: `./elsewhere.sh install`, then
+`./elsewhere.sh`. It opens at http://localhost:3000, in a window of its own if there is a browser that can do that.
 
 It runs its own Ollama on port 11435 (or the next free one), with a cap on the prompts Ollama would
-otherwise keep in memory, and stops only what it started itself. Any other Ollama is left alone. Logs are in
-`.run`.
+otherwise keep in memory, and stops only what it started itself. Any other Ollama is left alone. If something falls over, it is
+started again.
 
 ### By hand, for development
+
+Needs Docker, Node 20.19 or later, [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com/download).
 
 ```sh
 cp .env.example .env
@@ -42,22 +45,22 @@ uv run uvicorn api.main:app --port 8000
 cd apps/browser && npm install && npm run dev
 ```
 
-Open http://localhost:3000 (use `localhost`, not `127.0.0.1`).
+Open http://localhost:3000 (use `localhost`, not `127.0.0.1`). `npm run build` makes the files NEXUS serves by itself, in `apps/browser/out`.
+The launcher does that too when the interface has changed.
 
-A new page takes about 20 seconds on a 4 GB laptop GPU, and pages written ahead
-of time open at once. Reopening a saved page is instant and works without Ollama. http://localhost:8000/health says whether the model is ready.
+A release is made from a commit with `python scripts/release.py`. [Checklist](docs/release-checklist.md).
 
-## The model
+### Settings
 
-Set in `.env`, then restart NEXUS:
+Most can be changed while it runs, behind *Settings*, and are kept in the archive's database. `.env` holds what they are otherwise, and a few more:
 
-- `WEAVER_MODEL` writes pages and `CANON_MODEL` checks them. `qwen3:4b` is a
-  the default because it fits a 4 GB GPU entirely. Models that do not fit are
+- `WEAVER_MODEL` writes pages and `CANON_MODEL` checks them. `qwen3:4b` is the default because it fits a 4 GB GPU entirely. Models that do not fit are
   several times slower: see [the measurements](docs/benchmarks-01.5.md).
 - `OLLAMA_NUM_CTX` and `OLLAMA_GPU_LAYERS` decide whether it fits. If it does not,
   NEXUS lets Ollama split the work, and as a last resort uses the processor.
 - `PREFETCH_PAGES` is how many links of the page being read are written ahead of
   time. This keeps the GPU busy while you read. 0 turns it off.
+- `ELSEWHERE_PORT`, in the environment, is where the launcher puts it.
 
 Providers live in `services/providers`. Each only turns a request into streamed
 text. Validation, retries and call records are shared, in `services/llm.py`. A paid
@@ -69,12 +72,14 @@ Nothing falls back to it, and Ollama's cloud-hosted models are refused.
 NEXUS checks the computer's memory every few seconds. When it is short, writing
 ahead pauses and the model leaves memory soon after use. When it is very short, the
 model leaves once nobody has asked for anything for 20 seconds. A page you asked for
-is always finished. http://localhost:8000/health shows the current state.
+is always finished. *Settings, Condition* shows how it is.
 
 Ollama keeps every prompt it has seen in memory, up to 8 GB. If you use NEXUS with
 an Ollama you started yourself, start that one with `LLAMA_ARG_CACHE_RAM=0`.
 
 ### NEXUS in Docker
+
+Without the interface, for whoever wants only the API.
 
 ```sh
 docker compose --profile docker up -d --build --wait
@@ -242,7 +247,9 @@ nothing is lost by ignoring all of it.
 5. **Universes stay apart.** What does not belong is laid over a page or beside a letter when it is shown. It is never in
    the page, the search index, canon or a prompt. One thing gets through: once you have found out that two
    people are the same, each has dreamt of the other's name.
-6. **A hidden reality** cannot be guessed or come across by chance. Tune to it once its figures can be worked out, and
+6. **They are not all alike.** Who it is may be a matter of habits and marks, or of four witnesses of whom one lies; who has the object, of an order or of a round
+   table; the figures, of sums or of what others have tried. That makes eight, and the first anybody meets is always of the plainest.
+7. **A hidden reality** cannot be guessed or come across by chance. Tune to it once its figures can be worked out, and
    GENESIS finds it.
 
 **Universes from before ANOMALY, the Dream Economy among them, are sealed.** *Let it be reached*, in the Atlas, opens
@@ -261,18 +268,20 @@ already exists. `universes/canon/*.yaml` holds the checks CANON can make without
 model. Those are read from disk each time and can be improved freely.
 
 Universes are stored in the `elsewhere_archive` Docker volume.
-**`docker compose down -v` deletes them all.** Plain `down` does not.
+**`docker compose down -v` deletes them all.** Plain `down` does not. Backups are ordinary files: [docs/backup.md](docs/backup.md).
 
 ## Tests
 
 ```sh
-cd apps/nexus && uv run pytest       # engines; uses its own database
+cd apps/nexus && uv run pytest       # engines, API, launcher; uses its own databases and ports
 cd apps/nexus && uv run pytest -m live   # asks the real Ollama one question
-cd apps/browser && npm run e2e       # visits, restarts everything, compares; solves a mystery
-cd apps/browser && npm run offline   # real model, no internet; see e2e/offline.mjs
+cd apps/browser && npm run e2e       # the interface as it is released, in a real browser, with a stand-in model
+cd apps/browser && npm run contrast  # the colours, against each other
+cd apps/browser && npm run offline   # real model, the whole computer without internet; see e2e/offline.mjs
 cd apps/nexus && uv run python -m benchmarks.sealed   # real model, NEXUS cut off from the internet
 ```
 
 To run parts of the engine tests at the same time, give each its own `TEST_SLOT`, which is its own database.
 
-Only `live`, `offline` and `sealed` call a model. Benchmarks are in `apps/nexus/benchmarks`. The browser test restarts the Postgres container.
+Only `live`, `offline` and `sealed` call a model. Benchmarks are in `apps/nexus/benchmarks`; `benchmarks.targets` measures the whole thing as it is started by somebody.
+The browser test restarts the Postgres container.

@@ -53,16 +53,8 @@ class Ollama:
         for name in self.models.values():
             if name.endswith(("-cloud", ":cloud")):
                 raise RuntimeError(f"{name} runs on Ollama's servers, not on this computer. Choose a local model.")
-        self.context = settings.ollama_num_ctx
-        self.max_output = {"weaver": self.context * 3 // 8, "genesis": self.context * 3 // 8, "oracle": self.context // 4, "echo": self.context // 8, "chronos": self.context // 12, "anomaly": self.context // 12,
-                           "canon": self.context // 8}
-        # About 4 characters per token in prose, nearer 3 in HTML.
-        self.max_prompt_chars = (self.context - self.max_output["weaver"]) * 3
-        # A crash is usually too little memory for the GPU, so each step asks less of it: all that fits by the
-        # settings, what Ollama thinks best, and the processor alone, which is several times slower.
-        self.steps = ({"num_gpu": settings.ollama_gpu_layers}, {}, {"num_gpu": 0})
-        self.step, self.stepped_down, self.wait = 0, 0.0, TRY_AGAIN
-        self.patience = settings.ollama_keep_alive
+        self.steps: tuple[dict, ...] = ()
+        self.configure(None, "cpu" if settings.ollama_gpu_layers == 0 else "auto", settings.ollama_num_ctx, settings.ollama_keep_alive, settings.ollama_gpu_layers)
         self.keep_alive = self.patience
         self.silence = settings.ollama_timeout_seconds
         self.url = settings.ollama_base_url.rstrip("/")
@@ -70,6 +62,27 @@ class Ollama:
         # The read timeout is for silence between pieces, which includes loading the model.
         self.client = httpx.Client(base_url=self.url, trust_env=False,
                                    timeout=httpx.Timeout(self.silence, connect=5))
+
+    def configure(self, model: str | None, inference: str, context: int, patience: str, layers: int = 99) -> None:
+        """Takes effect with the next request. `model` is for everything, or None to leave the models as they are."""
+        if model:
+            self.models = dict.fromkeys(self.models, model)
+        self.context = context
+        self.max_output = {"weaver": context * 3 // 8, "genesis": context * 3 // 8, "oracle": context // 4, "echo": context // 8, "chronos": context // 12, "anomaly": context // 12,
+                           "canon": context // 8}
+        # About 4 characters per token in prose, nearer 3 in HTML.
+        self.max_prompt_chars = (context - self.max_output["weaver"]) * 3
+        # A crash is usually too little memory for the GPU, so each step asks less of it: all that fits by the
+        # settings, what Ollama thinks best, and the processor alone, which is several times slower.
+        steps = {"cpu": ({"num_gpu": 0},), "gpu": ({"num_gpu": layers}, {})}.get(inference, ({"num_gpu": layers}, {}, {"num_gpu": 0}))
+        if steps != self.steps:
+            self.steps, self.step, self.stepped_down, self.wait = steps, 0, 0.0, TRY_AGAIN
+        self.patience = patience
+
+    def recover(self) -> None:
+        """Starts again as if nothing had ever gone wrong."""
+        self.step, self.stepped_down, self.wait = 0, 0.0, TRY_AGAIN
+        self.unload()
 
     def stream(self, request: Request) -> Iterator[str | Reply]:
         if self.step and time.monotonic() - self.stepped_down > self.wait and self._would_fit():
@@ -159,6 +172,38 @@ class Ollama:
         except (httpx.HTTPError, ValueError, KeyError):
             return False
         return any(model["name"] in self.models.values() for model in running)
+
+    def detail(self) -> dict:
+        """What is going on in there: which models there are, and where the one in use is."""
+        found = {"url": self.url, "version": None, "installed": [], "loaded": None, "asks_for": ["all that fits", "what Ollama thinks best", "the processor only"][-1 if self.steps[self.step] == {"num_gpu": 0} else 1 if not self.steps[self.step] else 0]}
+        try:
+            found["version"] = self.client.get("/api/version", timeout=2).json()["version"]
+            found["installed"] = [{"name": one["name"], "bytes": one["size"]} for one in self.client.get("/api/tags", timeout=3).json()["models"]
+                                  if not one["name"].endswith(("-cloud", ":cloud"))]
+            running = self.client.get("/api/ps", timeout=2).json()["models"]
+            if mine := next((one for one in running if one["name"] in self.models.values()), None):
+                found["loaded"] = {"name": mine["name"], "bytes": mine["size"], "vram_bytes": mine["size_vram"]}
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            pass
+        return found
+
+    def pull(self, model: str, hear, stop) -> None:
+        """Downloads a model. `hear` is told how far it is, and `stop` ends it. What has arrived is kept by Ollama, which goes on from there."""
+        try:
+            with self.client.stream("POST", "/api/pull", json={"model": model}, timeout=httpx.Timeout(120, connect=5)) as response:
+                if response.is_error:
+                    response.read()
+                    raise ModelProblem("model_error", f"Ollama could not fetch {model}.")
+                for line in response.iter_lines():
+                    if stop.is_set():
+                        return
+                    if line:
+                        part = json.loads(line)
+                        if "error" in part:
+                            raise ModelProblem("model_error", f"Ollama could not fetch {model}: {part['error']}")
+                        hear(part.get("status", ""), part.get("completed", 0), part.get("total", 0))
+        except httpx.HTTPError as error:
+            raise ModelProblem("offline", "The download stopped. Is this computer connected to the internet? It goes on from where it was.") from error
 
     def unload(self) -> None:
         for model in set(self.models.values()):

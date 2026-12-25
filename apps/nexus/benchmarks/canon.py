@@ -1,6 +1,6 @@
 """How well claims are judged, against benchmarks/canon_claims.txt.
 
-uv run python -m benchmarks.canon rules  [dev|test|all]
+uv run python -m benchmarks.canon rules  [dev|test|all]           add `figures` for the claims about amounts and time
 uv run python -m benchmarks.canon model  [dev|test|all] [model]   the model judges every claim, seeing every fact
 uv run python -m benchmarks.canon hybrid [dev|test|all] [model]   rules first, the model only for what is left
 """
@@ -27,10 +27,10 @@ def world() -> tuple[dict, list[dict]]:
     return {"id": raw["id"], "year": raw["year"], "name": raw["name"], "genesis": raw}, facts
 
 
-def cases(split: str) -> list[tuple[bool, Claim]]:
+def cases(split: str, file: str = "canon_claims.txt") -> list[tuple[bool, Claim]]:
     """(whether it contradicts canon, the claim)"""
     out = []
-    for line in Path(__file__).with_name("canon_claims.txt").read_text(encoding="utf-8").splitlines():
+    for line in Path(__file__).with_name(file).read_text(encoding="utf-8").splitlines():
         if line and not line.startswith("#"):
             part, label, subject, attribute, value, statement = line.split("|")
             if split in (part, "all"):
@@ -77,10 +77,13 @@ def ask_the_old_way(model, universe, facts, claims) -> set[int]:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    figures = "figures" in sys.argv  # those about amounts and time, in a file of their own
+    sys.argv = [word for word in sys.argv if word != "figures"]
     how, split = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "dev"
     name = sys.argv[3] if len(sys.argv) > 3 else "qwen3:4b"
     universe, facts = world()
-    rules, chosen = Rules(universe, facts), cases(split)
+    rules, chosen = Rules(universe, facts), cases(split, "canon_figures.txt" if figures else "canon_claims.txt")
     truth, claims = [conflict for conflict, _ in chosen], [claim for _, claim in chosen]
     found = [rules.judge(claim) for claim in claims]
     if how == "rules":

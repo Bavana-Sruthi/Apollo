@@ -128,7 +128,7 @@ export default function Correspondence({
 
   if (!person) {
     return (
-      <p className="h-full bg-chart p-8 font-engraved text-xl text-line italic sm:p-16" role={problem ? "alert" : "status"}>
+      <p className="h-full bg-night p-8 font-engraved text-xl text-ivory italic sm:p-16" role={problem ? "alert" : "status"}>
         {problem || "Looking for the address."}
       </p>
     );

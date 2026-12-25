@@ -8,7 +8,7 @@ import re
 from collections.abc import Callable
 
 from engines.canon.recall import relevant, stems
-from engines.canon.rules import Rules
+from engines.canon.rules import Rules, quantities
 from engines.echo import prompts
 from engines.echo.knowledge import acquaint, alike, recall, tidings
 from engines.genesis.coordinates import locate
@@ -69,15 +69,44 @@ def _of_mine(text: str) -> set[str]:
     return {" ".join(words[at:at + 4]) for at in range(len(words) - 3) if words[at] in ("i", "my")}
 
 
+ASKED_AGAIN = re.compile(r"\b(do you remember|remember (?:me|my|what|that|who)|remind me|(?:say|tell me) (?:that|it) again|repeat (?:that|it|yourself)|did you (?:say|tell|write))\b", re.I)
+OF_THEM = re.compile(r"\b(who (?:are you|you are)|your (?:work|name|job|trade)|what do you do)\b", re.I)
+# For when nothing that came to mind could be said. Better a short answer than none.
+AT_A_LOSS = ["I have nothing to say to that.", "I would not know what to answer.", "Let us talk about something else.", "That is not a thing one is asked here."]
+
+
 def _said_before(plain: str, before: list[str], just_now: list[str], asked: str) -> bool:
     """A small model copies its own turns of phrase until they are all it says. Repeating oneself is
     only natural if it answers the question."""
     if plain in just_now:
         return True
-    if stems(plain) & stems(asked):
+    about = {word for word in stems(asked) if len(word) > 2}
+    if len(stems(plain) & about) >= min(1 if ASKED_AGAIN.search(asked) else 2, len(about)) > 0:  # one word is not enough: in a world of dreams every sentence has a dream in it
         return False
     words = set(plain.split())
     return any(len(words & old) >= 0.6 * len(words | old) for old in map(lambda one: set(one.split()), before))
+
+
+def _opening(plain: str) -> str:
+    """How a sentence begins. Everybody may say often that they do not know."""
+    words = plain.split()
+    return "" if len(words) < 5 or re.match(r"i (?:don t|do not|cannot|can t) ", plain) else " ".join(words[:4])
+
+
+# Amounts that are about the world and not about somebody's day.
+OF_THE_WORLD = ("year", "percent", "people", "interval", "nights", "degrees")
+UNSURE = re.compile(r"\b(heard|think|believe|not sure|supposedly|apparently|perhaps|maybe|might|guess|suppose|they say|(?:is|was|are) said|told|rumou?r|don['’]?t know|do not know|if)\b", re.I)
+
+
+def _made_up(sentence: str, grounds: dict[str, list[str]]) -> bool:
+    """Whether it states a figure about the world, as if it were so, that is in nothing they know. They may guess, but
+    not without saying so, and what they say of themselves is theirs."""
+    for part in re.split(r",? but |;|—", sentence):  # "It was founded in 1987, but I don't know by whom" is sure of the year
+        if not UNSURE.search(part) and not re.search(r"\b(?:I|my|we|our)\b", part, re.I):
+            said = quantities(part)
+            if any(value not in grounds.get(unit, ()) for unit in OF_THE_WORLD for value in said.get(unit, ())):
+                return True
+    return False
 
 
 def _whole(text: str) -> str:
@@ -200,8 +229,10 @@ class Echo:
         if role := universe.get("now", {}).get("roles", {}).get(person["name"]):
             person["occupation"] = role.strip(" .")  # it may not be what it was when they were met
         prompt, system = self._mind(universe, person, messages), prompts.voice(universe, person, self._site(person))
-        earlier = [message["text"] for message in messages if not message["from_visitor"]]
-        theirs = [message["text"] for message in messages if message["from_visitor"]]
+        # Of the whole correspondence, and not only of what they still have word for word in mind, or old phrases come back.
+        everything = self.archive.messages(universe_id, person_id)
+        earlier = [message["text"] for message in everything if not message["from_visitor"]]
+        theirs = [message["text"] for message in everything if message["from_visitor"]]
         for again in (False, True):
             try:
                 text = self._speak(universe, person, system, prompt, messages[-1]["text"], earlier, theirs, hear, last=again)
@@ -268,10 +299,18 @@ class Echo:
     def _speak(self, universe: dict, person: dict, system: str, prompt: str, asked: str, earlier: list[str],
                theirs: list[str], hear: Callable[[str], None], last: bool) -> str:
         """Lets each sentence be heard as soon as it is finished, if it is one that can be said there."""
-        rules, said, rest = Rules(universe, []), [], ""
+        # What they are sure of, they do not get wrong. Of the rest they may say anything that no law forbids.
+        sure = [fact for fact in self.archive.acquaintance(universe["id"], person["id"]) if fact["how"] == "sure"]
+        rules, certain, said, rest = Rules(universe, []), Rules(universe, sure), [], ""
+        grounds = quantities(" ".join([system, prompt, *theirs]))  # not what they have said themselves, or a guess would become a fact
+        openings: dict[str, int] = {}
+        for text in earlier:
+            for opening in {_opening(_plain(one)) for one in sentences(text)}:
+                openings[opening] = openings.get(opening, 0) + 1
         before = [_plain(one) for text in earlier for one in sentences(text)]
         given = {phrase for text in theirs for phrase in _of_mine(text)}
         spare: list[str] = []
+        guesses: list[str] = []
 
         def say(sentence: str) -> None:
             strange = {word.lower() for word in OUT_OF_THE_WORLD.findall(sentence)}
@@ -290,15 +329,25 @@ class Echo:
             if given & _of_mine(sentence):
                 return  # the visitor's own words, given back as if they were theirs
             now = len(said)
-            if _said_before(plain, before, before[-now:] if now else [], asked):
+            if certain.contradicted(sentence.strip()):
+                return
+            if _made_up(sentence, grounds):
+                guesses.append(sentence.strip())
+                return
+            opening = _opening(plain)
+            if _said_before(plain, before, before[-now:] if now else [], asked) or opening and openings.get(opening, 0) > 1:
                 spare.append(sentence)
                 return
             before.append(plain)
             said.append(sentence)
             hear(sentence)
 
+        if OF_THEM.search(asked):  # then their name and work are what it is about
+            asked = f"{asked} Do you remember? {person['name']} {person['occupation']}"
+        heard = False
         for piece in self.model.tell("echo", system, prompt):
             rest += piece
+            heard = heard or bool(piece.strip())
             while found := SENTENCE.match(rest):
                 rest = rest[found.end():]
                 say(found[0])
@@ -309,6 +358,13 @@ class Echo:
         if not said and spare:  # then it bears repeating
             said.append(spare[0])
             hear(spare[0])
+        if not said and guesses and last:  # they may be wrong, but not without a doubt
+            first, _, more = guesses[0].partition(" ")
+            said.append(f"I may have this wrong, but {first.lower() if first in ('The', 'A', 'An', 'It', 'There', 'They', 'In', 'That', 'This') else first} {more}")
+            hear(said[0])
+        if not said and last and heard:
+            said.append(chance("loss", person["id"], len(earlier)).choice(AT_A_LOSS))
+            hear(said[0])
         text = "".join(said).strip()
         if not text:
             raise OutOfTheWorld

@@ -1,0 +1,37 @@
+[
+ {
+  "rounds": 50,
+  "requests": 700,
+  "nexus_mb": 63,
+  "round_ms": 410,
+  "jobs_left": 0
+ },
+ {
+  "rounds": 100,
+  "requests": 1400,
+  "nexus_mb": 62,
+  "round_ms": 414,
+  "jobs_left": 0
+ },
+ {
+  "rounds": 150,
+  "requests": 2100,
+  "nexus_mb": 63,
+  "round_ms": 391,
+  "jobs_left": 0
+ },
+ {
+  "rounds": 200,
+  "requests": 2800,
+  "nexus_mb": 63,
+  "round_ms": 393,
+  "jobs_left": 0
+ },
+ {
+  "rounds": 250,
+  "requests": 3500,
+  "nexus_mb": 63,
+  "round_ms": 393,
+  "jobs_left": 0
+ }
+]

@@ -1,16 +1,23 @@
 """NEXUS: the HTTP surface."""
 import json
 import logging
+import threading
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Request
+import psycopg
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from psycopg_pool import PoolClosed
 from pydantic import BaseModel, Field
 
+from api import system
+from api.guard import Guard, policy
 from engines.anomaly.engine import Anomaly
 from engines.chronos.engine import Chronos
+from engines.chronos.simulate import EDITION
 from engines.echo.engine import Echo, Nobody
 from engines.genesis.engine import Genesis, Silent
 from engines.echo.post import Post
@@ -18,9 +25,10 @@ from engines.oracle.engine import Oracle
 from engines.weaver.desk import Desk
 from engines.weaver.engine import Weaver
 from services.address import BadAddress, normalize
+from services import instruments
 from services.archive import Archive
 from services.fake_model import FakeModel
-from services.llm import Model, ModelProblem, create_model
+from services.llm import Cancelled, Model, ModelProblem, create_model
 from services.meaning import meaning
 from services.resources import Keeper
 from services.settings import Settings, settings as default_settings
@@ -77,6 +85,11 @@ class Notes(BaseModel):
     text: str = Field(max_length=20000)
 
 
+class Bookmark(BaseModel):
+    address: str = Field(min_length=1, max_length=300)
+    kept: bool = True
+
+
 class Letter(BaseModel):
     """Without text, it asks again for an answer that did not come."""
 
@@ -96,12 +109,13 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        archive.open()
+        instruments.listen()
+        archive.open(before_change=lambda: app.state.shelf.make(automatic=True))
         chosen = model or (FakeModel() if settings.nexus_fake_model else create_model(settings, archive))
         app.state.model = chosen
         app.state.desk = Desk(Weaver(archive, chosen, settings.page_format), settings.visit_wait_seconds,
                               settings.prefetch_pages, settings.prefetch_delay_seconds)
-        app.state.chronos = Chronos(archive, chosen, settings.chronos_pace)
+        app.state.chronos = Chronos(archive, chosen, settings.chronos_pace, edition=EDITION)
         app.state.anomaly = Anomaly(archive, chosen, meaning(), settings.multiverse_seed)
 
         def found(universe: dict) -> None:
@@ -118,7 +132,10 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         app.state.echo = Echo(archive, chosen, meaning(), app.state.anomaly.beside, app.state.anomaly.also)
         app.state.post = Post(app.state.echo, app.state.desk.turn)
         app.state.keeper = Keeper(app.state.desk, chosen, settings.memory_tight_mb)
+        app.state.kept.read()
+        app.state.kept.apply(app.state)
         app.state.keeper.start()
+        threading.Thread(target=app.state.shelf.when_due, daemon=True).start()
         yield
         app.state.genesis.close()
         app.state.keeper.close()
@@ -129,6 +146,10 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     app = FastAPI(title="NEXUS", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=[settings.browser_origin],
                        allow_methods=["GET", "POST"], allow_headers=["content-type"])
+    interface = settings.interface
+    app.add_middleware(Guard, origin=settings.browser_origin, hosts=settings.also_known_as, csp=policy(interface) if interface.is_dir() else "",
+                       large=(system.BRING_IN,), large_bytes=system.LARGEST_PARCEL)
+    system.install(app, archive, settings)
 
     @app.exception_handler(ModelProblem)
     def model_problem(_: Request, problem: ModelProblem):
@@ -137,6 +158,15 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     @app.exception_handler(BadAddress)
     def bad_address(_: Request, problem: BadAddress):
         return JSONResponse({"code": "bad_address", "message": str(problem)}, 400)
+
+    @app.exception_handler(Cancelled)
+    def cancelled(_: Request, __: Cancelled):
+        return JSONResponse({"code": "cancelled", "message": "It was let go."}, 409)
+
+    @app.exception_handler(psycopg.OperationalError)
+    @app.exception_handler(PoolClosed)
+    def no_archive(_: Request, __: Exception):
+        return JSONResponse({"code": "archive_closed", "message": "The archive is not answering. It may be starting up."}, 503)
 
     def stored(universe_id: str) -> dict:
         """As it was found."""
@@ -148,6 +178,12 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     def known(universe_id: str) -> dict:
         """As it is today."""
         return app.state.chronos.now(stored(universe_id))  # whatever has happened since somebody last looked happens here
+
+    @app.get("/alive")
+    def alive():
+        """Whether what has been found can be read, which needs the archive and nothing else."""
+        archive.spent_today()
+        return {"status": "ok"}
 
     @app.get("/health")
     def health():
@@ -193,6 +229,14 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         app.state.genesis.release(signal_id)
         return heard(signal_id)
 
+    # Goes on with a signal that was lost, from what had come through.
+    @app.post("/signals/{signal_id}/again", status_code=202)
+    def again(signal_id: int):
+        try:
+            return app.state.genesis.view(app.state.genesis.again(signal_id))
+        except Silent:
+            return JSONResponse({"code": "silent", "message": "There is nothing left of that signal."}, 404)
+
     @app.get("/universes/{universe_id}")
     def universe(universe_id: str):
         found = known(universe_id)
@@ -219,6 +263,26 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         page, discovered = result
         app.state.desk.look_ahead(found, page)
         return {**seen(found, page), "discovered": discovered, **app.state.chronos.since(found, page)}
+
+    # Nobody wants it any more. `address` may also be a search, as `?` and its words.
+    @app.post("/universes/{universe_id}/abandon")
+    def abandon(universe_id: str, body: Bookmark):
+        return {"abandoned": app.state.desk.abandon(universe_id.upper(), body.address)}
+
+    @app.get("/universes/{universe_id}/bookmarks")
+    def bookmarks(universe_id: str):
+        return archive.bookmarks(stored(universe_id)["id"])
+
+    @app.post("/universes/{universe_id}/bookmarks")
+    def bookmark(universe_id: str, body: Bookmark):
+        address = normalize(body.address)
+        page = archive.page(stored(universe_id)["id"], address)
+        archive.bookmark(universe_id.upper(), address, page["title"] if page else address, body.kept)
+        return archive.bookmarks(universe_id.upper())
+
+    @app.get("/universes/{universe_id}/suggestions")
+    def suggestions(universe_id: str, typed: str = Query("", max_length=200)):
+        return archive.suggestions(stored(universe_id)["id"], typed)
 
     # The reader seems about to open this. Nothing is promised.
     @app.post("/universes/{universe_id}/expect", status_code=202)
@@ -400,6 +464,9 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
             raise HTTPException(404, "There is no such edition")
         return seen(known(universe_id), existing(universe_id, body.address))
 
+    # Last, so that nothing above is hidden by it. Without it, as in development, NEXUS is only an API.
+    if interface.is_dir():
+        app.mount("/", StaticFiles(directory=interface, html=True))
     return app
 
 

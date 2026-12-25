@@ -191,8 +191,17 @@ class Weaver:
             return not (wrong & set(sentences(bare)) or any(
                 detail.value.lower() in bare.lower() and stems(detail.subject) & stems(bare) for detail in told))
 
+        written: set[str] = set()
+
+        def fresh(line: str) -> bool:
+            """A small model sometimes writes a line, and then writes it again."""
+            plain = " ".join(re.findall(r"\w+", _bare(line).lower()))
+            again = len(plain) > 24 and plain in written
+            written.add(plain)
+            return not again
+
         for block in draft.blocks:
-            block.lines = [line for line in block.lines if line.strip() and fine(line, block.kind == "posts")]
+            block.lines = [line for line in block.lines if line.strip() and fine(line, block.kind == "posts") and fresh(line)]
         draft.blocks = [block for block in draft.blocks if len(block.lines) > (block.kind == "table")]
         if draft.tagline and not fine(draft.tagline):
             draft.tagline = ""

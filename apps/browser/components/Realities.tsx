@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
+import { Drawer } from "./ui";
 import { listRealities, type Reality } from "@/lib/nexus";
 
 /** Every reality found so far. Each keeps its own tabs. */
 export default function Realities({
   current,
   onChoose,
+  onClose,
 }: {
   current: string;
+  onClose: () => void;
   onChoose: (reality: Reality) => void;
 }) {
   const [realities, setRealities] = useState<Reality[] | null>(null);
@@ -16,17 +19,13 @@ export default function Realities({
   }, []);
 
   return (
-    <aside
-      aria-label="Realities"
-      className="absolute inset-y-0 left-0 z-10 w-full max-w-sm overflow-auto border-r border-ink/40 bg-enamel p-4"
-    >
-      <h2 className="mb-3 font-engraved text-2xl italic">Charted realities</h2>
+    <Drawer label="Realities" title="Charted realities" side="left" onClose={onClose}>
       {lost && <p role="alert">NEXUS is not answering.</p>}
       <ol>
         {realities?.map((reality) => (
-          <li key={reality.id} className="border-t border-ink/25">
+          <li key={reality.id} className="border-t border-rule">
             <button
-              className="flex w-full items-center gap-4 py-3 text-left hover:text-signal-ink disabled:pointer-events-none"
+              className="flex w-full items-center gap-4 py-3 text-left hover:text-gold disabled:pointer-events-none"
               disabled={reality.id === current}
               aria-current={reality.id === current || undefined}
               onClick={() => onChoose(reality)}
@@ -45,7 +44,7 @@ export default function Realities({
           </li>
         ))}
       </ol>
-    </aside>
+    </Drawer>
   );
 }
 
