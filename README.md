@@ -18,6 +18,7 @@ Everything is invented, by a language model on your own computer. No account, no
 | [Backups, and worlds that travel](docs/backup.md) | [Security notes](docs/security.md) |
 | [How it is built](docs/architecture.md) | [How it looks, and why](docs/design-system.md) |
 | [Changelog](CHANGELOG.md) | [Measurements](docs/benchmarks-07.md) |
+| [The work of others in it](THIRD_PARTY_NOTICES.md) | |
 
 ## Run it
 

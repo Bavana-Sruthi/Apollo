@@ -11,7 +11,8 @@ Nothing here publishes anything. That is the last step, and only the owner takes
 - [ ] `npm audit`, `uvx pip-audit`
 - [ ] Migrations: an archive of the last release opens, is backed up first, and has everything
 - [ ] `python scripts/release.py`. Read the list of files in the ZIP
-- [ ] Unpack it somewhere else. `elsewhere-install.cmd -Check`, then install, start, find a world, back up, put it back, close
+- [ ] `scripts/validate_release.py`: installs, uses, closes, backs up and restores that very ZIP with the real model
+- [ ] By hand from it: `elsewhere-install.cmd`, the guide, find a world, close
 - [ ] The same on a computer that has never had it
 - [ ] Known limitations are still true, and complete
 - [ ] A licence has been chosen. **There is none yet**, so nobody else may use the source

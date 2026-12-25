@@ -27,7 +27,7 @@ Nothing is reachable from the network, and nothing should be changed to make it 
 ## What leaves this computer
 
 Nothing, while you use it. The installer and the button *Fetch* download programs and the model, after asking. No telemetry, no check for
-updates. The optional paid provider is off, and can only be turned on in `.env`.
+updates. (`opentelemetry-api` is among the packages because another needs it. Alone it does nothing and sends nothing.) The optional paid provider is off, and can only be turned on in `.env`.
 
 ## Processes
 
@@ -36,6 +36,7 @@ The launcher ends only processes it started, known by their number *and* the mom
 ## Checked for this release (25 December 2026)
 
 `npm audit` and `pip-audit`: no known vulnerabilities. Every commit searched for keys and passwords: none, other than the pattern that looks for them.
-The release is not signed. Compare its SHA-256 with `SHA256SUMS`.
+What is in the release and what is fetched is listed in `THIRD_PARTY_NOTICES.md` and, for programs, in `sbom.cdx.json` (CycloneDX 1.6). The database image is fetched by its tag, `pg17`, so it can be newer than the one
+this was tested with. The release is not signed. Compare its SHA-256 with `SHA256SUMS`.
 
 Something wrong? Until there is an address for it, open an issue without the details and ask for one.

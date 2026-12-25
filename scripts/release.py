@@ -1,11 +1,12 @@
 """Makes dist/elsewhere-<version>.zip: the committed source, and the interface already built, so that nobody needs Node.
 
-    python scripts/release.py
+    apps/nexus/.venv/Scripts/python.exe scripts/release.py
 
 Only what is in the last commit goes in, so nothing that lies around in this folder can get out. It publishes nothing.
 """
 import hashlib
 import io
+import json
 import re
 import shutil
 import subprocess
@@ -26,6 +27,10 @@ def run(*words: str, folder: Path = ROOT) -> bytes:
 
 
 def main() -> None:
+    import compliance
+
+    if (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8") != compliance.notices():
+        sys.exit("THIRD_PARTY_NOTICES.md is out of date. Run scripts/compliance.py and commit it.")
     if run("git", "status", "--porcelain"):
         sys.exit("There are changes that are not committed. A release is made from a commit.")
     browser = ROOT / "apps" / "browser"
@@ -39,6 +44,9 @@ def main() -> None:
     for file in sorted((browser / "out").rglob("*")):
         if file.is_file():
             files[file.relative_to(ROOT).as_posix()] = file.read_bytes(), 0o644
+    commit, when = run("git", "log", "-1", "--format=%H %cI").decode().split()
+    bill = json.dumps(compliance.bill(VERSION, commit, when), indent=1).encode() + b"\n"
+    files["sbom.cdx.json"] = bill, 0o644
     for name, (data, _) in files.items():
         if SECRET.search(data) or Path(name).name == ".env":
             sys.exit(f"{name} looks like a secret. Nothing was made.")
@@ -53,8 +61,11 @@ def main() -> None:
             elif name.endswith(".sh"):
                 data = data.replace(b"\r\n", b"\n")
             new.writestr(info, data)
+    (out.parent / f"elsewhere-{VERSION}.cdx.json").write_bytes(bill)
     seal = hashlib.sha256(out.read_bytes()).hexdigest()
-    (out.parent / "SHA256SUMS").write_text(f"{seal}  {out.name}\n", encoding="ascii")
+    (out.parent / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.name}\n" for file in (out, out.parent / f"elsewhere-{VERSION}.cdx.json")), encoding="ascii", newline="\n")
+    if "LICENSE" not in files:
+        print("There is no LICENSE, so this is for testing only and must not be published.")
     print(f"{out} ({out.stat().st_size / 1e6:.1f} MB, {len(files)} files)\nsha256 {seal}")
 
 
