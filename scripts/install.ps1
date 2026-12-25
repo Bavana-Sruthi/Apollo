@@ -1,8 +1,9 @@
 # Installs what ELSEWHERE needs on Windows. Nothing is downloaded or installed without being asked for first.
 #   -Check      only say what is there and what is missing
 #   -Yes        answer yes to everything, for somebody who has read this
+#   -NoShortcut no entry in the Start menu
 # Works in Windows PowerShell 5.1. Changes no system settings and needs no administrator, except that Docker's own installer asks for one.
-param([switch]$Check, [switch]$Yes)
+param([switch]$Check, [switch]$Yes, [switch]$NoShortcut)
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path $PSScriptRoot -Parent
 $Nexus = Join-Path $Root 'apps\nexus'
@@ -82,7 +83,7 @@ try {
 
     if (-not $Check -and $Missing -eq 0) {
         $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'ELSEWHERE.lnk'
-        if (-not (Test-Path $link) -and (Ask 'Put ELSEWHERE into your Start menu?')) {
+        if (-not $NoShortcut -and -not (Test-Path $link) -and (Ask 'Put ELSEWHERE into your Start menu?')) {
             $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
             $shortcut.TargetPath = Join-Path $Root 'elsewhere-start.cmd'
             $shortcut.WorkingDirectory = $Root
