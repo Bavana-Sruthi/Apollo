@@ -1,4 +1,5 @@
 """ARCHIVE: the database. Saved pages are the truth; nothing regenerates them."""
+import re
 from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from decimal import Decimal
@@ -139,9 +140,56 @@ class Archive:
             db.execute("""UPDATE signals SET state = %s, problem = %s, found = CASE WHEN %s = 'released' THEN '{}' ELSE found END
                           WHERE id = %s AND state = 'seeking'""", (state, problem, state, signal_id))
 
+    def take_up(self, signal_id: int, found: dict) -> dict | None:
+        """Goes on with a signal that was lost, from what had come through. None if it was not lost, or somebody is looking there already."""
+        try:
+            with self.pool.connection() as db:
+                return db.execute("""UPDATE signals SET state = 'seeking', problem = NULL, tries = tries + 1, found = %s
+                                     WHERE id = %s AND state = 'lost' RETURNING *""", (Jsonb(found), signal_id)).fetchone()
+        except psycopg.errors.UniqueViolation:
+            return None
+
     def universe_names(self) -> list[str]:
         with self.pool.connection() as db:
             return [row["name"] for row in db.execute("SELECT name FROM universes")]
+
+    # Bookmarks
+
+    def bookmarks(self, universe_id: str) -> list[dict]:
+        with self.pool.connection() as db:
+            return db.execute("SELECT address, title, created_at FROM bookmarks WHERE universe_id = %s ORDER BY created_at DESC, address", (universe_id,)).fetchall()
+
+    def bookmark(self, universe_id: str, address: str, title: str, kept: bool) -> None:
+        with self.pool.connection() as db:
+            if kept:
+                db.execute("""INSERT INTO bookmarks (universe_id, address, title) VALUES (%s, %s, %s)
+                              ON CONFLICT (universe_id, address) DO UPDATE SET title = excluded.title""", (universe_id, address, title))
+            else:
+                db.execute("DELETE FROM bookmarks WHERE universe_id = %s AND address = %s", (universe_id, address))
+
+    def suggestions(self, universe_id: str, typed: str, limit: int = 8) -> list[dict]:
+        """What somebody may be about to type: where they have been before where they could go, and best of all what they have marked."""
+        like = "%" + re.sub(r"([%_\\])", r"\\\1", typed.strip().lower()) + "%"
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT DISTINCT ON (rank, seen, what) kind, what, title FROM (
+                       SELECT DISTINCT ON (what) * FROM (
+                           SELECT 1 AS rank, 'bookmark' AS kind, address AS what, title, -extract(epoch FROM created_at) AS seen FROM bookmarks WHERE universe_id = %(u)s
+                           UNION ALL SELECT 2, 'page', p.address, p.title, -(SELECT count(*) FROM visits v WHERE v.page_id = p.id) FROM pages p WHERE p.universe_id = %(u)s
+                           UNION ALL SELECT 3, 'site', host, name, id FROM sites WHERE universe_id = %(u)s
+                           UNION ALL SELECT 4, 'search', query, '', -max(id) FROM searches WHERE universe_id = %(u)s GROUP BY query
+                       ) every WHERE lower(what) LIKE %(like)s OR lower(title) LIKE %(like)s ORDER BY what, rank) best
+                   ORDER BY rank, seen, what LIMIT %(limit)s""", {"u": universe_id, "like": like, "limit": limit}).fetchall()
+
+    def size(self) -> dict:
+        with self.pool.connection() as db:
+            return db.execute("""SELECT pg_database_size(current_database()) AS bytes, current_setting('server_version') AS version, (SELECT count(*) FROM universes) AS universes,
+                                 (SELECT count(*) FROM pages) AS pages, (SELECT count(*) FROM drafts) AS drafts, (SELECT count(*) FROM messages) AS messages""").fetchone()
+
+    def clear_drafts(self) -> int:
+        """Pages nobody has asked for. They are written again if somebody does."""
+        with self.pool.connection() as db:
+            return db.execute("DELETE FROM drafts").rowcount
 
     # Reading
 

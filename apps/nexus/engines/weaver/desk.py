@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from engines.weaver.engine import Weaver
-from services.llm import Cancelled, ModelProblem, cancel
+from services.llm import Cancelled, ModelProblem, cancel, let_go
 
 FORGET_AFTER = 60  # seconds a finished job waits for its reader
 log = logging.getLogger("uvicorn.error")
@@ -23,6 +23,7 @@ log = logging.getLogger("uvicorn.error")
 class Job:
     result: Future = field(default_factory=Future)
     started: bool = False
+    stop: threading.Event = field(default_factory=threading.Event)
     finished_at: float | None = None
 
 
@@ -53,8 +54,19 @@ class Desk:
         self.stop_guess = threading.Event()
         self.held = False  # no writing ahead for now
         self.closed = False
-        if ahead:
-            threading.Thread(target=self._write_ahead, daemon=True).start()
+        self.scribe: threading.Thread | None = None
+        self.write_ahead(ahead)
+
+    def write_ahead(self, pages: int) -> None:
+        """How many pages to write before anybody asks for them. 0 is none."""
+        with self.state:
+            self.ahead = pages
+            if not pages:
+                self.guesses = []
+                self.stop_guess.set()
+            elif not self.scribe:
+                self.scribe = threading.Thread(target=self._write_ahead, daemon=True)
+                self.scribe.start()
 
     def close(self) -> None:
         with self.state:
@@ -152,13 +164,25 @@ class Desk:
                     if self.jobs.get(key) is job:
                         del self.jobs[key]
 
+    def abandon(self, universe_id: str, what: str) -> bool:
+        """Nobody wants this any more. If it is being written, that ends with the next word."""
+        with self.state:
+            keys = [key for key, job in self.jobs.items() if key[:2] == (universe_id, what) and not job.finished_at]
+            for key in keys:
+                self.jobs.pop(key).stop.set()
+            return bool(keys)
+
     def _write(self, job: Job, write: Callable) -> None:
         with self.pen:
-            job.started = True
+            job.started, token = True, let_go.set(job.stop)
             try:
+                if job.stop.is_set():
+                    raise Cancelled
                 outcome, error = write(), None
             except BaseException as problem:
                 outcome, error = None, problem
+            finally:
+                let_go.reset(token)
         job.finished_at = time.monotonic()
         with self.state:
             self.waiting -= 1

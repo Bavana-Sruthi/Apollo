@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     interface: Path = ROOT / "apps" / "browser" / "out"
     # Where backups go.
     backups: Path = ROOT / "backups"
+    # Where the launcher writes its logs. NEXUS only says where they are.
+    logs: Path = ROOT / ".run"
     # Other names NEXUS answers to, such as that of a container. As JSON: ["nexus"]
     also_known_as: list[str] = []
     # Test runs only: writes placeholder pages without calling a model.

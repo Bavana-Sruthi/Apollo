@@ -41,6 +41,8 @@ class Genesis:
         wish = " ".join(wish.split())
         if universe_id and (universe_id in RESERVED or self.archive.universe(universe_id)):
             raise Silent
+        if universe_id and (old := self.archive.signal_at(universe_id)) and old["state"] == "lost" and old["wish"] == wish:
+            return self.again(old["id"])  # nothing that had come through from there has to be found twice
         for _ in range(50):
             place = universe_id or f"U-{random.SystemRandom().randrange(2, 100000):05}"
             if place in RESERVED or self.archive.universe(place) or not universe_id and self.hidden(place):
@@ -54,6 +56,22 @@ class Genesis:
             self._begin(signal)
             return signal
         raise Silent
+
+    def again(self, signal_id: int) -> dict:
+        """Takes up a signal that was lost. It is the same place, so its seed is the same. What had come through is kept, except
+        for the last of it once that has failed twice: a stage can be impossible because of what came before it."""
+        signal = self.archive.signal(signal_id)
+        if not signal or signal["state"] != "lost" or self.archive.universe(signal["universe_id"]):
+            raise Silent
+        done = [stage for stage in survey.STAGES if stage in signal["found"]]
+        if done and (len(done) == len(survey.STAGES) or signal["tries"] % 2):
+            back = "past" if len(done) == len(survey.STAGES) else done[-1]  # all there, but it did not hold together: that is its history
+            done = done[:list(survey.STAGES).index(back)]
+        taken = self.archive.take_up(signal_id, {stage: signal["found"][stage] for stage in done})
+        if not taken:
+            raise Silent
+        self._begin(taken)
+        return taken
 
     def resume(self) -> None:
         """Goes on with whatever NEXUS was looking for when it stopped."""
