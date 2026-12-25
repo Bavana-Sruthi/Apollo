@@ -1,6 +1,6 @@
 <!-- The text for the release on GitHub. Title: ELSEWHERE v0.1.0-alpha: First Light. Tag: v0.1.0-alpha. Mark it as a pre-release.
-     Files: elsewhere-0.1.0-alpha.zip, elsewhere-0.1.0-alpha.cdx.json, SHA256SUMS.
-     Before publishing: replace LICENCE and CHECKSUM, and read "Not tested yet" again. -->
+     Files: elsewhere-0.1.0-alpha.zip, elsewhere-0.1.0-alpha.cdx.json, elsewhere-0.1.0-alpha.manifest.json, SHA256SUMS.
+     Before publishing: take the copy release.py puts into dist, which has the checksum, and read "Not tested yet" again. -->
 
 *The internet of worlds that never existed.*
 
@@ -38,8 +38,9 @@ If you try it on something else, please say how it went.
 |---|---|
 | `elsewhere-0.1.0-alpha.zip` | ELSEWHERE |
 | `elsewhere-0.1.0-alpha.cdx.json` | What it is made of, for programs (CycloneDX 1.6) |
-| `SHA256SUMS` | Checksums of both |
+| `elsewhere-0.1.0-alpha.manifest.json` | Every file in the ZIP with its checksum, and the commit it was made from |
+| `SHA256SUMS` | Checksums of all three |
 
 `SHA256 CHECKSUM  elsewhere-0.1.0-alpha.zip`
 
-Licence: LICENCE. The work of others in it: `THIRD_PARTY_NOTICES.md`.
+Copyright 2026 Bavana Sruthi. [Apache License 2.0](https://github.com/Bavana-Sruthi/Apollo/blob/v0.1.0-alpha/LICENSE). The work of others in it: `THIRD_PARTY_NOTICES.md`.

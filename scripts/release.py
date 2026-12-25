@@ -52,6 +52,7 @@ def main() -> None:
             sys.exit(f"{name} looks like a secret. Nothing was made.")
     out = ROOT / "dist" / f"elsewhere-{VERSION}.zip"
     out.parent.mkdir(exist_ok=True)
+    written: dict[str, bytes] = {}
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as new:
         for name, (data, mode) in sorted(files.items()):
             info = zipfile.ZipInfo(f"elsewhere-{VERSION}/{name}", (2026, 1, 1, 0, 0, 0))  # the same commit gives the same file
@@ -61,11 +62,19 @@ def main() -> None:
             elif name.endswith(".sh"):
                 data = data.replace(b"\r\n", b"\n")
             new.writestr(info, data)
+            written[name] = data
     (out.parent / f"elsewhere-{VERSION}.cdx.json").write_bytes(bill)
     seal = hashlib.sha256(out.read_bytes()).hexdigest()
-    (out.parent / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.name}\n" for file in (out, out.parent / f"elsewhere-{VERSION}.cdx.json")), encoding="ascii", newline="\n")
-    if "LICENSE" not in files:
-        print("There is no LICENSE, so this is for testing only and must not be published.")
+    manifest = {"name": "ELSEWHERE", "version": VERSION, "licence": "Apache-2.0", "copyright": "Copyright 2026 Bavana Sruthi", "commit": commit, "committed_at": when,
+                "archive": {"name": out.name, "bytes": out.stat().st_size, "sha256": seal},
+                "files": {name: hashlib.sha256(text).hexdigest() for name, text in sorted(written.items())}}
+    beside = [out, out.parent / f"elsewhere-{VERSION}.cdx.json", out.parent / f"elsewhere-{VERSION}.manifest.json"]
+    beside[2].write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
+    (out.parent / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.name}\n" for file in beside), encoding="ascii", newline="\n")
+    notes = (ROOT / "docs" / "releases" / f"github-v{VERSION}.md").read_text(encoding="utf-8")
+    (out.parent / "github-release.md").write_text(re.sub(r"<!--.*?-->\s*", "", notes, flags=re.S).replace("CHECKSUM", seal), encoding="utf-8", newline="\n")
+    if missing := {"LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"} - set(files):
+        print(f"{', '.join(sorted(missing))} is missing, so this must not be published.")
     print(f"{out} ({out.stat().st_size / 1e6:.1f} MB, {len(files)} files)\nsha256 {seal}")
 
 

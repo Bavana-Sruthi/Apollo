@@ -92,7 +92,7 @@ def notices() -> str:
         texts.setdefault(text(where), []).append((name, lock[name]["version"], licence))
     for name, version, licence, said in WITHIN:
         texts.setdefault(f"{said}\n\n{MIT}" if said.startswith("Copyright") else text(said), []).append((name, version or "", licence))
-    lines = ["# Third-party notices", "", "ELSEWHERE is built with the work of others. This file has to stay with any copy of the release. It is written by `scripts/compliance.py`.", "",
+    lines = ["# Third-party notices", "", "ELSEWHERE is Copyright 2026 Bavana Sruthi, under the Apache License 2.0 (`LICENSE`, `NOTICE`). It is built with the work of others, which is listed here with its licences. This file has to stay with any copy of the release. It is written by `scripts/compliance.py`.", "",
              "## In the release", "", "Parts of these are in the files under `apps/browser/out`.", "", "| | Version | Licence |", "|---|---|---|",
              *(f"| {name} | {version} | {licence} |" for group in texts.values() for name, version, licence in group), "",
              "## Fetched when ELSEWHERE is installed", "", "Not in the release. They come from where their authors publish them, with their licences.", "", "| | Version | Licence |", "|---|---|---|",
@@ -128,7 +128,8 @@ def bill(version: str, commit: str, when: str) -> dict:
                **({"purl": one["purl"]} if "purl" in one else {}), **({"hashes": [{"alg": "SHA-256", "content": one["sha256"]}]} if "sha256" in one else {}),
                "externalReferences": [{"type": "distribution", "url": one["url"]}], "properties": where("fetched when installed or first started")} for one in FETCHED]
     return {"$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json", "bomFormat": "CycloneDX", "specVersion": "1.6", "serialNumber": f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, f'elsewhere {version} {commit}')}", "version": 1,
-            "metadata": {"timestamp": when, "component": {"type": "application", "bom-ref": "elsewhere", "name": "elsewhere", "version": version, "properties": [{"name": "elsewhere:commit", "value": commit}]}},
+            "metadata": {"timestamp": when, "component": {"type": "application", "bom-ref": "elsewhere", "name": "elsewhere", "version": version, "licenses": _licence("Apache-2.0"), "copyright": "Copyright 2026 Bavana Sruthi",
+                                                             "properties": [{"name": "elsewhere:commit", "value": commit}]}},
             "components": parts, "dependencies": [{"ref": "elsewhere", "dependsOn": [part["bom-ref"] for part in parts]}]}
 
 

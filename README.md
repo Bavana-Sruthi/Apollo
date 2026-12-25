@@ -285,3 +285,11 @@ To run parts of the engine tests at the same time, give each its own `TEST_SLOT`
 
 Only `live`, `offline` and `sealed` call a model. Benchmarks are in `apps/nexus/benchmarks`; `benchmarks.targets` measures the whole thing as it is started by somebody.
 The browser test restarts the Postgres container.
+
+## Licence
+
+Copyright 2026 Bavana Sruthi. ELSEWHERE is under the [Apache License 2.0](LICENSE), and so is the world written by hand that comes with it, The Dream Economy.
+You may use, change and pass it on, also in products of your own, if you keep [NOTICE](NOTICE), the licence and the [notices for the work of others](THIRD_PARTY_NOTICES.md), and say what you changed.
+There is no warranty. The licence does not give away the name.
+
+The language model, Docker, Ollama and the database are not part of it and have licences of their own.

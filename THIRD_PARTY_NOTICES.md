@@ -1,6 +1,6 @@
 # Third-party notices
 
-ELSEWHERE is built with the work of others. This file has to stay with any copy of the release. It is written by `scripts/compliance.py`.
+ELSEWHERE is Copyright 2026 Bavana Sruthi, under the Apache License 2.0 (`LICENSE`, `NOTICE`). It is built with the work of others, which is listed here with its licences. This file has to stay with any copy of the release. It is written by `scripts/compliance.py`.
 
 ## In the release
 

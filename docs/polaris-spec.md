@@ -95,7 +95,7 @@ Each step is tested and committed by itself.
 | 10 Packaging | done | Tauri was measured by way of WebView2 and not built |
 | 11 Targets | all met | [benchmarks-07.md](benchmarks-07.md) |
 | 12 Quality | all but one | The test with the whole computer disconnected needs somebody to pull the plug |
-| 13 Release | prepared | Not published. It needs a licence, a second computer to try it on, and approval |
+| 13 Release | prepared | Not published. It has a licence since [milestone 08](first-light.md), and needs a second computer to try it on, and approval |
 
 What is left out on purpose: accounts, updates over the network, telemetry, plug-ins.
 

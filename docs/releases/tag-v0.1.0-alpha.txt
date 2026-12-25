@@ -5,5 +5,7 @@ The internet of worlds that never existed.
 The first version made for somebody other than its author. For Windows 10 and 11,
 tried on one Windows 11 laptop. Everything runs on the computer it is on.
 
+Copyright 2026 Bavana Sruthi. Apache License 2.0.
+
 Notes: docs/releases/v0.1.0-alpha.md
 Known limitations: docs/known-limitations.md

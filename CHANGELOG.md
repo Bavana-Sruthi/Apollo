@@ -28,6 +28,7 @@ The first version meant for somebody other than whoever made it.
 - An archive is backed up before a new version changes it, and not opened by an older one.
 
 ### For the release
+- Apache License 2.0.
 - An icon of its own, notices for the work of others, and a software bill of materials.
 
 ### For those who had it before

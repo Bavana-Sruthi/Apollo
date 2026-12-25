@@ -27,6 +27,7 @@ PORT, NAME = 3459, "elsewhere_release_check"
 SERVER = "postgresql://elsewhere:elsewhere@127.0.0.1:5432"
 SECRET = re.compile(rb"sk-ant-[A-Za-z0-9]{8}|sk-[A-Za-z0-9]{32}|gh[pousr]_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9]{20}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30}|xox[bapr]-[0-9A-Za-z-]{10}|hf_[A-Za-z0-9]{30}|-----BEGIN [A-Z ]*PRIVATE KEY-{5}")
 PERSONAL = re.compile(rb"C:[\\/]+Users[\\/]+(?!you\b)[A-Za-z0-9_.-]+|[A-Za-z0-9_.+-]+@(?:gmail|outlook|hotmail|yahoo)\.com")
+APACHE = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"  # of https://www.apache.org/licenses/LICENSE-2.0.txt
 LOCAL = {"127.0.0.1", "::1"}
 results: list[dict] = []
 
@@ -85,7 +86,8 @@ def main() -> None:
                text.replace(b"\r\n", b"\n") != subprocess.run(["git", "show", f"HEAD:{name}"], cwd=ROOT, capture_output=True).stdout.replace(b"\r\n", b"\n")]
     check("all of it is what the last commit has", not differs, differs or subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip())
     for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "sbom.cdx.json", "README.md", "CHANGELOG.md", "docs/installation.md", "docs/known-limitations.md"):
-        check(f"{name} is in it", name in texts)
+        whole = name != "LICENSE" or hashlib.sha256(texts.get(name, b"")).hexdigest() == APACHE
+        check(f"{name} is in it", name in texts and whole, "Apache 2.0, word for word" if name == "LICENSE" and whole else "")
 
     env = {**os.environ, "ELSEWHERE_PORT": str(PORT), "DATABASE_URL": f"{SERVER}/{NAME}"}
     for name in ("NEXUS_FAKE_MODEL", "OLLAMA_BASE_URL", "BACKUPS", "ELSEWHERE_RUN"):

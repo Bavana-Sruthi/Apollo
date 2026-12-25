@@ -15,5 +15,5 @@ Nothing here publishes anything. That is the last step, and only the owner takes
 - [ ] By hand from it: `elsewhere-install.cmd`, the guide, find a world, close
 - [ ] The same on a computer that has never had it
 - [ ] Known limitations are still true, and complete
-- [ ] A licence has been chosen. **There is none yet**, so nobody else may use the source
+- [ ] `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md` are in the ZIP
 - [ ] Tag, push and publish the ZIP with `SHA256SUMS`: **only with the owner's approval**
