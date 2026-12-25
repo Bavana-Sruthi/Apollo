@@ -159,6 +159,21 @@ def test_the_gpu_is_tried_again_after_a_while(archive, ollama, monkeypatch):
     assert [body["options"].get("num_gpu") for body in ollama.asked] == [None, 99, None, None, 99]
 
 
+def test_memory_is_only_judged_where_the_model_runs(archive, ollama, monkeypatch):
+    """In Docker, NEXUS sees the memory of its container and not that of the computer Ollama is on."""
+    now = [1000.0]
+    monkeypatch.setattr(ollama_provider.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(ollama_provider, "read_memory", lambda: Memory(4000, 1000, 1000))
+    ollama.answers = [CRASH, *[said(GOOD)] * 3]
+    model = local(archive, ollama)
+    ask(model)
+    now[0] += ollama_provider.TRY_AGAIN + 1
+    ask(model)
+    model.provider.here = False
+    ask(model)
+    assert [body["options"].get("num_gpu") for body in ollama.asked] == [99, None, None, 99]
+
+
 @pytest.mark.parametrize("answers, code", [
     ([CRASH, CRASH, CRASH], "out_of_memory"),
     ([(404, {"error": "model 'qwen3:4b' not found"})], "model_missing"),

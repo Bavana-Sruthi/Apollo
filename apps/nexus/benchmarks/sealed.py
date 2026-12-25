@@ -18,7 +18,11 @@ from urllib.parse import urlsplit
 
 import httpx
 import psycopg
+from psycopg.conninfo import make_conninfo
 
+from benchmarks import visitor
+from benchmarks.anomaly import scratch
+from services.archive import Archive
 from services.settings import settings
 
 NAME, NET, IMAGE, PORT = "elsewhere_sealed", "elsewhere-sealed", "elsewhere-nexus", 8300
@@ -94,7 +98,7 @@ class Sealed:
         docker("start", "sealed-relay")
         docker("run", "-d", "--name", "sealed-nexus", "--network", NET,
                "-e", f"DATABASE_URL=postgresql://elsewhere:elsewhere@relay.internal:5432/{NAME}",
-               "-e", "OLLAMA_BASE_URL=http://relay.internal:11434", "-e", "PREFETCH_PAGES=0", IMAGE)
+               "-e", "OLLAMA_BASE_URL=http://relay.internal:11434", "-e", "PREFETCH_PAGES=0", "-e", "MULTIVERSE_SEED=11", IMAGE)
         self.ready()
         if "REACHED" in (out := docker("exec", "sealed-nexus", ".venv/bin/python", "-c", OUTSIDE)):
             raise SystemExit(f"The seal is broken: {out}")
@@ -202,8 +206,63 @@ def chronos(sealed: Sealed) -> None:
     print("CHRONOS passed: two years lived through, written about, and the same after a restart")
 
 
+def anomaly(sealed: Sealed) -> None:
+    """Six universes that GENESIS once found, opened to each other, and one mystery solved from its words alone."""
+    store = Archive(make_conninfo(settings.database_url, dbname=NAME))
+    store.open()
+    try:
+        ids = scratch(store, 6)
+    finally:
+        store.close()
+    for place in ids:
+        sealed.ask(f"/universes/{place}/unseal", {})
+    dreams = sealed.ask("/universes/U-00001/history")
+    before = sealed.ask("/multiverse")
+    assert before["signals"] and not before["connections"] and "U-00001" not in before["open"], before
+
+    def write(place: str, person: int, text: str) -> dict:
+        said = [json.loads(line) for line in sealed.client.post(f"/universes/{place}/inhabitants/{person}/messages", json={"text": text}).text.splitlines()]
+        assert "done" in said[-1], said[-1]
+        return said[-1]["done"]
+
+    last = [time.monotonic()]
+
+    def seen(what: str) -> None:
+        print(f"{time.monotonic() - last[0]:6.1f} s  {what}", flush=True)
+        last[0] = time.monotonic()
+
+    number, hidden = visitor.solve(sealed.ask, write, before["signals"][0], seen)
+    print("          it is hidden at", hidden)
+    timed("the model tells of the artifact", lambda: sealed.ask(f"/journal/{number}/tell", {}))
+    thread = sealed.ask("/journal")["threads"][0]
+    print("         ", thread["title"], "-", thread["account"], "-", thread["whisper"])
+    kept = sealed.ask("/journal"), sealed.ask("/multiverse")
+    timed("restarting NEXUS", sealed.restart)
+    assert (sealed.ask("/journal"), sealed.ask("/multiverse")) == kept
+    wrong = f"U-{(int(hidden[2:]) + 1) % 100000:05}"
+    assert hidden not in json.dumps(kept) and wrong != hidden
+
+    def look() -> dict:
+        signal = sealed.client.post("/signals", json={"universe_id": hidden})
+        assert signal.status_code == 202, signal.text
+        while (heard := sealed.ask(f"/signals/{signal.json()['id']}"))["state"] == "seeking":
+            time.sleep(1)
+        return heard
+
+    for _ in range(3):  # a small model can lose any signal. A visitor would listen again
+        heard = timed("tuning to the hidden reality", look)
+        if heard["state"] == "found":
+            break
+        print("          the signal was lost:", heard["problem"])
+    assert heard["state"] == "found", heard
+    assert next(one for one in sealed.ask("/journal")["threads"] if one["number"] == number)["opened"] == hidden
+    assert any(one["kind"] == "origin" and hidden in (one["a"], one["b"]) for one in sealed.ask("/multiverse")["connections"])
+    assert sealed.ask("/universes/U-00001/history") == dreams
+    print("ANOMALY passed: solved from its words alone, the same after a restart, and the place it led to is real")
+
+
 def main() -> None:
-    parts = {"oracle": oracle, "echo": echo, "chronos": chronos}
+    parts = {"oracle": oracle, "echo": echo, "chronos": chronos, "anomaly": anomaly}
     with Sealed() as sealed:
         for name in sys.argv[1:] or parts:
             parts[name](sealed)

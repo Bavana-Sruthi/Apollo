@@ -1,0 +1,79 @@
+{
+ "universes": 1000,
+ "touching": 939,
+ "mysteries": 404,
+ "on_disk_mb": 4.7,
+ "join": {
+  "median_ms": 30.15,
+  "p95_ms": 194.99,
+  "worst_ms": 376.02,
+  "of": 1000
+ },
+ "join_last_50": {
+  "median_ms": 39.48,
+  "p95_ms": 258.92,
+  "worst_ms": 326.49,
+  "of": 50
+ },
+ "within_reach": {
+  "median_ms": 35.25,
+  "p95_ms": 35.8,
+  "worst_ms": 51.32,
+  "of": 5
+ },
+ "page_without_anything": {
+  "median_ms": 5.05,
+  "p95_ms": 6.03,
+  "worst_ms": 6.71,
+  "of": 50
+ },
+ "page_with_a_site": {
+  "median_ms": 4.44,
+  "p95_ms": 5.13,
+  "worst_ms": 5.32,
+  "of": 50
+ },
+ "search": {
+  "median_ms": 4.25,
+  "p95_ms": 6.22,
+  "worst_ms": 8.95,
+  "of": 50
+ },
+ "atlas_before": {
+  "median_ms": 29.1,
+  "p95_ms": 29.27,
+  "worst_ms": 30.63,
+  "of": 5
+ },
+ "keep": {
+  "median_ms": 21.08,
+  "p95_ms": 64.39,
+  "worst_ms": 111.02,
+  "of": 453
+ },
+ "journal_of_40": {
+  "median_ms": 300.45,
+  "p95_ms": 300.45,
+  "worst_ms": 306.36,
+  "of": 3
+ },
+ "atlas": {
+  "median_ms": 29.17,
+  "p95_ms": 29.47,
+  "worst_ms": 31.29,
+  "of": 5
+ },
+ "route": {
+  "median_ms": 5.17,
+  "p95_ms": 5.73,
+  "worst_ms": 5.87,
+  "of": 5
+ },
+ "everything_worked_out_again_s": 58.7,
+ "proof": {
+  "same_connections": true,
+  "same_mysteries": true,
+  "flaws": []
+ },
+ "model_calls": 0
+}

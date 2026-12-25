@@ -1,5 +1,6 @@
 """What lies between universes: that every mystery can be solved, that nothing leaks, and that nothing is lost."""
 import copy
+import hashlib
 import json
 import re
 import time
@@ -10,6 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api.main import create_app
+from benchmarks import visitor
 from engines.anomaly import graph, mystery, puzzles
 from engines.anomaly.engine import Anomaly, insert, objection, parallel
 from engines.chronos.world import Dice
@@ -116,6 +118,12 @@ def test_every_mystery_can_be_solved_by_somebody_who_only_reads():
         assert 8 <= len(found) <= 15 and made["hidden"] not in json.dumps([mystery.told(clue) for clue in made["clues"]])
     assert {clue["channel"] for made, _ in many for clue in made["clues"]} == set(mystery.CHANNELS)
     assert len({made["thing"] for made, _ in many}) > 10 and len({made["hidden"] for made, _ in many}) == 60
+
+
+def test_mysteries_are_the_same_on_every_computer():
+    """If this fails, mysteries that are in somebody's archive could no longer be worked out again. They would stay as they are."""
+    many = json.dumps([made for made, _ in made_of(12)], sort_keys=True)
+    assert hashlib.sha256(many.encode()).hexdigest()[:16] == "b900267f1720a8c1"
 
 
 def broken(how) -> list[str]:
@@ -282,6 +290,7 @@ def test_a_mystery_from_the_first_signal_to_the_last_figure(archive, worlds):
     assert [stage["answer"] is not None for stage in thread["stages"]] == [True, True, False]
     assert solve_figures(thread) == hidden and hidden not in str(worlds.journal()) and hidden not in str(worlds.atlas())
     assert worlds.tune(hidden) == (True, worlds.between.mystery(1)["wish"])
+    assert worlds.tune(hidden)[0], "it can be tuned to again if the signal was lost"
     # The place is found with what the mystery says of it, and carries its sigil.
     genesis = seeker(archive)
     genesis.found, genesis.hidden = worlds.join, worlds.is_hidden
@@ -456,6 +465,29 @@ def test_over_http(archive, database_url):
         journal = client.get("/journal").json()
         assert journal["notes"] == "It was the key." and next(t for t in journal["threads"] if t["number"] == 1)["opened"] == made["hidden"]
         assert client.app.state.anomaly.verify()["flaws"] == []
+
+
+def test_a_visitor_who_only_reads_finds_the_hidden_place(archive, database_url):
+    """Without ever looking into the database: from the first signal to a universe that answers."""
+    universes = settle(archive, 6)
+    settings = Settings(_env_file=None, database_url=database_url, prefetch_pages=0, multiverse_seed=SEED, chronos_pace=0)
+    with TestClient(create_app(settings, FakeModel())) as client:
+        for universe in universes:
+            client.post(f"/universes/{universe['id']}/unseal")
+
+        def ask(path, body=None):
+            answer = client.get(path) if body is None else client.post(path, json=body)
+            assert answer.status_code == 200, (path, answer.text)
+            return answer.json()
+
+        def write(place, person, text):
+            return json.loads(client.post(f"/universes/{place}/inhabitants/{person}/messages", json={"text": text}).text.splitlines()[-1])["done"]
+
+        for begin in ask("/multiverse")["signals"]:
+            number, hidden = visitor.solve(ask, write, begin)
+            assert hidden not in json.dumps([ask("/journal"), ask("/multiverse")])
+            assert client.post("/signals", json={"universe_id": f"U-{(int(hidden[2:]) + 1) % 99999 + 1:05}"}).status_code in (202, 404)
+            assert client.post("/signals", json={"universe_id": hidden}).status_code == 202
 
 
 def test_the_model_is_never_given_an_aside(archive):

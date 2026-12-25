@@ -3,6 +3,7 @@ import json
 import re
 import time
 from collections.abc import Iterator
+from urllib.parse import urlsplit
 
 import httpx
 from pydantic import BaseModel
@@ -65,6 +66,7 @@ class Ollama:
         self.keep_alive = self.patience
         self.silence = settings.ollama_timeout_seconds
         self.url = settings.ollama_base_url.rstrip("/")
+        self.here = urlsplit(self.url).hostname in ("127.0.0.1", "localhost", "::1")
         # The read timeout is for silence between pieces, which includes loading the model.
         self.client = httpx.Client(base_url=self.url, trust_env=False,
                                    timeout=httpx.Timeout(self.silence, connect=5))
@@ -92,6 +94,8 @@ class Ollama:
     def _would_fit(self) -> bool:
         """Whether Windows could set aside what the model needs. Loading it onto the GPU takes as much of that as
         if it stayed in memory, and trying in vain costs the better part of a minute."""
+        if not self.here:
+            return True  # the memory of the computer it runs on cannot be seen from here
         given_back = ON_PROCESSOR if self.loaded() else 0
         return read_memory().reservable + given_back >= MODEL_RESERVES + TO_SPARE
 

@@ -167,8 +167,11 @@ class Anomaly:
 
     def sigil(self, number: int) -> str:
         """Every trace of a mystery carries the sigil of the place it leads to."""
-        found = self.between.mystery(number)
-        return identity(seed_of(found["hidden"], found["wish"]))["sigil"]
+        return self._sigil(self.between.mystery(number))
+
+    @staticmethod
+    def _sigil(row: dict) -> str:
+        return identity(seed_of(row["hidden"], row["wish"]))["sigil"]
 
     def lay_over(self, universe: dict, address: str, html: str) -> str:
         """The page as it is seen, with what does not belong to it. The page itself is not changed."""
@@ -262,7 +265,7 @@ class Anomaly:
                            "lists": [list(one) for one in stage["traits"]] if stage["kind"] == "whose" else [], "answer": stage["answer"] if n < drawn else None, "begun": begun,
                            "leads": mystery.opening(made, n) if n and n <= drawn else []})
         return {"number": number, "title": dressing["title"], "account": dressing["account"], "whisper": dressing["whisper"], "told": row["dressing"] is not None,
-                "artifact": made["artifact"], "sigil": self.sigil(number), "found": found, "stages": stages, "opened": made["hidden"] if row["opened_at"] else None}
+                "artifact": made["artifact"], "sigil": self._sigil(row), "found": found, "stages": stages, "opened": made["hidden"] if row["opened_at"] else None}
 
     def conclude(self, number: int, answer: str) -> str:
         """Writes a conclusion into the journal. `holds`, `fades` if it is wrong, or `early` if nobody could know yet."""

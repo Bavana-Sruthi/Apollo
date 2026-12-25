@@ -1,11 +1,14 @@
 """Does the model come back to the GPU after a crash? With the real Ollama.
 
-uv run python -m benchmarks.recovery PID [small]     PID: the Ollama at OLLAMA_BASE_URL, which has to be one you started yourself
+uv run python -m benchmarks.recovery PID [small] [soon]     PID: the Ollama at OLLAMA_BASE_URL, which has to be one you started yourself
 
 First its model process is ended three times while it answers, which is what a crash looks like, until NEXUS
 has gone down to the processor. Then it waits as long as NEXUS does. No
 memory is taken from other programs, and no other Ollama is touched. If memory is short, that shows as well.
-`small` halves the context, for when there is not quite enough to load the model as usual.
+`small` halves the context, for when there is not quite enough to load the model as usual. `soon` waits 45 seconds
+instead of three minutes: how long it waits is a comparison of two times, which a test covers, and what is to be
+seen here is whether the model really gets back.
+If it is not on the GPU to begin with, there is nothing to come back to, and it stops.
 """
 import json
 import subprocess
@@ -38,6 +41,8 @@ def main() -> None:
     if "small" in sys.argv:
         settings = settings.model_copy(update={"ollama_num_ctx": 2048})
         provider.MODEL_RESERVES -= 300  # measured: what the other half of the context takes
+    if "soon" in sys.argv:
+        provider.TRY_AGAIN = 45
     port = urlsplit(settings.ollama_base_url).port
     if port == 11434 or shell(f"(Get-NetTCPConnection -State Listen -LocalPort {port}).OwningProcess") != str(mine):
         raise SystemExit("That is not the Ollama that NEXUS would ask, or it may be somebody else's.")
@@ -72,6 +77,8 @@ def main() -> None:
     provider.Ollama._problem = staticmethod(heard)
     ollama = provider.Ollama(settings)
     ask(ollama, "as usual")
+    if ollama.step or log[0]["model_is"].startswith("0%") or log[0]["model_is"] == "nowhere":
+        raise SystemExit("It does not fit on the GPU now, so this would show nothing. Close something large first.")
     ask(ollama, "its process ends while it answers", crash=True)
     ask(ollama, "and again", crash=True)
     ask(ollama, "a third time", crash=True)
@@ -80,6 +87,7 @@ def main() -> None:
     print(f"waiting {provider.TRY_AGAIN} s", flush=True)
     time.sleep(max(0, ollama.wait - (time.monotonic() - ollama.stepped_down)) + 2)
     ask(ollama, "when it is time to try again")
+    ask(ollama, "and from then on")
     (Path(__file__).parent / "results" / ("recovery-small.json" if "small" in sys.argv else "recovery.json")).write_text(json.dumps(log, indent=1), encoding="utf-8")
 
 
