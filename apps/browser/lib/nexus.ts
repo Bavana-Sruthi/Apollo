@@ -94,6 +94,39 @@ export type SearchEntry = {
   searched_at: string;
 };
 
+/** Somebody a page leads to. */
+export type Acquaintance = {
+  /** Null for whoever answers for the site, until they have been written to. */
+  name: string | null;
+  role: string;
+  medium: Medium;
+  id: number | null;
+  /** Why no answer can be had from them. */
+  silent: string | null;
+};
+
+/** How a site is written to: a letter, a private message, or a form. */
+export type Medium = "letter" | "message" | "portal";
+
+export type Inhabitant = {
+  id: number;
+  name: string;
+  occupation: string;
+  medium: Medium;
+  keeper: boolean;
+  site_name: string;
+  host: string;
+  colours: [string, string, string, string, string] | null;
+};
+
+export type Message = {
+  id: number;
+  from_visitor: boolean;
+  text: string;
+  signed: string;
+  created_at: string;
+};
+
 export class NexusError extends Error {
   constructor(
     readonly code: string,
@@ -146,7 +179,7 @@ export const getHistory = (id: string) =>
   call<HistoryEntry[]>(`/universes/${id}/history`);
 
 export type Progress = {
-  stage: "waiting" | "weaver" | "genesis" | "canon" | "oracle";
+  stage: "waiting" | "weaver" | "genesis" | "canon" | "oracle" | "echo";
   characters: number;
 };
 
@@ -216,6 +249,81 @@ export const getSearches = (id: string) =>
 /** Tells NEXUS a page will probably be wanted, so it can start early. */
 export function expectVisit(id: string, address: string, source?: string) {
   call(`/universes/${id}/expect`, { address, source }).catch(() => {});
+}
+
+export const getPeople = (id: string, address: string) =>
+  call<{ site_name: string; people: Acquaintance[] }>(
+    `/universes/${id}/people?address=${encodeURIComponent(address)}`,
+  );
+
+export const listInhabitants = (id: string) =>
+  call<(Inhabitant & { last_at: string | null; unanswered: boolean })[]>(
+    `/universes/${id}/inhabitants`,
+  );
+
+/** The first time, this is when somebody becomes who they are, which takes a few seconds. */
+export const meet = (id: string, address: string, name: string | null) =>
+  untilWritten<Inhabitant>(id, `@${address}`, `/universes/${id}/inhabitants`, {
+    address,
+    name,
+  });
+
+export const getCorrespondence = (id: string, person: number) =>
+  call<Inhabitant & { messages: Message[] }>(
+    `/universes/${id}/inhabitants/${person}`,
+  );
+
+type Line = {
+  kept?: Message;
+  waiting?: true;
+  piece?: string;
+  done?: Message;
+  problem?: { code: string; message: string };
+};
+
+/**
+ * Sends a message and hears the answer as it is written. Without text, asks again for an
+ * answer that did not come. NEXUS keeps the answer even if nobody is listening any more.
+ */
+export async function write(
+  id: string,
+  person: number,
+  body: { text?: string; signed?: string },
+  hear: (line: Line) => void,
+) {
+  let response: Response;
+  try {
+    response = await fetch(`${NEXUS}/universes/${id}/inhabitants/${person}/messages`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new NexusError("unreachable", "NEXUS is not answering.");
+  }
+  if (!response.ok || !response.body)
+    throw new NexusError(String(response.status), "That could not be sent.");
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = "";
+  let ended = false;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      rest += value;
+      const lines = rest.split("\n");
+      rest = lines.pop()!;
+      for (const each of lines) {
+        const line: Line = JSON.parse(each);
+        if (line.problem) throw new NexusError(line.problem.code, line.problem.message);
+        ended ||= !!line.done;
+        hear(line);
+      }
+    }
+  } catch (error) {
+    if (error instanceof NexusError) throw error;
+  }
+  if (!ended) throw new NexusError("unreachable", "The line went dead before the answer was finished.");
 }
 
 export const getEditions = (id: string, address: string) =>

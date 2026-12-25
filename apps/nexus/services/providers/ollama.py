@@ -35,13 +35,13 @@ class Ollama:
     paid = False
 
     def __init__(self, settings: Settings):
-        self.models = {"weaver": settings.weaver_model, "genesis": settings.weaver_model, "oracle": settings.weaver_model,
+        self.models = {"weaver": settings.weaver_model, "genesis": settings.weaver_model, "oracle": settings.weaver_model, "echo": settings.weaver_model,
                        "canon": settings.canon_model}
         for name in self.models.values():
             if name.endswith(("-cloud", ":cloud")):
                 raise RuntimeError(f"{name} runs on Ollama's servers, not on this computer. Choose a local model.")
         self.context = settings.ollama_num_ctx
-        self.max_output = {"weaver": self.context * 3 // 8, "genesis": self.context * 3 // 8, "oracle": self.context // 4,
+        self.max_output = {"weaver": self.context * 3 // 8, "genesis": self.context * 3 // 8, "oracle": self.context // 4, "echo": self.context // 8,
                            "canon": self.context // 8}
         # About 4 characters per token in prose, nearer 3 in HTML.
         self.max_prompt_chars = (self.context - self.max_output["weaver"]) * 3

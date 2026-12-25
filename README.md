@@ -4,11 +4,11 @@ A browser for internets that do not exist. Each universe has its own laws,
 history and websites. A page is written the first time someone opens its address,
 then saved, so it is the same every time after that.
 
-Built so far (Milestone 03): the portal, the browser shell, one handcrafted universe
-(U-00001, The Dream Economy), and the GENESIS, WEAVER, LOOM, CANON, ORACLE and ARCHIVE engines.
+Built so far (Milestone 04): the portal, the browser shell, one handcrafted universe
+(U-00001, The Dream Economy), and the GENESIS, WEAVER, LOOM, CANON, ORACLE, ECHO and ARCHIVE engines.
 
 At the portal you can name a charted reality, tune to an ID nobody has charted
-(`U-20417`), describe a world, or press *Surprise me*. Inside one, type an address, or words to search that universe's internet.
+(`U-20417`), describe a world, or press *Surprise me*. Inside one, type an address, or words to search that universe's internet. Under each page are the people you can write to.
 
 ## Run it
 
@@ -155,9 +155,39 @@ Meanings come from a table of word vectors that is read from disk, not from a se
 would make Ollama unload the first. Without the table, search goes by words alone.
 Measurements: [docs/benchmarks-03.md](docs/benchmarks-03.md).
 
+## How somebody answers
+
+The people a page leads to are named beneath it: whoever answers for the site, people the page
+mentions, and whoever posted there. ECHO (`engines/echo`) turns one of them into a person when you
+first write to them, and they stay that person.
+
+1. **Who they are.** The model gives them a name, a small life, opinions and ties to people already
+   known. Dice decide their work, temper and way of writing, because left alone a small model makes
+   everybody curt. Somebody the canon knows keeps their name and work. The dead and the sleeping do
+   not answer.
+2. **What they know.** For each fact of the universe it is settled once whether they are sure of it,
+   have only heard it, or know nothing of it: from their work, their site, what everybody there
+   knows, and a little rumour. Facts they do not know are never put in front of the model, so they
+   cannot slip out. When you ask about one, they are told only that they do not know. They may guess,
+   and be wrong.
+3. **An answer** is written from a few laws, the facts closest to your message, pages of their own
+   site, their opinions and ties, and what they remember of you. It arrives sentence by sentence.
+   Before you see one it is checked: not against a law, not in the voice of a machine, not something
+   they keep repeating.
+4. **What they remember.** Your name, what you said about yourself, and promises are kept. After ten
+   messages the older ones are summed up, so a correspondence can go on for as long as you like.
+   Every message stays in the archive.
+
+**Nothing they say becomes canon.** It is kept with the letters, and no page, search or other person
+ever sees it. A site decides the paper: banks and offices have an enquiries form, forums private
+messages, and everybody else letters. *Letters* lists everybody you have written to.
+
+ECHO uses the model that writes pages, one thing at a time. An answer goes before writing ahead.
+Measurements: [docs/benchmarks-04.md](docs/benchmarks-04.md).
+
 ## Universes
 
-Each universe has its own sites, pages, editions, facts, visits, searches and events. They share
+Each universe has its own sites, pages, editions, facts, visits, searches, people, letters and events. They share
 a database, where every row belongs to one universe and foreign keys refuse any link
 between two.
 

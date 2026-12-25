@@ -8,6 +8,8 @@ import {
   type RealityDetail,
 } from "@/lib/nexus";
 import { type Entry, useSession } from "@/stores/session";
+import Correspondence from "./Correspondence";
+import Letters from "./Letters";
 import PageView from "./PageView";
 import Realities, { Sigil } from "./Realities";
 import SearchView from "./SearchView";
@@ -16,7 +18,7 @@ const control =
   "grid h-9 min-w-9 place-items-center border border-ink/50 px-2 hover:bg-ink hover:text-enamel disabled:pointer-events-none disabled:opacity-40";
 
 const nameOf = ({ address, title }: Entry) =>
-  address === "?" ? "Oracle" : address[0] === "?" ? `${address.slice(1)}, in Oracle` : (title ?? address);
+  address[0] === "@" ? (title ?? "Correspondence") : address === "?" ? "Oracle" : address[0] === "?" ? `${address.slice(1)}, in Oracle` : (title ?? address);
 
 const Arrow = ({ flip = false }) => (
   <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden
@@ -35,6 +37,7 @@ export default function Shell({ reality }: { reality: string }) {
   const [note, setNote] = useState("");
   const [editions, setEditions] = useState(false);
   const [switching, setSwitching] = useState(false);
+  const [letters, setLetters] = useState(false);
 
   useEffect(() => {
     getReality(reality).then(setDetail, () => {});
@@ -43,6 +46,7 @@ export default function Shell({ reality }: { reality: string }) {
   const tab = session.tabs.find(({ id }) => id === session.active)!;
   const entry = tab.entries[tab.index];
   const searching = entry.address[0] === "?";
+  const writing = entry.address[0] === "@";
 
   function navigate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,6 +64,7 @@ export default function Shell({ reality }: { reality: string }) {
   async function toggleHistory() {
     if (history) return setHistory(null);
     setEditions(false);
+    setLetters(false);
     try {
       setHistory(await getHistory(reality));
     } catch {
@@ -142,7 +147,7 @@ export default function Shell({ reality }: { reality: string }) {
             key={`${tab.id} ${tab.index} ${entry.address}`}
             name="address"
             aria-label="Address"
-            defaultValue={searching ? entry.address.slice(1) : entry.address}
+            defaultValue={writing ? "" : searching ? entry.address.slice(1) : entry.address}
             placeholder="An address, or words to search for"
             list="sites"
             spellCheck={false}
@@ -168,15 +173,27 @@ export default function Shell({ reality }: { reality: string }) {
         >
           Search
         </button>
+        <button
+          className={control}
+          aria-expanded={letters}
+          onClick={() => {
+            setHistory(null);
+            setEditions(false);
+            setLetters(!letters);
+          }}
+        >
+          Letters
+        </button>
         <button className={control} aria-expanded={!!history} onClick={toggleHistory}>
           History
         </button>
         <button
           className={control}
           aria-expanded={editions}
-          disabled={searching}
+          disabled={searching || writing}
           onClick={() => {
             setHistory(null);
+            setLetters(false);
             setEditions(!editions);
           }}
         >
@@ -201,6 +218,13 @@ export default function Shell({ reality }: { reality: string }) {
             query={entry.address.slice(1)}
             onHover={setHover}
           />
+        ) : writing ? (
+          <Correspondence
+            key={`${tab.id} ${tab.index} ${entry.address}`}
+            reality={reality}
+            detail={detail}
+            address={entry.address}
+          />
         ) : (
           <PageView
             key={`${tab.id} ${tab.index} ${entry.address}`}
@@ -215,6 +239,15 @@ export default function Shell({ reality }: { reality: string }) {
           <Realities
             current={reality}
             onChoose={(next) => enter(next.id, next.entry_address)}
+          />
+        )}
+        {letters && (
+          <Letters
+            reality={reality}
+            onChoose={(person) => {
+              go(`@${person.id}`);
+              setLetters(false);
+            }}
           />
         )}
         {history && (

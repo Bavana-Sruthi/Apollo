@@ -1,12 +1,15 @@
 """NEXUS: the HTTP surface."""
+import json
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
+from engines.echo.engine import Echo, Nobody
 from engines.genesis.engine import Genesis, Silent
+from engines.echo.post import Post
 from engines.oracle.engine import Oracle
 from engines.weaver.desk import Desk
 from engines.weaver.engine import Weaver
@@ -39,6 +42,20 @@ class Question(BaseModel):
     query: str = Field(min_length=1, max_length=200, pattern=r"\S")
 
 
+class Introduction(BaseModel):
+    """Who to write to: somebody a page names, or without a name whoever answers for its site."""
+
+    address: str
+    name: str | None = Field(None, max_length=90)
+
+
+class Letter(BaseModel):
+    """Without text, it asks again for an answer that did not come."""
+
+    text: str = Field("", max_length=1500)
+    signed: str = Field("", max_length=60)
+
+
 class Search(BaseModel):
     """Both may be empty: then anywhere will do."""
 
@@ -59,6 +76,8 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         app.state.genesis = Genesis(archive, chosen, app.state.desk.turn)
         app.state.genesis.resume()
         app.state.oracle = Oracle(archive, chosen, meaning())
+        app.state.echo = Echo(archive, chosen, meaning())
+        app.state.post = Post(app.state.echo, app.state.desk.turn)
         app.state.keeper = Keeper(app.state.desk, chosen, settings.memory_tight_mb)
         app.state.keeper.start()
         yield
@@ -187,6 +206,47 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     @app.get("/universes/{universe_id}/editions")
     def editions(universe_id: str, address: str):
         return archive.editions(existing(universe_id, address)["id"])
+
+    # People. Who a page leads to, then somebody in particular, then writing to them.
+
+    @app.exception_handler(Nobody)
+    def nobody(_: Request, problem: Nobody):
+        return JSONResponse({"code": "nobody", "message": str(problem)}, 404)
+
+    @app.get("/universes/{universe_id}/people")
+    def people(universe_id: str, address: str):
+        return app.state.echo.around(known(universe_id), existing(universe_id, address))
+
+    @app.get("/universes/{universe_id}/inhabitants")
+    def inhabitants(universe_id: str):
+        return [{**app.state.echo.view(person), "last_at": person["last_at"], "unanswered": bool(person["unanswered"])}
+                for person in archive.inhabitants(known(universe_id)["id"])]
+
+    @app.post("/universes/{universe_id}/inhabitants")
+    def meet(universe_id: str, body: Introduction):
+        found, page = known(universe_id), existing(universe_id, body.address)
+        result = app.state.desk.meet(found, body.name or page["address"].partition("/")[0],
+                                     lambda: app.state.echo.meet(found, page, body.name))
+        return JSONResponse({"writing": result}, 202) if "stage" in result else result
+
+    def met(universe_id: str, person_id: int) -> dict:
+        person = archive.inhabitant(known(universe_id)["id"], person_id)
+        if not person:
+            raise Nobody("Nobody here has met them.")
+        return person
+
+    @app.get("/universes/{universe_id}/inhabitants/{person_id}")
+    def correspondence(universe_id: str, person_id: int):
+        person = met(universe_id, person_id)
+        return {**app.state.echo.view(person), "messages": archive.messages(person["universe_id"], person_id)}
+
+    # One JSON object a line: {"kept": message}, then {"waiting": true} now and then, {"piece": text} for
+    # every sentence, and {"done": message} or {"problem": {...}}. What was written is kept even if nobody listens.
+    @app.post("/universes/{universe_id}/inhabitants/{person_id}/messages")
+    def write(universe_id: str, person_id: int, body: Letter):
+        person = met(universe_id, person_id)
+        lines = app.state.post.send(known(universe_id), person, body.text.strip(), body.signed.strip())
+        return StreamingResponse((json.dumps(line, default=str) + "\n" for line in lines), media_type="application/x-ndjson")
 
     # Writes a new edition of `address`, unless `edition` has already been replaced.
     @app.post("/universes/{universe_id}/editions")

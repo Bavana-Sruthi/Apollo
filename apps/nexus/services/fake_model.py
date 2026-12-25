@@ -5,6 +5,7 @@ import secrets
 
 from models.drafts import Claim, PageDraft, Verdict
 from models.finds import Finds
+from models.people import Persona, Recollection
 from models.worlds import Breaches, Ground, Inspection, Order, Past, Wires
 
 HOSTS = ["dreambank.uni", "sleepedia.uni", "nightmarket.uni", "dreamwatch.uni"]
@@ -62,6 +63,7 @@ def in_time(shape, prompt: str) -> dict:
 class FakeModel:
     max_prompt_chars = None
     progress = {"stage": "weaver", "characters": 0}
+    cut_off = False
 
     def status(self):
         return {"provider": "fake", "state": "ready"}
@@ -75,7 +77,20 @@ class FakeModel:
     def linger(self, long):
         pass
 
+    def tell(self, purpose, system, prompt):
+        asked = re.search(r'now writes:\n"(.*?)"\n\n', prompt, re.S)[1]
+        yield "Your letter "
+        yield f"reached me. You wrote: {asked} "
+        yield f"I have nothing to add. {secrets.token_hex(4)}."
+
     def ask(self, purpose, system, prompt, shape):
+        if shape is Persona:
+            site = re.search(r"The site: (.*?)\. ", prompt)[1]
+            return Persona(name=f"Placeholder {re.sub(r'[^A-Z]', '', site.title()) or 'X'}son", occupation=f"Clerk at {site}", detail="Owns a kettle.",
+                           wants="A quiet day.", opinions=[{"about": "stamps", "view": "Too many."}, {"about": "rain", "view": "Too little."}],
+                           ignorant_of=["ferries", "opera"], ties=[]), "fake"
+        if shape is Recollection:
+            return Recollection(summary="They wrote to each other.", promised=["The visitor will write often."]), "fake"
         if shape is Verdict:
             return Verdict(conflicts=[]), "fake"
         if shape in WORLD:

@@ -92,17 +92,30 @@ def main() -> None:
                                  WHERE p.universe_id = %s AND NOT EXISTS (SELECT 1 FROM pages o WHERE o.universe_id = p.universe_id
                                        AND o.address = l.target_address) ORDER BY p.id DESC, l.target_address LIMIT 1""", (universe,)).fetchone()
 
+    def letter(universe: str, address: str) -> None:
+        asked = time.monotonic()
+        while (person := client.post(f"/universes/{universe}/inhabitants", json={"address": address})).status_code == 202:
+            pass
+        lines = client.post(f"/universes/{universe}/inhabitants/{person.json()['id']}/messages",
+                            json={"text": f"Letter {rounds}. How is your day, and what does it cost?", "signed": "Ilse"}, timeout=300).text.splitlines()
+        if "done" not in json.loads(lines[-1]):
+            failures.append((address, lines[-1]))
+        note(f"letter to {person.json()['name']}", time.monotonic() - asked)
+
     def everything() -> list:
         with psycopg.connect(url) as db:
             return db.execute("""SELECT universe_id, 'page', address, md5(html || css || title) FROM pages
                                  UNION ALL SELECT universe_id, 'fact', id::text, md5(statement) FROM facts
                                  UNION ALL SELECT p.universe_id, 'edition', p.address || e.edition, md5(e.html) FROM editions e
-                                           JOIN pages p ON p.id = e.page_id ORDER BY 1, 2, 3""").fetchall()
+                                           JOIN pages p ON p.id = e.page_id
+                                 UNION ALL SELECT universe_id, 'person', name, md5(persona::text || summary || visitor) FROM inhabitants
+                                 UNION ALL SELECT universe_id, 'message', id::text, md5(text) FROM messages
+                                 UNION ALL SELECT universe_id, 'memory', id::text, md5(text) FROM memories ORDER BY 1, 2, 3""").fetchall()
 
+    rounds = 0
     try:
         worlds = ["U-00001"]
         read(worlds[0], "dreambank.uni")
-        rounds = 0
         while clock() < minutes * 60:
             third = clock() / (minutes * 20)
             if 1 <= third < 2 and not hog:
@@ -131,6 +144,7 @@ def main() -> None:
             rounds += 1
             universe = worlds[rounds % len(worlds)]
             read(universe, *next_link(universe))
+            letter(universe, client.get(f"/universes/{universe}").json()["entry_address"])
             if rounds % 3 == 0:  # reading, not clicking
                 time.sleep(32)
                 note("after half a minute of reading", 0)
@@ -142,6 +156,8 @@ def main() -> None:
         same = before == everything()
         crossed = 0
         with psycopg.connect(url) as db:  # anything in one universe that belongs to another
+            for table in ("acquaintance", "messages", "memories", "ties"):
+                crossed += db.execute(f"SELECT count(*) FROM {table} t JOIN inhabitants i ON i.id = t.inhabitant_id WHERE i.universe_id <> t.universe_id").fetchone()[0]
             for table in ("pages", "visits", "facts"):
                 other, key = ("sites", "site_id") if table == "pages" else ("pages", "page_id")
                 crossed += db.execute(f"SELECT count(*) FROM {table} t JOIN {other} o ON o.id = t.{key} WHERE o.universe_id <> t.universe_id").fetchone()[0]
@@ -150,7 +166,7 @@ def main() -> None:
             if process:
                 subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
     summary = {"minutes": round(clock() / 60, 1), "pages": sum(" " in s["what"] and s["what"].startswith("U-") for s in steps),
-               "failures": failures, "same_after_restart": same, "rows_in_the_wrong_universe": crossed,
+               "letters": sum(s["what"].startswith("letter") for s in steps), "failures": failures, "same_after_restart": same, "rows_in_the_wrong_universe": crossed,
                "levels": sorted({s["level"] for s in steps}), "least_free_mb": min(s["free_mb"] for s in steps),
                "nexus_mb": [steps[0]["nexus_mb"], steps[-1]["nexus_mb"]], "model_mb_max": max(s["model_mb"] for s in steps)}
     print(summary)

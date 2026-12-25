@@ -113,6 +113,10 @@ class Desk:
         """The answer of `work`, which needs the model, or {"stage": ...} while it is at it. No address starts with a question mark."""
         return self._result((universe["id"], "?" + query.lower()), work)
 
+    def meet(self, universe: dict, who: str, work: Callable) -> dict:
+        """The answer of `work`, or {"stage": ...} while it is at it. No address starts with an at sign."""
+        return self._result((universe["id"], "@" + who.lower()), work)
+
     def _result(self, key: tuple, write: Callable, at_once: bool = False):
         with self.state:
             job = self.jobs.get(key)
