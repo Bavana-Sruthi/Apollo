@@ -63,15 +63,20 @@ class Genesis:
         signal = self.archive.signal(signal_id)
         if not signal or signal["state"] != "lost" or self.archive.universe(signal["universe_id"]):
             raise Silent
-        done = [stage for stage in survey.STAGES if stage in signal["found"]]
-        if done and (len(done) == len(survey.STAGES) or signal["tries"] % 2):
-            back = "past" if len(done) == len(survey.STAGES) else done[-1]  # all there, but it did not hold together: that is its history
-            done = done[:list(survey.STAGES).index(back)]
-        taken = self.archive.take_up(signal_id, {stage: signal["found"][stage] for stage in done})
+        taken = self.archive.take_up(signal_id, self._left(signal))
         if not taken:
             raise Silent
         self._begin(taken)
         return taken
+
+    @staticmethod
+    def _left(signal: dict) -> dict:
+        """What to go on from."""
+        done = [stage for stage in survey.STAGES if stage in signal["found"]]
+        if done and (len(done) == len(survey.STAGES) or signal["tries"] % 2):
+            back = "past" if len(done) == len(survey.STAGES) else done[-1]  # all there, but it did not hold together: that is its history
+            done = done[:list(survey.STAGES).index(back)]
+        return {stage: signal["found"][stage] for stage in done}
 
     def resume(self) -> None:
         """Goes on with whatever NEXUS was looking for when it stopped."""
@@ -107,7 +112,14 @@ class Genesis:
     def _look(self, signal: dict, stop: threading.Event) -> None:
         token = cancel.set(stop)
         try:
-            self.find(signal, stop)
+            try:
+                self.find(signal, stop)
+            except ModelProblem as problem:
+                # A small model loses the thread now and then. Once, that is nobody's business but ours.
+                if problem.code != "bad_answer" or signal["tries"] or not (again := self.archive.keep_trying(signal["id"], self._left(self.archive.signal(signal["id"])))):
+                    raise
+                log.info("%s broke up, listening once more: %s", signal["universe_id"], problem)
+                self.find(again, stop)
             self.archive.end_signal(signal["id"], "found")
         except Cancelled:
             log.info("stopped looking at %s", signal["universe_id"])

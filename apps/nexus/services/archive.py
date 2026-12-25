@@ -151,6 +151,11 @@ class Archive:
         except psycopg.errors.UniqueViolation:
             return None
 
+    def keep_trying(self, signal_id: int, found: dict) -> dict | None:
+        """The same, before anybody has heard that it was lost. None if it was let go meanwhile."""
+        with self.pool.connection() as db:
+            return db.execute("UPDATE signals SET tries = tries + 1, found = %s WHERE id = %s AND state = 'seeking' RETURNING *", (Jsonb(found), signal_id)).fetchone()
+
     def universe_names(self) -> list[str]:
         with self.pool.connection() as db:
             return [row["name"] for row in db.execute("SELECT name FROM universes")]

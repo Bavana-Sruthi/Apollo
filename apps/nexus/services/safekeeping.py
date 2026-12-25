@@ -12,6 +12,7 @@ import logging
 import os
 import re
 import threading
+import time
 import zipfile
 import zlib
 from collections.abc import Callable, Iterator
@@ -417,9 +418,17 @@ def restore(archive: Archive, path: Path) -> dict:
     archive.pool.close()
     try:
         with _keeper(archive.url) as server:
-            # A connection of ours that was only just being made may still be there. Nobody else's is touched.
-            server.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = %s", (archive.mark,))
-            server.execute(sql.SQL("ALTER DATABASE {} RENAME TO {}").format(sql.Identifier(name), sql.Identifier(aside)))
+            for attempt in range(20):
+                # A connection of ours that was only just being made may still turn up. Nobody else's is touched.
+                server.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = %s", (archive.mark,))
+                others = server.execute("SELECT 1 FROM pg_stat_activity WHERE datname = %s AND backend_type = 'client backend' AND application_name <> %s", (name, archive.mark)).fetchone()
+                try:
+                    server.execute(sql.SQL("ALTER DATABASE {} RENAME TO {}").format(sql.Identifier(name), sql.Identifier(aside)))
+                    break
+                except psycopg.errors.ObjectInUse:
+                    if others or attempt == 19:
+                        raise
+                    time.sleep(0.25)
             try:
                 server.execute(sql.SQL("ALTER DATABASE {} RENAME TO {}").format(sql.Identifier(fresh), sql.Identifier(name)))
             except BaseException:

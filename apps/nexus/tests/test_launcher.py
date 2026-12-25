@@ -6,13 +6,16 @@ import subprocess
 import sys
 import time
 
-import httpx
+import httpx as web
 import pytest
 
 from services.settings import ROOT
 
 FILE = ROOT / "apps" / "launcher" / "elsewhere.py"
 PORT = 3400 + int(os.environ.get("TEST_SLOT") or 0) % 90
+
+
+httpx = web.Client(timeout=30)  # this computer may be busy with the other tests
 
 
 def load(run=None):
@@ -103,12 +106,12 @@ def test_from_start_to_stop(running):
     said = lambda: json.loads((folder / "launcher.json").read_text(encoding="utf-8"))  # noqa: E731
     state = said()
     children = {child["name"]: child for child in state["children"]}
-    assert state["said"] == "ready" and "ELSEWHERE" in httpx.get(at).text and httpx.get(f"{at}/system", timeout=30).json()["supervised"] and httpx.get(f"http://[::1]:{PORT}/health").is_success
+    assert state["said"] == "ready" and "ELSEWHERE" in httpx.get(at).text and httpx.get(f"{at}/system").json()["supervised"] and httpx.get(f"http://[::1]:{PORT}/health").is_success
     assert 11435 <= state["ollama_port"] <= 11444 and httpx.get(f"http://127.0.0.1:{state['ollama_port']}/api/version").is_success
     assert run("status", env=env).returncode == 0
     again = run("start", "--no-window", env=env)
     assert "running already" in again.stdout and said()["children"] == state["children"]
-    httpx.post(f"{at}/universes/U-00001/visit", json={"address": "dreambank.uni"}, timeout=30)
+    httpx.post(f"{at}/universes/U-00001/visit", json={"address": "dreambank.uni"})
     before = httpx.get(f"{at}/universes/U-00001/history").json()
 
     # NEXUS and Ollama fall over, and are back without anybody doing anything.

@@ -9,7 +9,7 @@ from api import main, system
 from api.guard import policy
 from api.main import create_app
 from engines.genesis.engine import Silent
-from services import instruments
+from services import instruments, safekeeping
 from services.fake_model import FakeModel
 from services.llm import Cancelled, let_go
 from services.preferences import Kept, Preferences
@@ -262,11 +262,17 @@ def test_an_archive_through_the_interface(http, archive):
     http.post(f"/universes/{DREAMS}/visit", json={"address": "nightmarket.uni"})
     assert http.post("/archive/restore", json={"name": made["name"], "confirm": "yes"}).status_code == 400 and len(http.get(f"/universes/{DREAMS}/history").json()) == 2
     certain = {"name": made["name"], "confirm": made["name"]}
-    archive.pool.getconn()  # somebody else is using the database, so it is left as it is, and stays open
+    # Somebody else, which is this test, is using the database, so it is left as it is, and stays open.
     busy = http.post("/archive/restore", json=certain)
     assert busy.status_code == 422 and "Another program" in busy.json()["message"] and len(http.get(f"/universes/{DREAMS}/history").json()) == 2
     archive.pool.close()
-    done = http.post("/archive/restore", json=certain).json()
+    # Tests before this one may have left an archive open. This database is only theirs, so it can be cleared of everybody but the application.
+    with safekeeping._keeper(archive.url) as server:
+        server.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = %s AND application_name <> %s",
+                       (safekeeping.conninfo_to_dict(archive.url)["dbname"], http.app.state.kept.archive.mark))
+    restored = http.post("/archive/restore", json=certain)
+    assert restored.status_code == 200, restored.text
+    done = restored.json()
     assert len(http.get(f"/universes/{DREAMS}/history").json()) == 1 and [one["name"] for one in http.get("/archive").json()["set_aside"]] == [done["set_aside"]]
     assert http.post(f"/universes/{DREAMS}/visit", json={"address": "nightmarket.uni"}).status_code == 200  # everything goes on
     for path, name in (("/archive/set-aside/remove", done["set_aside"]), ("/archive/backups/remove", made["name"])):
@@ -276,3 +282,42 @@ def test_an_archive_through_the_interface(http, archive):
     assert parcel.status_code == 200 and "U-00001.elsewhere" in parcel.headers["content-disposition"]
     again = http.post("/archive/import", content=parcel.content)
     assert again.status_code == 409 and "here already" in again.json()["message"] and http.post("/archive/import", content=b"nonsense").status_code == 422
+
+
+def test_a_signal_that_breaks_up_once_is_nobodys_business(archive, options):
+    from engines.genesis import survey
+
+    class Unlucky(FakeModel):
+        asked: list = []
+        bad = 2  # answers about the past that are no good: one stage gives up after two
+
+        def ask(self, purpose, system, prompt, shape):
+            answer, name = super().ask(purpose, system, prompt, shape)
+            self.asked.append(shape.__name__)
+            if shape is survey.Past and self.bad:
+                self.bad -= 1
+                answer = answer.model_copy(update={"events": []})
+            return answer, name
+
+    model = Unlucky()
+    with TestClient(create_app(Settings(**options), model), base_url="http://localhost") as http:
+        signal = http.post("/signals", json={"wish": "somewhere"}).json()
+        states = set()
+        found = until(lambda: states.add((now := http.get(f"/signals/{signal['id']}").json())["state"]) or now["state"] != "seeking" and now)
+        assert found["state"] == "found" and "lost" not in states and model.asked.count("Ground") == 1  # what had come through was kept
+        model.bad = 99
+        signal = http.post("/signals", json={"wish": "somewhere else"}).json()
+        until(lambda: http.get(f"/signals/{signal['id']}").json()["state"] == "lost")  # but it does not go on for ever
+        model.bad = 0
+        assert http.post(f"/signals/{signal['id']}/again").status_code == 202
+        until(lambda: http.get(f"/signals/{signal['id']}").json()["state"] == "found")
+
+
+def test_a_line_that_is_written_twice_is_shown_once(archive):
+    from engines.weaver.engine import Weaver
+    from tests.test_words import Writer, words
+
+    draft = words()
+    draft.blocks[0].lines = ["Fog delivery delays cost us. Must be precise or lose trade.", "Fog delivery delays cost us. Must be precise, or lose trade!", "Yes.", "Yes."]
+    page, _ = Weaver(archive, Writer(draft), "content").visit(archive.universe(DREAMS), "dreambank.uni")
+    assert page["html"].count("Fog delivery delays") == 1 and page["html"].count("Yes.") == 2
