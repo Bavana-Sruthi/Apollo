@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = re.search(r'^APP = "(.+)"', (ROOT / "apps/nexus/services/safekeeping.py").read_text(encoding="utf-8"), re.M)[1]
-LEFT_OUT = re.compile(r"^(apps/nexus/(tests|benchmarks/results/(before|pages|endurance|speed)[^/]*)|apps/browser/(?!app/favicon\.ico)|\.claude|\.github)")
+LEFT_OUT = re.compile(r"^(apps/nexus/(tests|benchmarks/results/(before|pages|endurance|speed)[^/]*)|apps/browser/(?!app/favicon\.ico)|\.claude|\.github|CLAUDE\.md$)")
 SECRET = re.compile(rb"sk-ant-[A-Za-z0-9]{8}|ghp_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9]{20}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-{5}")
 
 
