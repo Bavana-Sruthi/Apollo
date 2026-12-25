@@ -1,5 +1,7 @@
 """Runs NEXUS for the launcher: `python -m api.serve [port]`. How it ends says what should happen next, see LEAVE in api.system."""
+import os
 import sys
+import threading
 
 import uvicorn
 
@@ -15,9 +17,19 @@ def main() -> None:
         nonlocal code
         code, server.should_exit = how, True
 
-    app.state.leave = leave
+    def follow() -> None:
+        while os.read(0, 1024):  # until whoever started this is gone, whatever became of them
+            pass
+        server.should_exit = True
+
+    if os.environ.get("ELSEWHERE_SUPERVISED"):
+        app.state.leave = leave
+        threading.Thread(target=follow, daemon=True).start()
     server.run()
-    sys.exit(code or (0 if server.started else 1))
+    # Everything is saved and closed by now. Python would wait for the thread that is still reading, which never returns.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code or (0 if server.started else 1))
 
 
 if __name__ == "__main__":

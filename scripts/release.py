@@ -1,0 +1,62 @@
+"""Makes dist/elsewhere-<version>.zip: the committed source, and the interface already built, so that nobody needs Node.
+
+    python scripts/release.py
+
+Only what is in the last commit goes in, so nothing that lies around in this folder can get out. It publishes nothing.
+"""
+import hashlib
+import io
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = re.search(r'^APP = "(.+)"', (ROOT / "apps/nexus/services/safekeeping.py").read_text(encoding="utf-8"), re.M)[1]
+LEFT_OUT = re.compile(r"^(apps/nexus/(tests|benchmarks/results/(before|pages|endurance|speed)[^/]*)|apps/browser/(?!app/favicon\.ico)|\.claude|\.github)")
+SECRET = re.compile(rb"sk-ant-[A-Za-z0-9]{8}|ghp_[A-Za-z0-9]{20}|github_pat_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY")
+
+
+def run(*words: str, folder: Path = ROOT) -> bytes:
+    tool = shutil.which(words[0]) or words[0]
+    return subprocess.run([tool, *words[1:]], cwd=folder, check=True, stdout=subprocess.PIPE).stdout
+
+
+def main() -> None:
+    if run("git", "status", "--porcelain"):
+        sys.exit("There are changes that are not committed. A release is made from a commit.")
+    browser = ROOT / "apps" / "browser"
+    shutil.rmtree(browser / "out", ignore_errors=True)
+    run("npx", "next", "build", folder=browser)
+    files: dict[str, tuple[bytes, int]] = {}
+    with tarfile.open(fileobj=io.BytesIO(run("git", "archive", "--format=tar", "HEAD"))) as tar:
+        for member in tar.getmembers():
+            if member.isfile() and not LEFT_OUT.match(member.name):
+                files[member.name] = tar.extractfile(member).read(), member.mode
+    for file in sorted((browser / "out").rglob("*")):
+        if file.is_file():
+            files[file.relative_to(ROOT).as_posix()] = file.read_bytes(), 0o644
+    for name, (data, _) in files.items():
+        if SECRET.search(data) or Path(name).name == ".env":
+            sys.exit(f"{name} looks like a secret. Nothing was made.")
+    out = ROOT / "dist" / f"elsewhere-{VERSION}.zip"
+    out.parent.mkdir(exist_ok=True)
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as new:
+        for name, (data, mode) in sorted(files.items()):
+            info = zipfile.ZipInfo(f"elsewhere-{VERSION}/{name}", (2026, 1, 1, 0, 0, 0))  # the same commit gives the same file
+            info.compress_type, info.external_attr = zipfile.ZIP_DEFLATED, (mode if name != "elsewhere.sh" else 0o755) << 16
+            if name.endswith((".cmd", ".ps1")):
+                data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            elif name.endswith(".sh"):
+                data = data.replace(b"\r\n", b"\n")
+            new.writestr(info, data)
+    seal = hashlib.sha256(out.read_bytes()).hexdigest()
+    (out.parent / "SHA256SUMS").write_text(f"{seal}  {out.name}\n", encoding="ascii")
+    print(f"{out} ({out.stat().st_size / 1e6:.1f} MB, {len(files)} files)\nsha256 {seal}")
+
+
+if __name__ == "__main__":
+    main()
