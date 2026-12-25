@@ -5,7 +5,10 @@ This is an alpha. Make backups.
 **Installing**
 - Not signed, so Windows warns about it. There is no single installer: Docker, Ollama and uv are installed as programs of their own.
 - Docker Desktop takes about 1.5 GB of memory, needs an administrator once, and is not free for large companies.
-- Tried on one Windows 11 laptop. Linux: engines and script in a container. macOS: not at all.
+- Tried on one Windows 11 laptop, which had Docker, Ollama and uv already. The installer has never had to fetch those. Windows 10: not tried.
+- **Linux and macOS are not supported yet.** Linux: engines and script were tried in a container. macOS: not at all.
+- Not tried with the entire computer disconnected. ELSEWHERE itself, cut off from the internet, works.
+- The database image is fetched by its tag, so it may be newer than the one this was tested with.
 - No updates by itself.
 
 **What is written**

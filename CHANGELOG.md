@@ -27,6 +27,9 @@ The first version meant for somebody other than whoever made it.
 - Orders from other websites and foreign host names are refused. A content security policy for the interface.
 - An archive is backed up before a new version changes it, and not opened by an older one.
 
+### For the release
+- An icon of its own, notices for the work of others, and a software bill of materials.
+
 ### For those who had it before
 - The address is still http://localhost:3000, so open tabs are where they were. NEXUS no longer has a port of its own.
 - `scripts/start.ps1` and `stop.ps1` are gone. `elsewhere-start.cmd` and `elsewhere-stop.cmd` do the same as before.

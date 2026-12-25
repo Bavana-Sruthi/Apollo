@@ -22,8 +22,7 @@ Everything is invented, by a language model on your own computer. No account, no
 
 ## Run it
 
-On Windows: `elsewhere-install.cmd`, which asks before it downloads anything, then **`elsewhere-start.cmd`**. On Linux and macOS: `./elsewhere.sh install`, then
-`./elsewhere.sh`. It opens at http://localhost:3000, in a window of its own if there is a browser that can do that.
+On Windows: `elsewhere-install.cmd`, which asks before it downloads anything, then **`elsewhere-start.cmd`**. There is an `elsewhere.sh` for Linux and macOS, which nobody has tried as a whole yet. It opens at http://localhost:3000, in a window of its own if there is a browser that can do that.
 
 It runs its own Ollama on port 11435 (or the next free one), with a cap on the prompts Ollama would
 otherwise keep in memory, and stops only what it started itself. Any other Ollama is left alone. If something falls over, it is
