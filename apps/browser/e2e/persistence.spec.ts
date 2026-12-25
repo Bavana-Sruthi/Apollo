@@ -135,6 +135,17 @@ test("three linked sites survive closing everything", async ({}, info) => {
   await page.getByRole("button", { name: "Back" }).click();
   await markOf(page, "dreamwatch.uni");
 
+  // Time stands still here until it is told not to. Then things happen, and pages fall behind.
+  await page.getByRole("button", { name: "Chronicle" }).click();
+  await expect(page.getByText("Time stands still here.")).toBeVisible();
+  await page.getByRole("button", { name: "Let a year pass" }).click();
+  await expect(page.getByText(/^Day 1 of 2187\./)).toBeVisible();
+  const events = page.getByRole("list", { name: "Events" }).getByRole("listitem");
+  await expect.poll(() => events.count()).toBeGreaterThan(10);
+  const past = await events.last().innerText();
+  await page.getByRole("button", { name: "Back" }).click();
+  expect(await markOf(page, "dreamwatch.uni")).toBe(marks["dreamwatch.uni"]); // a page stays as it was found
+
   await browser.close();
   await stopNexus();
   compose("restart", "archive");
@@ -162,6 +173,13 @@ test("three linked sites survive closing everything", async ({}, info) => {
   expect(await markOf(page, "moon-ferries-museum.uni/notes")).toBe(marks["ferry"]);
   await addressBar(page).fill("dreambank.uni");
   await addressBar(page).press("Enter");
+  await markOf(page, "dreambank.uni");
+
+  // The year that passed is still there, as it was.
+  await page.getByRole("button", { name: "Chronicle" }).click();
+  await expect(page.getByText(/^Day 1 of 2187\./)).toBeVisible();
+  await expect.poll(() => page.getByRole("list", { name: "Events" }).getByRole("listitem").allInnerTexts()).toContain(past);
+  await page.getByRole("button", { name: "Back" }).click();
   await markOf(page, "dreambank.uni");
 
   // So are letters.

@@ -4,11 +4,11 @@ A browser for internets that do not exist. Each universe has its own laws,
 history and websites. A page is written the first time someone opens its address,
 then saved, so it is the same every time after that.
 
-Built so far (Milestone 04): the portal, the browser shell, one handcrafted universe
-(U-00001, The Dream Economy), and the GENESIS, WEAVER, LOOM, CANON, ORACLE, ECHO and ARCHIVE engines.
+Built so far (Milestone 05): the portal, the browser shell, one handcrafted universe
+(U-00001, The Dream Economy), and the GENESIS, WEAVER, LOOM, CANON, ORACLE, ECHO, CHRONOS and ARCHIVE engines.
 
 At the portal you can name a charted reality, tune to an ID nobody has charted
-(`U-20417`), describe a world, or press *Surprise me*. Inside one, type an address, or words to search that universe's internet. Under each page are the people you can write to.
+(`U-20417`), describe a world, or press *Surprise me*. Inside one, type an address, or words to search that universe's internet. Under each page are the people you can write to, and its *Chronicle* says what has happened there.
 
 ## Run it
 
@@ -185,9 +185,45 @@ messages, and everybody else letters. *Letters* lists everybody you have written
 ECHO uses the model that writes pages, one thing at a time. An answer goes before writing ahead.
 Measurements: [docs/benchmarks-04.md](docs/benchmarks-04.md).
 
+## How time passes
+
+Every universe found from now on has a clock of its own (`engines/chronos`). At first a world day is a real
+hour. *Chronicle* shows what has happened, and holds time still, lets it run, changes how fast, or
+lets a season or a year pass at once. **Universes made before CHRONOS, the Dream Economy among them, stand
+still until you let time run there.**
+
+1. **Nothing runs while nobody is there.** When somebody comes back, the days since are simulated in
+   one go and saved together. Ten years take under a second. After a longer absence only ten years
+   have passed.
+2. **No model is involved.** What is due waits in a priority queue: accounts every quarter, something new
+   in trade, rule, manners, works and land every few weeks, and whatever follows from what has
+   happened. A lean stretch can lead to a shortage, that to a protest, and that to a rule being
+   withdrawn, and each event knows its cause.
+3. **People are not simulated.** A universe is five levels (prosperity, order, trust, learning, land), a
+   standing for each institution, prices, posts and who holds them, rules, and the dead.
+4. **It is the same every time.** Chance is a hash of the seed and of what is being decided. Ten years at
+   once and 3650 single days give the same history, on Windows and on Linux.
+5. **The past is kept.** Events are only ever added, each with its cause, its effects and a hash that
+   includes the one before. The state is the sum of the effects. Facts hold from one day until
+   another; an event can end one and add the next, and the database refuses any other change.
+6. **An event has to be possible.** The dead do nothing, nobody holds two posts, a rule can only be
+   withdrawn if it exists, nothing repeats itself too soon, nothing is made up about anything the
+   laws mention, and CANON has the last word.
+7. **The model adds one thing**, when somebody reads the chronicle and it is at hand: a development
+   nobody would have put in a table. It must pass the same checks and the inspection, and is saved as an
+   input, so history can still be worked out again without the model.
+
+The other engines live in the present. WEAVER knows today's year, prices and office holders; a page
+says how old it is and what it does not know yet, and a new edition takes that in while the old one is
+kept. ORACLE finds reports of events, which are written when somebody opens them. In ECHO, news takes a
+few days to reach people, some only as hearsay and some not at all. The dead no longer answer.
+
+`CHRONOS_PACE` in `.env` sets how fast new universes start. Measurements and decisions:
+[docs/benchmarks-05.md](docs/benchmarks-05.md).
+
 ## Universes
 
-Each universe has its own sites, pages, editions, facts, visits, searches, people, letters and events. They share
+Each universe has its own time, sites, pages, editions, facts, visits, searches, people, letters and events. They share
 a database, where every row belongs to one universe and foreign keys refuse any link
 between two.
 

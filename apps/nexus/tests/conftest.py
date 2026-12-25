@@ -1,3 +1,5 @@
+import os
+
 import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
@@ -6,7 +8,8 @@ from services import resources
 from services.archive import Archive
 from services.settings import settings
 
-NAME = "elsewhere_test"
+# Another TEST_SLOT is another database, so that parts of the tests can run at the same time.
+NAME = "elsewhere_test" + os.environ.get("TEST_SLOT", "")
 
 
 @pytest.fixture(autouse=True)

@@ -1,0 +1,58 @@
+{
+ "spans": [
+  {
+   "span": "one day",
+   "days": 1,
+   "simulate_ms": 0.0,
+   "with_saving_ms": 39,
+   "slowest_ms": 42,
+   "events": 0.0,
+   "peak_mb": 0.0,
+   "state_kb": 0.8
+  },
+  {
+   "span": "one month",
+   "days": 30,
+   "simulate_ms": 5.9,
+   "with_saving_ms": 43,
+   "slowest_ms": 44,
+   "events": 1.5,
+   "peak_mb": 0.0,
+   "state_kb": 1.5
+  },
+  {
+   "span": "one year",
+   "days": 365,
+   "simulate_ms": 46.8,
+   "with_saving_ms": 112,
+   "slowest_ms": 133,
+   "events": 28.0,
+   "peak_mb": 0.2,
+   "state_kb": 4.6
+  },
+  {
+   "span": "ten years",
+   "days": 3650,
+   "simulate_ms": 145.9,
+   "with_saving_ms": 806,
+   "slowest_ms": 962,
+   "events": 304.5,
+   "peak_mb": 1.7,
+   "state_kb": 19.2
+  }
+ ],
+ "after": {
+  "day_by_day_median_ms": 32.3,
+  "day_by_day_slowest_ms": 148,
+  "nothing_due_ms": 8.3,
+  "verified": {
+   "events": 370,
+   "from_events": true,
+   "from_seed": true
+  },
+  "history_kb": 176,
+  "indexing_ten_years_s": 0.6,
+  "search_ms": 73,
+  "model_calls": 0
+ }
+}

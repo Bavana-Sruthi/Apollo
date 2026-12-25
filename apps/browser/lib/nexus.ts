@@ -52,6 +52,9 @@ export type WebPage = {
   created_at: string;
   edition: number;
   discovered?: boolean;
+  /** World days since this edition was written, and what has happened since that concerns it. */
+  age?: number;
+  since?: string[];
 };
 
 export type HistoryEntry = {
@@ -127,6 +130,42 @@ export type Message = {
   created_at: string;
 };
 
+export type Domain = "economy" | "politics" | "culture" | "technology" | "environment";
+
+/** Something that happened. */
+export type Development = {
+  seq: number;
+  domain: Domain;
+  /** 1 is a small matter, 3 is what everybody talks about. */
+  weight: number;
+  headline: string;
+  statement: string;
+  year: number;
+  day: number;
+  /** The headline of what led to it. */
+  because?: string | null;
+  led_to?: { seq: number; headline: string }[];
+};
+
+export type WorldTime = {
+  year: number;
+  day: number;
+  running: boolean;
+  /** World days in one real day. */
+  pace: number;
+  /** World days since the reality was found. */
+  passed: number;
+  /** What was missed since the last visit. */
+  away: { days: number; events: Development[] } | null;
+};
+
+export type Chronicle = {
+  events: Development[];
+  more: boolean;
+  /** Whether something nobody foresaw may be listened for: by itself, if asked to, or not now. */
+  further: "now" | "offer" | "never";
+};
+
 export class NexusError extends Error {
   constructor(
     readonly code: string,
@@ -179,7 +218,7 @@ export const getHistory = (id: string) =>
   call<HistoryEntry[]>(`/universes/${id}/history`);
 
 export type Progress = {
-  stage: "waiting" | "weaver" | "genesis" | "canon" | "oracle" | "echo";
+  stage: "waiting" | "weaver" | "genesis" | "canon" | "oracle" | "echo" | "chronos";
   characters: number;
 };
 
@@ -250,6 +289,24 @@ export const getSearches = (id: string) =>
 export function expectVisit(id: string, address: string, source?: string) {
   call(`/universes/${id}/expect`, { address, source }).catch(() => {});
 }
+
+export const getTime = (id: string) => call<WorldTime>(`/universes/${id}/time`);
+
+/** The visitor is here, and has been told what they missed. */
+export const arriveNow = (id: string) => call<WorldTime>(`/universes/${id}/time/arrive`, {});
+
+export const windClock = (id: string, change: { running?: boolean; pace?: number; skip?: number }) =>
+  call<WorldTime>(`/universes/${id}/time`, change);
+
+export const getChronicle = (id: string, domain?: Domain, before?: number) =>
+  call<Chronicle>(
+    `/universes/${id}/chronicle?${new URLSearchParams({ ...(domain && { domain }), ...(before && { before: String(before) }) })}`,
+  );
+
+export const imagineFurther = (id: string) =>
+  untilWritten<{ found: boolean }>(id, "~", `/universes/${id}/chronicle/further`, {}).finally(() =>
+    useProgress.setState({ [`${id} ~`]: undefined }),
+  );
 
 export const getPeople = (id: string, address: string) =>
   call<{ site_name: string; people: Acquaintance[] }>(

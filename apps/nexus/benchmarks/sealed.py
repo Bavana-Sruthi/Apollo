@@ -183,8 +183,27 @@ def echo(sealed: Sealed) -> None:
     print("ECHO passed: met, answered, and remembered after a restart")
 
 
+def chronos(sealed: Sealed) -> None:
+    # The copy of the Dream Economy in this throwaway database, never the real one.
+    at = "/universes/U-00001"
+    sealed.ask(f"{at}/visit", {"address": "dreamwatch.uni"})
+    after = timed("two years passing", lambda: sealed.ask(f"{at}/time", {"skip": 730}))
+    assert (after["year"], after["running"]) == (2188, False), after
+    before = sealed.ask(f"{at}/chronicle")
+    assert len(before["events"]) == 40 and before["more"]
+    timed("a development by the model", lambda: sealed.ask(f"{at}/chronicle/further", {}))
+    page = sealed.ask(f"{at}/visit", {"address": "dreamwatch.uni"})
+    assert page["age"] == 730 and page["since"], page
+    fresh = timed("a new edition that knows of it", lambda: sealed.ask(f"{at}/editions", {"address": "dreamwatch.uni", "edition": 1}))
+    kept = sealed.ask(f"{at}/chronicle")
+    timed("restarting NEXUS", sealed.restart)
+    assert sealed.ask(f"{at}/chronicle") == kept and sealed.ask(f"{at}/time")["passed"] == 730
+    assert sealed.ask(f"{at}/visit", {"address": "dreamwatch.uni"})["html"] == fresh["html"]
+    print("CHRONOS passed: two years lived through, written about, and the same after a restart")
+
+
 def main() -> None:
-    parts = {"oracle": oracle, "echo": echo}
+    parts = {"oracle": oracle, "echo": echo, "chronos": chronos}
     with Sealed() as sealed:
         for name in sys.argv[1:] or parts:
             parts[name](sealed)

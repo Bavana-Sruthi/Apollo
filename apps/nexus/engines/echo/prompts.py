@@ -2,6 +2,7 @@ import re
 
 from engines.canon.recall import relevant
 from engines.canon.rules import checks
+from engines.chronos.world import ago
 from engines.loom.theme import chance
 
 # Left to itself, a small model makes everybody curt and grumpy. So who somebody is depends on dice.
@@ -83,7 +84,7 @@ Somebody from far away writes to you. Write {form}, 40 to 110 words, in the firs
 
 
 def reply(universe: dict, person: dict, known: list[dict], blank: bool, ties: list[dict], memories: list[str],
-          pages: list[dict], messages: list[dict]) -> str:
+          pages: list[dict], messages: list[dict], lately: list[dict] = ()) -> str:
     """Everything somebody has in mind while they answer the last of `messages`."""
     asked, world = messages[-1], universe["genesis"]
     visitor = person["visitor"]
@@ -98,6 +99,8 @@ def reply(universe: dict, person: dict, known: list[dict], blank: bool, ties: li
             "" if any(not m["from_visitor"] for m in messages) else f" {person['persona']['detail']}. You want: {person['persona']['wants']}."),
         "You know:\n" + _list(sure[:6]),
         "You have heard, but are not sure:\n" + _list(f"Supposedly: {line}" for line in heard) if heard else "",
+        "What has happened there, as far as you know:\n" + _list(
+            f"{ago(event['ago'])}: {'' if event['how'] == 'sure' else 'supposedly, '}{event['statement']}" for event in lately) if lately else "",
         "Your opinions:\n" + _list(f"{one['about']}: {one['view']}" for one in person["persona"]["opinions"]),
         "People you know:\n" + _list(f"{tie['name']}, {tie['relation']}: {tie['feeling']}" for tie in named or ties[:2]) if ties else "",
         "On your own site it says:\n" + _list(f"{page['title']}: {page['text']}" for page in pages) if pages else "",
@@ -106,6 +109,7 @@ def reply(universe: dict, person: dict, known: list[dict], blank: bool, ties: li
             f"{(visitor or 'Stranger') if m['from_visitor'] else 'You'}: {_short(m['text'], 400 if m['from_visitor'] else 180)}" for m in messages[:-1]) if messages[:-1] else "",
         f"You know who is writing. {f'It is {visitor}.' if visitor else ''} What they once wrote to you about themselves, and what was promised:\n{_list(memories)}\n"
         "You remember this well, and say so when it comes up." if memories else f"The one writing is called {visitor}." if visitor else "",
+        f"You last heard from them {ago(gap)}." if (gap := asked.get("day", 0) - messages[-2].get("day", 0) if messages[:-1] else 0) >= 7 else "",
         f"{visitor or 'The stranger'} now writes:\n\"{asked['text']}\"",
         "They ask about something you have no knowledge of. You do not know the answer, and it shows." if blank else "",
         f"Write {person['name']}'s answer, and nothing else.",

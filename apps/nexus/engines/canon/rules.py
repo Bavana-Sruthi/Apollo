@@ -53,7 +53,11 @@ def quantities(text: str) -> dict[str, list[str]]:
 
 def checks(universe: dict) -> dict:
     """From the file beside an authored universe, or from what GENESIS wrote into a found one."""
-    return _authored(universe["id"]) or universe["genesis"].get("checks", {})
+    known, now = _authored(universe["id"]) or universe["genesis"].get("checks", {}), universe.get("now")
+    if not now:
+        return known
+    # Time has passed: prices may be others, and some people are gone.
+    return {**known, "always": now.get("always", known.get("always", [])), "conditions": [*known.get("conditions", []), *now.get("conditions", [])]}
 
 
 @lru_cache

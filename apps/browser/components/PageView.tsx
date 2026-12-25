@@ -160,6 +160,20 @@ export default function PageView({
         className="block min-h-0 w-full flex-1 border-0 bg-white"
         onLoad={(event) => wire(event.currentTarget)}
       />
+      {!!page.since?.length && (
+        <section aria-label="Out of date" className="flex shrink-0 flex-wrap items-center gap-x-4 border-t border-ink/40 bg-enamel px-3 py-2">
+          <p className="min-w-0 flex-1 truncate" title={page.since.join(" ")}>
+            Written {page.age} days ago. Since then: {page.since.at(-1)}
+          </p>
+          <button
+            className="font-engraved text-lg underline decoration-1 underline-offset-4 hover:text-signal-ink"
+            onClick={rewrite}
+          >
+            See what it says now
+          </button>
+          {failure && !editionsOpen && <p role="alert" className="basis-full">{failure}</p>}
+        </section>
+      )}
       <People key={page.edition} reality={reality} address={page.address} />
       {editionsOpen && (
         <Editions

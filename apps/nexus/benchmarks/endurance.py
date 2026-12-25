@@ -15,6 +15,7 @@ import httpx
 import psycopg
 from psycopg.conninfo import make_conninfo
 
+from services.resources import MODEL_RESERVES
 from services.settings import settings
 
 HERE, NAME, PORT = Path(__file__).parent, "elsewhere_endurance", 8200
@@ -26,7 +27,7 @@ import sys, time
 sys.path.insert(0, '.')
 from services.resources import read_memory
 held = []
-while (now := read_memory()) and min(now.free, now.reservable) > %d + 128 and len(held) < 60:
+while (now := read_memory()) and min(now.free, now.reservable - int(sys.argv[1])) > %d + 128 and len(held) < 60:
     held.append(bytearray(b'x' * (64 << 20)))
     time.sleep(0.05)
 print(len(held) * 64, flush=True)
@@ -109,6 +110,7 @@ def main() -> None:
                                  UNION ALL SELECT p.universe_id, 'edition', p.address || e.edition, md5(e.html) FROM editions e
                                            JOIN pages p ON p.id = e.page_id
                                  UNION ALL SELECT universe_id, 'person', name, md5(persona::text || summary || visitor) FROM inhabitants
+                                 UNION ALL SELECT universe_id, 'event', seq::text, hash FROM happenings
                                  UNION ALL SELECT universe_id, 'message', id::text, md5(text) FROM messages
                                  UNION ALL SELECT universe_id, 'memory', id::text, md5(text) FROM memories ORDER BY 1, 2, 3""").fetchall()
 
@@ -119,7 +121,9 @@ def main() -> None:
         while clock() < minutes * 60:
             third = clock() / (minutes * 20)
             if 1 <= third < 2 and not hog:
-                hog = subprocess.Popen([sys.executable, "-c", HOG], cwd=HERE.parent, stdout=subprocess.PIPE, text=True)
+                # If the model is out of memory just now, what it will need to come back is not free to take.
+                spare = 0 if client.get("/health").json()["memory"]["model_loaded"] else MODEL_RESERVES
+                hog = subprocess.Popen([sys.executable, "-c", HOG, str(spare)], cwd=HERE.parent, stdout=subprocess.PIPE, text=True)
                 taken = int(hog.stdout.readline())
                 time.sleep(12)
                 note(f"another program took {taken} MB", 0)
@@ -145,6 +149,9 @@ def main() -> None:
             universe = worlds[rounds % len(worlds)]
             read(universe, *next_link(universe))
             letter(universe, client.get(f"/universes/{universe}").json()["entry_address"])
+            asked = time.monotonic()  # and a year and a half goes by there
+            passed = client.post(f"/universes/{universe}/time", json={"skip": 540, "running": False}).json()["passed"]
+            note(f"day {passed} of {universe}", time.monotonic() - asked)
             if rounds % 3 == 0:  # reading, not clicking
                 time.sleep(32)
                 note("after half a minute of reading", 0)
@@ -158,6 +165,8 @@ def main() -> None:
         with psycopg.connect(url) as db:  # anything in one universe that belongs to another
             for table in ("acquaintance", "messages", "memories", "ties"):
                 crossed += db.execute(f"SELECT count(*) FROM {table} t JOIN inhabitants i ON i.id = t.inhabitant_id WHERE i.universe_id <> t.universe_id").fetchone()[0]
+            crossed += db.execute("SELECT count(*) FROM facts f WHERE made_by IS NOT NULL AND NOT EXISTS (SELECT 1 FROM happenings h"
+                                  " WHERE h.universe_id = f.universe_id AND h.seq = f.made_by)").fetchone()[0]
             for table in ("pages", "visits", "facts"):
                 other, key = ("sites", "site_id") if table == "pages" else ("pages", "page_id")
                 crossed += db.execute(f"SELECT count(*) FROM {table} t JOIN {other} o ON o.id = t.{key} WHERE o.universe_id <> t.universe_id").fetchone()[0]
@@ -166,7 +175,7 @@ def main() -> None:
             if process:
                 subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
     summary = {"minutes": round(clock() / 60, 1), "pages": sum(" " in s["what"] and s["what"].startswith("U-") for s in steps),
-               "letters": sum(s["what"].startswith("letter") for s in steps), "failures": failures, "same_after_restart": same, "rows_in_the_wrong_universe": crossed,
+               "days_passed": sum(540 for s in steps if s["what"].startswith("day ")), "letters": sum(s["what"].startswith("letter") for s in steps), "failures": failures, "same_after_restart": same, "rows_in_the_wrong_universe": crossed,
                "levels": sorted({s["level"] for s in steps}), "least_free_mb": min(s["free_mb"] for s in steps),
                "nexus_mb": [steps[0]["nexus_mb"], steps[-1]["nexus_mb"]], "model_mb_max": max(s["model_mb"] for s in steps)}
     print(summary)

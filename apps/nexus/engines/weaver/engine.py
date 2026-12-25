@@ -122,7 +122,7 @@ class Weaver:
             if by_words:
                 look = self._look(universe, around["site"])
                 prompt = prompts.words_request(universe, address, around, facts, source, rejected,
-                                               look and look["layout"], mine)
+                                               look and look["layout"], mine, old["day"] if old else 0)
             else:
                 prompt = prompts.request(address, around, related, source, rejected, room)
             draft, model = self.model.ask("weaver", system, prompt, shape)

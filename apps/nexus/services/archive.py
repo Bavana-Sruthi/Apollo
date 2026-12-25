@@ -135,7 +135,8 @@ class Archive:
     def page(self, universe_id: str, address: str) -> dict | None:
         with self.pool.connection() as db:
             return db.execute(
-                """SELECT p.*, s.name AS site_name, s.theme AS site_theme FROM pages p JOIN sites s ON s.id = p.site_id
+                """SELECT p.*, s.name AS site_name, s.theme AS site_theme, e.day FROM pages p JOIN sites s ON s.id = p.site_id
+                   JOIN editions e ON e.page_id = p.id AND e.edition = p.edition
                    WHERE p.universe_id = %s AND p.address = %s""", (universe_id, address)).fetchone()
 
     def history(self, universe_id: str, limit: int = 100) -> list[dict]:
@@ -150,7 +151,14 @@ class Archive:
         with self.pool.connection() as db:
             return db.execute(
                 """SELECT subject, attribute, value, statement FROM facts
-                   WHERE universe_id = %s AND page_id IS NULL ORDER BY id""", (universe_id,)).fetchall()
+                   WHERE universe_id = %s AND page_id IS NULL AND until IS NULL ORDER BY id""", (universe_id,)).fetchall()
+
+    def first_facts(self, universe_id: str) -> list[dict]:
+        """What was true when the universe was found, whether or not it still is."""
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT subject, attribute, value, statement FROM facts
+                   WHERE universe_id = %s AND page_id IS NULL AND made_by IS NULL ORDER BY id""", (universe_id,)).fetchall()
 
     def discovered_facts(self, universe_id: str, about: str, host: str, limit: int = 40) -> list[dict]:
         """Facts from earlier pages: best text matches first, then this site's, then newest."""
@@ -159,7 +167,7 @@ class Archive:
                 """WITH q AS (SELECT replace(plainto_tsquery('english', %(about)s)::text, '&', '|')::tsquery AS query)
                    SELECT f.subject, f.attribute, f.value, f.statement
                    FROM facts f JOIN pages p ON p.id = f.page_id JOIN sites s ON s.id = p.site_id, q
-                   WHERE f.universe_id = %(universe)s
+                   WHERE f.universe_id = %(universe)s AND f.until IS NULL
                    ORDER BY ts_rank(f.search, q.query) DESC, (s.host = %(host)s) DESC, f.id DESC
                    LIMIT %(limit)s""",
                 {"about": about, "universe": universe_id, "host": host, "limit": limit}).fetchall()
@@ -170,7 +178,7 @@ class Archive:
                 """SELECT f.subject, f.attribute, f.value, f.statement FROM facts f
                    JOIN unnest(%s::text[], %s::text[]) AS c(subject, attribute)
                      ON lower(f.subject) = lower(c.subject) AND lower(f.attribute) = lower(c.attribute)
-                   WHERE f.universe_id = %s""",
+                   WHERE f.universe_id = %s AND f.until IS NULL""",
                 ([c.subject for c in claims], [c.attribute for c in claims], universe_id)).fetchall()
         return {(r["subject"].lower(), r["attribute"].lower()): r for r in rows}
 
@@ -194,6 +202,10 @@ class Archive:
                        ORDER BY id LIMIT 12""", (universe_id, host)).fetchall(),
                 "pages": db.execute(
                     """SELECT address, title FROM pages WHERE universe_id = %s ORDER BY id DESC LIMIT 40""",
+                    (universe_id,)).fetchall(),
+                "lately": db.execute(
+                    """SELECT h.day, h.weight, h.statement, h.about, c.day AS today FROM happenings h JOIN clocks c USING (universe_id)
+                       WHERE h.universe_id = %s AND h.weight > 0 AND h.day > c.day - 400 ORDER BY h.seq DESC LIMIT 40""",
                     (universe_id,)).fetchall(),
                 "listing": db.execute(
                     """SELECT title, words FROM findings
@@ -230,9 +242,10 @@ class Archive:
     @staticmethod
     def _add_edition(db, page_id, number, title, css, html, content, links, model) -> None:
         db.execute(
-            """INSERT INTO editions (page_id, edition, title, css, html, content, links, model)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-            (page_id, number, title, css, html, Jsonb(content) if content else None, Jsonb(links), model))
+            """INSERT INTO editions (page_id, edition, title, css, html, content, links, model, day)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s,
+                       coalesce((SELECT c.day FROM clocks c JOIN pages p ON p.universe_id = c.universe_id WHERE p.id = %s), 0))""",
+            (page_id, number, title, css, html, Jsonb(content) if content else None, Jsonb(links), model, page_id))
 
     @staticmethod
     def _set_links(db, page_id: int, links: dict[str, str]) -> None:
@@ -246,21 +259,21 @@ class Archive:
         """Facts are only ever added. If a point is already settled, the first word on it stands."""
         with db.cursor() as cursor:
             cursor.executemany(
-                """INSERT INTO facts (universe_id, subject, attribute, value, statement, page_id)
-                   VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
-                [(universe_id, c.subject, c.attribute, c.value, c.statement, page_id) for c in claims])
+                """INSERT INTO facts (universe_id, subject, attribute, value, statement, page_id, since)
+                   VALUES (%s, %s, %s, %s, %s, %s, (SELECT day FROM clocks WHERE universe_id = %s)) ON CONFLICT DO NOTHING""",
+                [(universe_id, c.subject, c.attribute, c.value, c.statement, page_id, universe_id) for c in claims])
 
     # Editions
 
     def editions(self, page_id: int) -> list[dict]:
         with self.pool.connection() as db:
             return db.execute(
-                "SELECT edition, title, created_at FROM editions WHERE page_id = %s ORDER BY edition DESC",
+                "SELECT edition, title, day, created_at FROM editions WHERE page_id = %s ORDER BY edition DESC",
                 (page_id,)).fetchall()
 
     def facts_from(self, page_id: int) -> list[dict]:
         with self.pool.connection() as db:
-            return db.execute("SELECT subject, attribute, value, statement FROM facts WHERE page_id = %s ORDER BY id",
+            return db.execute("SELECT subject, attribute, value, statement FROM facts WHERE page_id = %s AND until IS NULL ORDER BY id",
                               (page_id,)).fetchall()
 
     def save_edition(self, universe_id: str, page_id: int, *, title: str, css: str, html: str, model: str,
@@ -341,7 +354,7 @@ class Archive:
         """The founding facts, then the newest of the others."""
         with self.pool.connection() as db:
             return db.execute(
-                """SELECT subject, attribute, value, statement FROM facts WHERE universe_id = %s
+                """SELECT subject, attribute, value, statement FROM facts WHERE universe_id = %s AND until IS NULL
                    ORDER BY page_id IS NOT NULL, CASE WHEN page_id IS NULL THEN id ELSE -id END LIMIT 400""",
                 (universe_id,)).fetchall()
 
@@ -363,7 +376,7 @@ class Archive:
                        SELECT s.host AS address, s.name AS title, s.name AS site_name, s.description AS words, 0 AS turn
                        FROM sites s WHERE s.universe_id = %(u)s
                          -- Known only for a page ORACLE came across, which is listed itself.
-                         AND NOT EXISTS (SELECT 1 FROM findings f WHERE f.universe_id = s.universe_id AND f.reached
+                         AND NOT EXISTS (SELECT 1 FROM findings f WHERE f.universe_id = s.universe_id AND f.reached AND f.happening IS NULL
                                          AND split_part(f.address, '/', 1) = s.host)
                        UNION ALL
                        SELECT l.target_address, l.label, coalesce(s.name, split_part(l.target_address, '/', 1)),
@@ -395,7 +408,7 @@ class Archive:
                 [{**row, "u": universe_id, "meaning": _vector(row["meaning"])} for row in rows])
 
     def matches(self, universe_id: str, *, strict: str, words: list[str], names: list[str], beginnings: list[str],
-                barred: str, host: str | None, meaning: Sequence[float] | None, alike: float, most: int = 100) -> list[dict]:
+                barred: str, host: str | None, meaning: Sequence[float] | None, alike: float, latest: bool = False, most: int = 100) -> list[dict]:
         """The best matches of each kind. `words` and `names` hold a score for each term, 0 if it is absent,
         `having_words` and `having_names` how many entries have it, and `known` how many there are."""
         with self.pool.connection() as db:
@@ -416,6 +429,11 @@ class Archive:
                              AND NOT (numnode(q.barred) > 0 AND f.search @@ q.barred)
                            ORDER BY ts_rank('{0.3, 0.3, 0.5, 1}', f.search, term, 1) DESC, f.id LIMIT %(most)s) best
                        UNION
+                       (SELECT f.id FROM findings f, q WHERE f.universe_id = %(u)s AND f.happening IS NOT NULL AND %(latest)s
+                             AND (%(host)s::text IS NULL OR split_part(f.address, '/', 1) = %(host)s)
+                             AND NOT (numnode(q.barred) > 0 AND f.search @@ q.barred)
+                        ORDER BY f.happening DESC LIMIT 20)
+                       UNION
                        (SELECT f.id FROM findings f, q WHERE f.universe_id = %(u)s
                              AND (%(host)s::text IS NULL OR split_part(f.address, '/', 1) = %(host)s)
                              AND NOT (numnode(q.barred) > 0 AND f.search @@ q.barred)
@@ -431,6 +449,7 @@ class Archive:
                        FROM q),
                    scored AS (
                        SELECT f.id, f.address, f.title, f.site_name, f.page_id IS NOT NULL AS opened, counts.*,
+                              (SELECT h.day FROM happenings h WHERE h.universe_id = f.universe_id AND h.seq = f.happening) AS happened,
                               CASE WHEN numnode(q.strict) > 0 AND f.search @@ q.strict
                                    THEN ts_rank_cd('{0.3, 0.3, 0.5, 1}', f.search, q.strict, 1) END AS exact,
                               ARRAY(SELECT ts_rank('{0.3, 0.3, 0.5, 1}', f.search, term, 1)
@@ -439,13 +458,13 @@ class Archive:
                                     FROM unnest(q.names) WITH ORDINALITY AS t(term, n) ORDER BY n) AS names,
                               1 - (f.meaning <=> %(meaning)s::vector) AS alike
                        FROM short JOIN findings f USING (id), q, counts)
-                   SELECT id, address, title, site_name, opened, known, having_words, having_names, exact, words, names,
+                   SELECT id, address, title, site_name, opened, happened, known, having_words, having_names, exact, words, names,
                           CASE WHEN alike >= %(alike)s THEN alike END AS alike,
                           (SELECT count(*) FROM links l JOIN pages p ON p.id = l.page_id
                            WHERE p.universe_id = %(u)s AND l.target_address = scored.address) AS inbound
                    FROM scored""",
                 {"u": universe_id, "strict": strict, "words": words, "names": [f'"{name}"' for name in names],
-                 "starts": [f"{word}:*" for word in beginnings if word.isalnum()], "barred": barred, "most": most,
+                 "starts": [f"{word}:*" for word in beginnings if word.isalnum()], "barred": barred, "most": most, "latest": latest,
                  "host": host, "meaning": _vector(meaning), "alike": alike, "everything": not strict}).fetchall()
 
     def excerpts(self, universe_id: str, ids: list[int], words: str) -> list[dict]:
@@ -563,7 +582,7 @@ class Archive:
         with self.pool.connection() as db:
             return db.execute(
                 """SELECT f.id, f.subject, f.attribute, f.statement, f.page_id, p.site_id FROM facts f LEFT JOIN pages p ON p.id = f.page_id
-                   WHERE f.universe_id = %s AND NOT EXISTS (SELECT 1 FROM acquaintance a WHERE a.fact_id = f.id AND a.inhabitant_id = %s)
+                   WHERE f.universe_id = %s AND f.until IS NULL AND NOT EXISTS (SELECT 1 FROM acquaintance a WHERE a.fact_id = f.id AND a.inhabitant_id = %s)
                    ORDER BY f.id""", (universe_id, person_id)).fetchall()
 
     def acquaint(self, universe_id: str, person_id: int, known: list[tuple[int, str]]) -> None:
@@ -575,7 +594,7 @@ class Archive:
         with self.pool.connection() as db:
             return db.execute(
                 """SELECT f.id, f.subject, f.statement, a.how FROM acquaintance a JOIN facts f ON f.id = a.fact_id
-                   WHERE a.universe_id = %s AND a.inhabitant_id = %s ORDER BY f.id""", (universe_id, person_id)).fetchall()
+                   WHERE a.universe_id = %s AND a.inhabitant_id = %s AND f.until IS NULL ORDER BY f.id""", (universe_id, person_id)).fetchall()
 
     def own_pages(self, universe_id: str, host: str, about: str, limit: int = 2) -> list[dict]:
         """Opened pages of one site that have any of the words, best first."""
@@ -591,14 +610,16 @@ class Archive:
     def messages(self, universe_id: str, person_id: int, after: int = 0) -> list[dict]:
         with self.pool.connection() as db:
             return db.execute(
-                """SELECT id, from_visitor, text, signed, created_at FROM messages
+                """SELECT id, from_visitor, text, signed, day, created_at FROM messages
                    WHERE universe_id = %s AND inhabitant_id = %s AND id > %s ORDER BY id""", (universe_id, person_id, after)).fetchall()
 
     def add_message(self, universe_id: str, person_id: int, from_visitor: bool, text: str, signed: str) -> dict:
         with self.pool.connection() as db:
             return db.execute(
-                """INSERT INTO messages (universe_id, inhabitant_id, from_visitor, text, signed) VALUES (%s, %s, %s, %s, %s)
-                   RETURNING id, from_visitor, text, signed, created_at""", (universe_id, person_id, from_visitor, text, signed)).fetchone()
+                """INSERT INTO messages (universe_id, inhabitant_id, from_visitor, text, signed, day)
+                   VALUES (%s, %s, %s, %s, %s, coalesce((SELECT day FROM clocks WHERE universe_id = %s), 0))
+                   RETURNING id, from_visitor, text, signed, day, created_at""",
+                (universe_id, person_id, from_visitor, text, signed, universe_id)).fetchone()
 
     def memories(self, universe_id: str, person_id: int) -> list[str]:
         with self.pool.connection() as db:
@@ -625,6 +646,97 @@ class Archive:
                 db.execute("UPDATE inhabitants SET visitor = %s WHERE universe_id = %s AND id = %s", (visitor, universe_id, person_id))
             self._remember(db, universe_id, person_id, lines)
 
+    # Time
+
+    def clock(self, universe_id: str) -> dict | None:
+        with self.pool.connection() as db:
+            return db.execute("SELECT * FROM clocks WHERE universe_id = %s", (universe_id,)).fetchone()
+
+    def add_clock(self, universe_id: str, state: dict, running: bool, pace: float, at) -> None:
+        with self.pool.connection() as db:
+            if db.execute("""INSERT INTO clocks (universe_id, running, pace, anchor_at, state) VALUES (%s, %s, %s, %s, %s)
+                             ON CONFLICT DO NOTHING RETURNING 1""", (universe_id, running, pace, at, Jsonb(state))).fetchone():
+                self._event(db, universe_id, "time.began", {"running": running, "pace": pace})
+
+    @contextmanager
+    def time(self, universe_id: str):
+        """The clock of a universe, held by one at a time. Everything done with it is saved together or not at all."""
+        with self.pool.connection() as db:
+            clock = db.execute("SELECT * FROM clocks WHERE universe_id = %s FOR UPDATE", (universe_id,)).fetchone()
+            yield Time(db, universe_id, clock, self._event)
+
+    def seen(self, universe_id: str, day: int) -> None:
+        with self.pool.connection() as db:
+            db.execute("UPDATE clocks SET seen_day = greatest(seen_day, %s) WHERE universe_id = %s", (day, universe_id))
+
+    _HAPPENING = "seq, day, domain, kind, weight, headline, statement, about, cause, origin, effects, hash"
+
+    def happenings(self, universe_id: str, *, after_day: int = -1, before: int | None = None, domain: str | None = None, least: int = 1,
+                   limit: int | None = 100, newest: bool = False) -> list[dict]:
+        with self.pool.connection() as db:
+            return db.execute(
+                f"""SELECT {self._HAPPENING} FROM happenings
+                    WHERE universe_id = %s AND day > %s AND (%s::int IS NULL OR seq < %s) AND (%s::text IS NULL OR domain = %s) AND weight >= %s
+                    ORDER BY seq {'DESC' if newest else 'ASC'} LIMIT %s""",
+                (universe_id, after_day, before, before, domain, domain, least, limit)).fetchall()
+
+    def happenings_by_seq(self, universe_id: str, seqs: list[int]) -> dict[int, dict]:
+        with self.pool.connection() as db:
+            return {row["seq"]: row for row in db.execute(
+                f"SELECT {self._HAPPENING} FROM happenings WHERE universe_id = %s AND seq = ANY(%s)", (universe_id, seqs))}
+
+    def consequences(self, universe_id: str, seqs: list[int]) -> list[dict]:
+        with self.pool.connection() as db:
+            return db.execute("SELECT seq, cause, headline FROM happenings WHERE universe_id = %s AND cause = ANY(%s) AND weight > 0 ORDER BY seq",
+                              (universe_id, seqs)).fetchall()
+
+    def facts_on(self, universe_id: str, day: int) -> list[dict]:
+        """What was true on a day, which need not be today."""
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT subject, attribute, value, statement, since, until FROM facts
+                   WHERE universe_id = %s AND coalesce(since, 0) <= %s AND (until IS NULL OR until > %s) ORDER BY id""",
+                (universe_id, day, day)).fetchall()
+
+    def unreported(self, universe_id: str, limit: int) -> list[dict]:
+        """Events worth a report that are not in the index yet, with what caused them."""
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT h.seq, h.day, h.headline, h.statement, h.about, h.domain, u.year AS began, c.statement AS because FROM happenings h
+                   JOIN universes u ON u.id = h.universe_id
+                   LEFT JOIN happenings c ON c.universe_id = h.universe_id AND c.seq = h.cause AND c.weight > 0
+                   WHERE h.universe_id = %s AND h.weight >= 2
+                     AND NOT EXISTS (SELECT 1 FROM findings f WHERE f.universe_id = h.universe_id AND f.happening = h.seq)
+                   ORDER BY h.seq DESC LIMIT %s""", (universe_id, limit)).fetchall()
+
+    def report(self, universe_id: str, rows: list[dict]) -> None:
+        with self.pool.connection() as db, db.cursor() as cursor:
+            cursor.executemany(
+                """INSERT INTO findings (universe_id, address, title, site_name, words, reached, happening, meaning)
+                   VALUES (%(u)s, %(address)s, %(title)s, %(site_name)s, %(words)s, true, %(seq)s, %(meaning)s::vector) ON CONFLICT DO NOTHING""",
+                [{**row, "u": universe_id, "meaning": _vector(row["meaning"])} for row in rows])
+
+    def unwitnessed(self, universe_id: str, person_id: int, until_day: int, limit: int = 80) -> list[dict]:
+        """Events it has not been decided about whether they have reached somebody."""
+        with self.pool.connection() as db:
+            return db.execute(
+                f"""SELECT {self._HAPPENING} FROM happenings h WHERE universe_id = %s AND weight > 0 AND day <= %s
+                      AND NOT EXISTS (SELECT 1 FROM witnessed w WHERE w.inhabitant_id = %s AND w.seq = h.seq)
+                    ORDER BY seq DESC LIMIT %s""", (universe_id, until_day, person_id, limit)).fetchall()
+
+    def witness(self, universe_id: str, person_id: int, heard: list[tuple[int, str]]) -> None:
+        with self.pool.connection() as db, db.cursor() as cursor:
+            cursor.executemany("INSERT INTO witnessed VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                               [(universe_id, person_id, seq, how) for seq, how in heard])
+
+    def witnessed(self, universe_id: str, person_id: int, limit: int = 80) -> list[dict]:
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT h.seq, h.day, h.weight, h.statement, h.about, w.how FROM witnessed w
+                   JOIN happenings h ON h.universe_id = w.universe_id AND h.seq = w.seq
+                   WHERE w.universe_id = %s AND w.inhabitant_id = %s AND w.how <> 'unknown' ORDER BY h.seq DESC LIMIT %s""",
+                (universe_id, person_id, limit)).fetchall()
+
     # Spending
 
     def record_call(self, purpose: str, model: str, input_tokens: int, output_tokens: int, cost: Decimal,
@@ -640,3 +752,47 @@ class Archive:
                 """SELECT coalesce(sum(cost_usd), 0) AS spent FROM model_calls
                    WHERE created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'"""
             ).fetchone()["spent"]
+
+
+class Time:
+    """What may be done while holding a universe's clock."""
+
+    def __init__(self, db: psycopg.Connection, universe_id: str, clock: dict, log):
+        self.db, self.universe_id, self.clock, self.log = db, universe_id, clock, log
+
+    def happen(self, events: list[dict], changes: list[tuple]) -> None:
+        """Adds events to history, and ends and adds the facts they concern. No fact is ever overwritten."""
+        with self.db.cursor() as cursor:
+            cursor.executemany(
+                """INSERT INTO happenings (universe_id, seq, day, domain, kind, weight, headline, statement, about, cause, origin, effects, hash)
+                   VALUES (%(u)s, %(seq)s, %(day)s, %(domain)s, %(kind)s, %(weight)s, %(headline)s, %(statement)s, %(about)s, %(cause)s,
+                           %(origin)s, %(effects)s, %(hash)s)""",
+                [{**event, "u": self.universe_id, "effects": Jsonb(event["effects"])} for event in events])
+        with self.db.pipeline():  # hundreds of small changes, and one trip to the database
+            self._change(changes)
+
+    def _change(self, changes: list[tuple]) -> None:
+        for what, seq, day, *rest in changes:
+            if what == "add":
+                self.db.execute(
+                    """INSERT INTO facts (universe_id, subject, attribute, value, statement, since, made_by)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""", (self.universe_id, *rest, day, seq))
+                continue
+            where, values = {
+                "end": ("lower(subject) = lower(%s) AND lower(attribute) = ANY(SELECT lower(a) FROM unnest(%s::text[]) a)", rest),
+                "vacate": ("lower(attribute) = 'office' AND value = %s", rest), "repeal": ("attribute = %s", rest),
+                # What pages have said in their own words about something that is no longer so.
+                "restated": ("page_id IS NOT NULL AND value = %s AND search @@ plainto_tsquery('english', %s)", rest)}[what]
+            self.db.execute(f"UPDATE facts SET until = %s, ended_by = %s WHERE universe_id = %s AND until IS NULL AND {where}",
+                            (day, seq, self.universe_id, *values))
+
+    def save(self, state: dict, day: int, let_go=None) -> None:
+        """`let_go` is the time from which the clock starts afresh at `day`."""
+        self.db.execute("UPDATE clocks SET state = %s, day = %s WHERE universe_id = %s", (Jsonb(state), day, self.universe_id))
+        if let_go:
+            self.db.execute("UPDATE clocks SET anchor_day = %s, anchor_at = %s WHERE universe_id = %s", (day, let_go, self.universe_id))
+
+    def wind(self, exact: float, at, running: bool, pace: float) -> None:
+        self.db.execute("UPDATE clocks SET anchor_day = %s, anchor_at = %s, running = %s, pace = %s WHERE universe_id = %s",
+                        (exact, at, running, pace, self.universe_id))
+        self.log(self.db, self.universe_id, "time.set", {"day": exact, "running": running, "pace": pace})

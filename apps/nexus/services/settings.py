@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     # Below this much free memory, in MB, writing ahead stops. 0 means a tenth of what the
     # computer has. Below half of it, the model is unloaded whenever nobody is waiting.
     memory_tight_mb: int = Field(0, ge=0)
+    # World days that pass in one real day in a universe found from now on. 0 leaves time standing
+    # still. Each universe can be set otherwise from its chronicle.
+    chronos_pace: float = Field(24, ge=0, le=365)
     # How long a request waits for a page before answering with its progress.
     visit_wait_seconds: float = 10
     browser_origin: str = "http://localhost:3000"

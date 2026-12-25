@@ -2,6 +2,7 @@ from math import ceil
 
 from engines.canon.recall import relevant
 from engines.canon.rules import checks
+from engines.chronos.world import ago, concerns
 from engines.loom.theme import chance
 from services.sanitize import SCHEME, read
 
@@ -142,8 +143,9 @@ def words_system(universe: dict) -> str:
 
 
 def words_request(universe: dict, address: str, around: dict, facts: list[dict], source: dict | None,
-                  complaints: list[dict], layout: str | None, previous: list[dict] | None = None) -> str:
-    """`previous` is given for a new edition: the facts the page has already established."""
+                  complaints: list[dict], layout: str | None, previous: list[dict] | None = None, since: int = 0) -> str:
+    """`previous` is given for a new edition: the facts the page has already established. `since` is the
+    day the edition before it was written."""
     site, sibling, world = around["site"], around["sibling"], universe["genesis"]
     labels = [link["label"] for link in around["inbound"]]
     about = " ".join([address.replace("/", " ").replace("-", " ").replace(".", " "), *labels,
@@ -168,6 +170,8 @@ def words_request(universe: dict, address: str, around: dict, facts: list[dict],
     known = relevant([fact["statement"] for fact in facts], about, 9)
     known += [line for line in checks(universe).get("always", []) if line not in known]
     parts.append("True things that may be useful:\n" + "\n".join(f"- {line}" for line in [*known, *chosen]))
+    if news := _news(around.get("lately") or [], about, previous is not None, since):
+        parts.append(news)
     if around["others"]:
         parts.append("Other sites: " + ", ".join(f"{s['host']} ({s['name']})" for s in around["others"][:8]))
     if previous is not None:
@@ -180,6 +184,20 @@ def words_request(universe: dict, address: str, around: dict, facts: list[dict],
                  + (f" Good blocks for it: {HINTS[layout]}." if layout else "")
                  + " Link to two other sites and to two more pages of this one.")
     return "\n\n".join(parts)
+
+
+def _news(lately: list[dict], about: str, rewriting: bool, since: int) -> str:
+    """What has happened there: all that matters to an old page since it was written, or a little for a new one."""
+    fresh = [event for event in lately if not rewriting or event["day"] > since]
+    if not fresh:
+        return ""
+    told = {event["statement"]: f"{event['statement']} ({ago(event['today'] - event['day'])})" for event in fresh}
+    chosen = [event["statement"] for event in fresh if concerns(event, about)][:4 if rewriting else 2]
+    chosen += [one for one in relevant(list(told), about, 3 if rewriting else 1) if one not in chosen]
+    chosen += [event["statement"] for event in fresh if event["weight"] > 1 and event["statement"] not in chosen][:1]
+    lines = "\n".join(f"- {told[one]}" for one in chosen[:5])
+    return ((f"Since the last edition this has happened, and the page has been brought up to date with it:\n{lines}") if rewriting else
+            f"What people there are talking about lately. Mention it only where it belongs:\n{lines}")
 
 
 def _promise(listing: dict) -> str:
