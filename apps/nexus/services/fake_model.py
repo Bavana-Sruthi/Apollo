@@ -4,6 +4,7 @@ import re
 import secrets
 
 from models.drafts import Claim, PageDraft, Verdict
+from models.developments import Development
 from models.finds import Finds
 from models.people import Persona, Recollection
 from models.worlds import Breaches, Ground, Inspection, Order, Past, Wires
@@ -84,6 +85,9 @@ class FakeModel:
         yield f"I have nothing to add. {secrets.token_hex(4)}."
 
     def ask(self, purpose, system, prompt, shape):
+        if shape is Development:
+            return Development(domain="culture", headline="A kettle is named", effect="good", because=0,
+                               statement=f"Neighbours agreed on a name for the shared kettle after {secrets.randbelow(80) + 2} meetings."), "fake"
         if shape is Persona:
             site = re.search(r"The site: (.*?)\. ", prompt)[1]
             return Persona(name=f"Placeholder {re.sub(r'[^A-Z]', '', site.title()) or 'X'}son", occupation=f"Clerk at {site}", detail="Owns a kettle.",

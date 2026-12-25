@@ -7,10 +7,10 @@ ever theirs: it is kept with the correspondence, and never becomes a fact about 
 import re
 from collections.abc import Callable
 
-from engines.canon.recall import stems
+from engines.canon.recall import relevant, stems
 from engines.canon.rules import Rules
 from engines.echo import prompts
-from engines.echo.knowledge import acquaint, alike, recall
+from engines.echo.knowledge import acquaint, alike, recall, tidings
 from engines.genesis.coordinates import locate
 from engines.loom import theme as themes
 from engines.loom.theme import chance
@@ -190,8 +190,12 @@ class Echo:
         messages = self.archive.messages(universe_id, person_id, after=person["summarized_to"])
         if not messages or not messages[-1]["from_visitor"]:
             raise Nobody("There is nothing to answer.")
+        if gone := Rules(universe, []).silenced(person["name"]):
+            raise Nobody(f"Returned unopened. {gone}")
         self._learn(universe_id, person, messages[-1])
         person = self.archive.inhabitant(universe_id, person_id)
+        if role := universe.get("now", {}).get("roles", {}).get(person["name"]):
+            person["occupation"] = role.strip(" .")  # it may not be what it was when they were met
         prompt, system = self._mind(universe, person, messages), prompts.voice(universe, person, self._site(person))
         earlier = [message["text"] for message in messages if not message["from_visitor"]]
         theirs = [message["text"] for message in messages if message["from_visitor"]]
@@ -223,8 +227,26 @@ class Echo:
         if person["keeper"]:  # what is on their own site they can look up
             for row in self.archive.own_pages(universe_id, person["host"], asked):
                 pages.append({"title": row["title"], "text": self._passage(body(row["html"]), asked)})
-        return prompts.reply(universe, person, known, blank and not pages, self.archive.ties(universe_id, person["id"]), close, pages,
-                             messages[-RECENT - 1:])
+        lately = self._lately(universe, person, asked)
+        return prompts.reply(universe, person, known, blank and not pages and not lately, self.archive.ties(universe_id, person["id"]), close, pages,
+                             messages[-RECENT - 1:], lately)
+
+    def _lately(self, universe: dict, person: dict, asked: str) -> list[dict]:
+        """What they have lived through that bears on a message, and what is on everybody's mind. News takes
+        a few days to get around, and some of it never does."""
+        if "now" not in universe:
+            return []
+        universe_id, today = universe["id"], universe["now"]["day"]
+        fresh = self.archive.unwitnessed(universe_id, person["id"], today - 2)
+        self.archive.witness(universe_id, person["id"], [(event["seq"], tidings(person, event, self.meaning)) for event in fresh])
+        events = [{**event, "ago": today - event["day"]} for event in self.archive.witnessed(universe_id, person["id"])]
+        close = sorted(events, key=lambda event: -self._near(asked, event["statement"]))[:3]
+        by_words = relevant([event["statement"] for event in events], asked, 2)
+        chosen = [event for event in close if self._near(asked, event["statement"]) >= 0.25 or event["statement"] in by_words]
+        chosen += [event for event in events if event["statement"] in by_words and event not in chosen][:1]
+        curious = re.search(r"\b(news|happen\w*|lately|recent\w*|new|changed?|these days)\b", asked, re.I)
+        chosen += [event for event in events if event not in chosen and event["weight"] > 1 and event["ago"] < 150][:3 if curious else 1]
+        return chosen[:4]
 
     @staticmethod
     def _self_told(person: dict) -> str:

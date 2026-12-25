@@ -13,6 +13,8 @@ from engines.canon.inspection import doubt
 from engines.canon.recall import relevant
 from engines.canon.rules import Rules
 from engines.oracle.query import Query, local_names, parse, similar_words
+from engines.chronos.world import date_of
+from engines.loom.theme import chance
 from engines.weaver.engine import sentences
 from models.finds import Finds
 from services.address import BadAddress, normalize
@@ -30,6 +32,8 @@ CLOSE = 0.4  # at least this is about the same thing even if no word is shared
 INDEXING = 1.0  # seconds a search may spend on bringing the index up to date
 BATCH = 100
 NOTHING = [1.0] + [0.0] * (SIZE - 1)  # a direction like any other, near to nothing people ask for
+NEWS = re.compile(r"\b(news|newspaper|gazette|press|journal|broadsheet|bulletin|reporter|chronicle|herald|courier)\b", re.I)
+LATEST = {"news", "latest", "recent", "recently", "lately", "today", "new"}
 ENOUGH = 4  # close results; with fewer, the universe has little to say about it
 
 SYSTEM = """You are the index of an internet that already exists. You report pages that are on it.
@@ -51,11 +55,12 @@ class Oracle:
         rows = self.archive.matches(
             universe_id, strict=_strict(query), words=[_any([word]) for word in query.words + query.phrases], names=names,
             beginnings=similar_words(query), barred=_any(query.barred), host=query.host,
-            meaning=self.meaning.of(query.plain) if query.plain else None, alike=ALIKE)
+            meaning=self.meaning.of(query.plain) if query.plain else None, alike=ALIKE,
+            latest=bool(LATEST & {word.lower() for word in query.words}))
         weigh(rows)
         if query.phrases:
             rows = [row for row in rows if row["exact"] is not None]
-        best = spread(rank(rows, query))[:SHOWN]
+        best = spread(rank(rows, query, universe.get("now", {}).get("day")))[:SHOWN]
         results = self.archive.excerpts(universe_id, [row["id"] for row in best],
                                         _any([*query.phrases, *query.words, *names]))
         if remember:
@@ -72,6 +77,10 @@ class Oracle:
         """Indexes whatever was written, rewritten or linked to since the last search. That is a page or
         two, unless the index is new and the archive is old. Then some of it is left for the next search."""
         end = time.perf_counter() + INDEXING
+        while events := self.archive.unreported(universe_id, BATCH):
+            self.archive.report(universe_id, self._reports(universe_id, events))
+            if time.perf_counter() > end:
+                return False
         while rows := self.archive.unindexed(universe_id, self.meaning.ready(), BATCH):
             self.archive.index(universe_id, [self._entry(row) for row in rows])
             if len(rows) < BATCH:
@@ -79,6 +88,21 @@ class Oracle:
             if time.perf_counter() > end:
                 return False
         return True
+
+    def _reports(self, universe_id: str, events: list[dict]) -> list[dict]:
+        """Each event worth mentioning was reported somewhere: by a site that brings news, or by one it is
+        about. Nobody has written the report until somebody opens it, but what it says is settled."""
+        sites, rows = self.archive.sites(universe_id), []
+        press = [site for site in sites if NEWS.search(f"{site['name']} {site['description']}")]
+        for event in events:
+            own = [site for site in sites if any(site["name"].lower() == name.lower() for name in event["about"])]
+            site = chance("report", universe_id, event["seq"]).choice(own or press or sites)
+            year, day = date_of(event["began"], event["day"])
+            slug = re.sub(r"[^a-z0-9]+", "-", event["headline"].lower()).strip("-")[:50].strip("-")
+            words = f"{event['because'] or ''} {event['statement']}".strip()  # the way it happened, and the address says when
+            rows.append({"seq": event["seq"], "address": f"{site['host']}/{year}/{day}-{slug}", "title": event["headline"], "site_name": site["name"],
+                         "words": words, "meaning": self.meaning.of(f"{event['headline']}. {event['statement']}") or (NOTHING if self.meaning.ready() else None)})
+        return rows
 
     def _entry(self, row: dict) -> dict:
         html = row.pop("html")
@@ -146,7 +170,7 @@ def weigh(rows: list[dict]) -> None:
             row[way] = total or None
 
 
-def rank(rows: list[dict], query: Query) -> list[dict]:
+def rank(rows: list[dict], query: Query, today: int | None = None) -> list[dict]:
     """Merges the ways of matching. Their scores cannot be compared with each other, so each counts as a
     share of the best score of its kind. Merging by position was measured too, and was worse."""
     total = {row["id"]: 0.0 for row in rows}
@@ -160,6 +184,9 @@ def rank(rows: list[dict], query: Query) -> list[dict]:
         if wanted and wanted in (row["title"].lower(), row["site_name"].lower(), row["address"], row["address"].partition(".")[0]):
             total[row["id"]] *= 2 if "/" in row["address"] else 3
         total[row["id"]] *= 1 + 0.04 * log1p(row["inbound"]) + (0.05 if row["opened"] else 0)
+        if today is not None and row.get("happened") is not None:  # news ages, unless it is news that was asked for
+            age = max(today - row["happened"], 0) / 365
+            total[row["id"]] = total[row["id"]] * (1 + 0.15 / (1 + age)) + (2 / (1 + 4 * age) if LATEST & {word.lower() for word in query.words} else 0)
     return sorted(rows, key=lambda row: (-total[row["id"]], row["id"]))
 
 

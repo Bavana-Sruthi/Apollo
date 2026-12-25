@@ -1,12 +1,14 @@
 """NEXUS: the HTTP surface."""
 import json
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
+from engines.chronos.engine import Chronos
 from engines.echo.engine import Echo, Nobody
 from engines.genesis.engine import Genesis, Silent
 from engines.echo.post import Post
@@ -49,6 +51,14 @@ class Introduction(BaseModel):
     name: str | None = Field(None, max_length=90)
 
 
+class Winding(BaseModel):
+    """What to do with a universe's clock. Whatever is left out stays as it is."""
+
+    running: bool | None = None
+    pace: float | None = Field(None, gt=0, le=365)
+    skip: int = Field(0, ge=0, le=3650)  # days to let pass at once
+
+
 class Letter(BaseModel):
     """Without text, it asks again for an answer that did not come."""
 
@@ -73,7 +83,8 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         app.state.model = chosen
         app.state.desk = Desk(Weaver(archive, chosen, settings.page_format), settings.visit_wait_seconds,
                               settings.prefetch_pages, settings.prefetch_delay_seconds)
-        app.state.genesis = Genesis(archive, chosen, app.state.desk.turn)
+        app.state.chronos = Chronos(archive, chosen, settings.chronos_pace)
+        app.state.genesis = Genesis(archive, chosen, app.state.desk.turn, app.state.chronos.begin)
         app.state.genesis.resume()
         app.state.oracle = Oracle(archive, chosen, meaning())
         app.state.echo = Echo(archive, chosen, meaning())
@@ -99,11 +110,16 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     def bad_address(_: Request, problem: BadAddress):
         return JSONResponse({"code": "bad_address", "message": str(problem)}, 400)
 
-    def known(universe_id: str) -> dict:
+    def stored(universe_id: str) -> dict:
+        """As it was found."""
         universe = archive.universe(universe_id.upper())
         if not universe:
             raise HTTPException(404, "No such reality")
         return universe
+
+    def known(universe_id: str) -> dict:
+        """As it is today."""
+        return app.state.chronos.now(stored(universe_id))  # whatever has happened since somebody last looked happens here
 
     @app.get("/health")
     def health():
@@ -165,13 +181,46 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
             return JSONResponse({"writing": result}, 202)
         page, discovered = result
         app.state.desk.look_ahead(found, page)
-        return {**{key: page[key] for key in PAGE_FIELDS}, "discovered": discovered}
+        return {**{key: page[key] for key in PAGE_FIELDS}, "discovered": discovered, **app.state.chronos.since(found, page)}
 
     # The reader seems about to open this. Nothing is promised.
     @app.post("/universes/{universe_id}/expect", status_code=202)
     def expect(universe_id: str, body: Visit):
         app.state.desk.expect(known(universe_id), normalize(body.address),
                               normalize(body.source) if body.source else None)
+
+    # Time. A universe without a clock stands still until somebody winds it.
+
+    @app.get("/universes/{universe_id}/time")
+    def time(universe_id: str):
+        return app.state.chronos.time(stored(universe_id))
+
+    # The visitor is here now, so whatever they missed has been told.
+    @app.post("/universes/{universe_id}/time/arrive")
+    def arrive(universe_id: str):
+        return app.state.chronos.time(stored(universe_id), arrive=True)
+
+    @app.post("/universes/{universe_id}/time")
+    def wind(universe_id: str, body: Winding):
+        universe = stored(universe_id)
+        app.state.chronos.set(universe, body.running, body.pace, body.skip)
+        return app.state.chronos.time(universe)
+
+    @app.get("/universes/{universe_id}/chronicle")
+    def chronicle(universe_id: str, before: int | None = None,
+                  domain: Literal["economy", "politics", "culture", "technology", "environment"] | None = None):
+        found = known(universe_id)
+        keeper = app.state.keeper
+        handy = keeper.level == "calm" or (keeper.level == "tight" and keeper.loaded)
+        return {**app.state.chronos.chronicle(stored(universe_id), before, domain),
+                "further": ("now" if handy else "offer") if app.state.chronos.may_imagine(found) else "never"}
+
+    # Has the model imagine one development. `event` is null if nothing it came up with could be true.
+    @app.post("/universes/{universe_id}/chronicle/further")
+    def imagined(universe_id: str):
+        found = known(universe_id)
+        result = app.state.desk.imagine(found, lambda: {"event": app.state.chronos.imagine(found)})
+        return JSONResponse({"writing": result}, 202) if "stage" in result else {"found": bool(result["event"])}
 
     # Searching. The first answer never waits for a model. `reach` says whether ORACLE should look
     # further by itself ("now"), only if the reader wants it to ("offer"), or not again ("done").

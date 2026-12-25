@@ -50,6 +50,21 @@ def _words(text: str) -> set[str]:
     return set(re.findall(r"[^\W_]+(?:-[^\W_]+)*", text.replace("'s", "")))
 
 
+def tidings(person: dict, event: dict, meaning) -> str:
+    """Whether an event has reached somebody, and how reliably. The same answer every time."""
+    said = event["statement"].lower()
+    if person["name"].lower() in said or person["keeper"] and person["site_name"].lower() in said:
+        return "sure"
+    luck = chance("tidings", person["name"], event["seq"], event["hash"]).random()
+    if event["weight"] >= 3:
+        return "sure"
+    if event["weight"] == 2:
+        return "sure" if luck < 0.7 else "heard"
+    if alike(meaning.of(f"{person['occupation']}. {person['site_description'] if person['keeper'] else ''}"), meaning.of(event["statement"])) >= TRADE:
+        return "sure"
+    return "heard" if luck < 0.35 else "unknown"
+
+
 def recall(facts: list[dict], message: str, self_told: str, meaning, limit: int = 6) -> tuple[list[dict], bool]:
     """The facts somebody can bring to bear on a message, best first, and whether it is about something
     they know nothing of. `facts` includes the unknown ones, which are never returned. `self_told` is what

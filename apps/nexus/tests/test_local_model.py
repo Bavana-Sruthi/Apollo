@@ -10,6 +10,7 @@ from api.main import create_app
 from engines.weaver import prompts
 from models.drafts import PageDraft, Verdict
 from services.llm import LanguageModel, ModelProblem, create_model
+from services.providers import ollama as ollama_provider
 from services.providers.ollama import describe
 from services.settings import Settings
 
@@ -118,6 +119,20 @@ def test_gpu_crash_falls_back_to_the_processor(archive, ollama):
     ollama.answers = [CRASH, CRASH, said(GOOD)]
     ask(local(archive, ollama))
     assert [body["options"].get("num_gpu") for body in ollama.asked] == [99, None, 0]
+
+
+def test_the_gpu_is_tried_again_after_a_while(archive, ollama, monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(ollama_provider.time, "monotonic", lambda: now[0])
+    ollama.answers = [CRASH, CRASH, said(GOOD), said(GOOD), said(GOOD), CRASH, said(GOOD)]
+    model = local(archive, ollama)
+    ask(model)
+    now[0] += 60
+    ask(model)  # still short of memory, so nothing is loaded twice
+    now[0] += ollama_provider.TRY_AGAIN
+    ask(model)
+    ask(model)  # and once it does not fit, one step down is enough
+    assert [body["options"].get("num_gpu") for body in ollama.asked] == [99, None, 0, 0, 99, 99, None]
 
 
 @pytest.mark.parametrize("answers, code", [

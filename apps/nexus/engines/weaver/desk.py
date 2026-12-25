@@ -117,6 +117,10 @@ class Desk:
         """The answer of `work`, or {"stage": ...} while it is at it. No address starts with an at sign."""
         return self._result((universe["id"], "@" + who.lower()), work)
 
+    def imagine(self, universe: dict, work: Callable) -> dict:
+        """The answer of `work`, or {"stage": ...} while it is at it. No address starts with a tilde."""
+        return self._result((universe["id"], "~"), work)
+
     def _result(self, key: tuple, write: Callable, at_once: bool = False):
         with self.state:
             job = self.jobs.get(key)

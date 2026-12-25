@@ -28,8 +28,10 @@ class Genesis:
     """`turn` gives one stage at a time the use of the model, so that a reader who wants a page
     waits for a stage and not for a whole universe."""
 
-    def __init__(self, archive: Archive, model: Model, turn: Callable[[], AbstractContextManager]):
-        self.archive, self.model, self.turn = archive, model, turn
+    def __init__(self, archive: Archive, model: Model, turn: Callable[[], AbstractContextManager],
+                 found: Callable[[dict], None] = lambda universe: None):
+        """`found` is told of every universe that comes into being."""
+        self.archive, self.model, self.turn, self.found = archive, model, turn, found
         self.stops: dict[int, threading.Event] = {}
 
     # Asking
@@ -130,6 +132,7 @@ class Genesis:
              "entry_address": sites[0]["host"], "genesis": document},
             [{"host": s["host"], "name": s["name"], "description": s["description"], "style_notes": f"{s['kind']}. {s['look']}"}
              for s in sites], facts, "genesis")
+        self.found(self.archive.universe(signal["universe_id"]))
         return signal["universe_id"]
 
     def _stage(self, stage: str, place: dict, wish: str, found: dict, problems: list[str] | None = None) -> dict:

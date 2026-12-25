@@ -68,7 +68,7 @@ PALETTE_WORDS = {
 
 def chance(*about: str) -> random.Random:
     """The same dice for the same thing, on every computer and in every run."""
-    return random.Random(int.from_bytes(hashlib.sha256(" ".join(about).encode()).digest()[:8], "big"))
+    return random.Random(int.from_bytes(hashlib.sha256(" ".join(map(str, about)).encode()).digest()[:8], "big"))
 
 
 def _score(words: str, text: str) -> int:

@@ -2,12 +2,16 @@
 
 import { type FormEvent, useEffect, useState } from "react";
 import {
+  arriveNow,
   getHistory,
   getReality,
+  getTime,
   type HistoryEntry,
   type RealityDetail,
+  type WorldTime,
 } from "@/lib/nexus";
 import { type Entry, useSession } from "@/stores/session";
+import Chronicle from "./Chronicle";
 import Correspondence from "./Correspondence";
 import Letters from "./Letters";
 import PageView from "./PageView";
@@ -18,7 +22,7 @@ const control =
   "grid h-9 min-w-9 place-items-center border border-ink/50 px-2 hover:bg-ink hover:text-enamel disabled:pointer-events-none disabled:opacity-40";
 
 const nameOf = ({ address, title }: Entry) =>
-  address[0] === "@" ? (title ?? "Correspondence") : address === "?" ? "Oracle" : address[0] === "?" ? `${address.slice(1)}, in Oracle` : (title ?? address);
+  address === "~" ? "Chronicle" : address[0] === "@" ? (title ?? "Correspondence") : address === "?" ? "Oracle" : address[0] === "?" ? `${address.slice(1)}, in Oracle` : (title ?? address);
 
 const Arrow = ({ flip = false }) => (
   <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden
@@ -38,15 +42,33 @@ export default function Shell({ reality }: { reality: string }) {
   const [editions, setEditions] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [letters, setLetters] = useState(false);
+  const [time, setTime] = useState<WorldTime | null>(null);
+  const [away, setAway] = useState<WorldTime["away"]>(null);
 
   useEffect(() => {
     getReality(reality).then(setDetail, () => {});
+    let current = true;
+    arriveNow(reality).then(
+      (found) => {
+        if (!current) return;
+        setTime(found);
+        setAway(found.away);
+      },
+      () => {},
+    );
+    // The world's clock is slow enough to look at once a minute.
+    const look = setInterval(() => getTime(reality).then((found) => current && setTime(found), () => {}), 60_000);
+    return () => {
+      current = false;
+      clearInterval(look);
+    };
   }, [reality]);
 
   const tab = session.tabs.find(({ id }) => id === session.active)!;
   const entry = tab.entries[tab.index];
   const searching = entry.address[0] === "?";
   const writing = entry.address[0] === "@";
+  const chronicle = entry.address === "~";
 
   function navigate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -147,7 +169,7 @@ export default function Shell({ reality }: { reality: string }) {
             key={`${tab.id} ${tab.index} ${entry.address}`}
             name="address"
             aria-label="Address"
-            defaultValue={writing ? "" : searching ? entry.address.slice(1) : entry.address}
+            defaultValue={writing || chronicle ? "" : searching ? entry.address.slice(1) : entry.address}
             placeholder="An address, or words to search for"
             list="sites"
             spellCheck={false}
@@ -175,6 +197,16 @@ export default function Shell({ reality }: { reality: string }) {
         </button>
         <button
           className={control}
+          onClick={() => {
+            setEditions(false);
+            setAway(null);
+            go("~");
+          }}
+        >
+          Chronicle
+        </button>
+        <button
+          className={control}
           aria-expanded={letters}
           onClick={() => {
             setHistory(null);
@@ -190,7 +222,7 @@ export default function Shell({ reality }: { reality: string }) {
         <button
           className={control}
           aria-expanded={editions}
-          disabled={searching || writing}
+          disabled={searching || writing || chronicle}
           onClick={() => {
             setHistory(null);
             setLetters(false);
@@ -209,6 +241,24 @@ export default function Shell({ reality }: { reality: string }) {
         </p>
       )}
 
+      {away && !chronicle && (
+        <section aria-label="While you were away" className="flex flex-wrap items-start gap-x-6 gap-y-1 border-b border-ink/40 px-4 py-2 font-engraved text-lg">
+          <div className="min-w-0 flex-1">
+            <h2 className="italic">
+              {away.days === 1 ? "A day has" : `${away.days} days have`} passed here since you left.
+            </h2>
+            {away.events.map((event) => (
+              <p key={event.seq} className="leading-snug">
+                {event.statement}
+              </p>
+            ))}
+          </div>
+          <button className="underline underline-offset-4 hover:text-signal-ink" onClick={() => setAway(null)}>
+            Go on
+          </button>
+        </section>
+      )}
+
       <div className="relative min-h-0 flex-1">
         {searching ? (
           <SearchView
@@ -218,6 +268,8 @@ export default function Shell({ reality }: { reality: string }) {
             query={entry.address.slice(1)}
             onHover={setHover}
           />
+        ) : chronicle ? (
+          <Chronicle key={`${tab.id} ${tab.index}`} reality={reality} detail={detail} time={time} onTime={setTime} />
         ) : writing ? (
           <Correspondence
             key={`${tab.id} ${tab.index} ${entry.address}`}
@@ -283,7 +335,7 @@ export default function Shell({ reality }: { reality: string }) {
         <span className="truncate">{hover || detail?.name}</span>
         {detail && (
           <span className="shrink-0">
-            {detail.year}, stability {detail.stability.toFixed(2)}
+            {time?.passed ? `Day ${time.day} of ${time.year}` : (time?.year ?? detail.year)}, stability {detail.stability.toFixed(2)}
           </span>
         )}
       </footer>
