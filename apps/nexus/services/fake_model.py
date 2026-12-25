@@ -15,6 +15,15 @@ class FakeModel:
     def status(self):
         return {"provider": "fake", "state": "ready"}
 
+    def loaded(self):
+        return False
+
+    def unload(self):
+        pass
+
+    def linger(self, long):
+        pass
+
     def ask(self, purpose, system, prompt, shape):
         if shape is Verdict:
             return Verdict(conflicts=[]), "fake"

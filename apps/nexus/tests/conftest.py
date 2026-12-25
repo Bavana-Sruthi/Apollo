@@ -2,10 +2,17 @@ import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
 
+from services import resources
 from services.archive import Archive
 from services.settings import settings
 
 NAME = "elsewhere_test"
+
+
+@pytest.fixture(autouse=True)
+def plenty_of_memory(monkeypatch):
+    """So that tests do not depend on what else this computer is doing."""
+    monkeypatch.setattr(resources, "read_memory", lambda: resources.Memory(16000, 9000, 20000))
 
 
 @pytest.fixture(scope="session")

@@ -44,7 +44,8 @@ class Ollama:
         # About 4 characters per token in prose, nearer 3 in HTML.
         self.max_prompt_chars = (self.context - self.max_output["weaver"]) * 3
         self.layers = {"num_gpu": settings.ollama_gpu_layers}
-        self.keep_alive = settings.ollama_keep_alive
+        self.patience = settings.ollama_keep_alive
+        self.keep_alive = self.patience
         self.silence = settings.ollama_timeout_seconds
         self.url = settings.ollama_base_url.rstrip("/")
         # The read timeout is for silence between pieces, which includes loading the model.
@@ -119,6 +120,23 @@ class Ollama:
         if "exceeds the available context" in message:
             return ModelProblem("model_error", f"The prompt does not fit the model: {message}. Raise OLLAMA_NUM_CTX.")
         return ModelProblem("model_error", f"Ollama error {status}: {message}", retry=status >= 500)
+
+    def loaded(self) -> bool:
+        try:
+            running = self.client.get("/api/ps", timeout=2).json()["models"]
+        except (httpx.HTTPError, ValueError, KeyError):
+            return False
+        return any(model["name"] in self.models.values() for model in running)
+
+    def unload(self) -> None:
+        for model in set(self.models.values()):
+            try:
+                self.client.post("/api/generate", json={"model": model, "keep_alive": 0}, timeout=10)
+            except httpx.HTTPError:
+                pass  # not running, so not loaded
+
+    def linger(self, long: bool) -> None:
+        self.keep_alive = self.patience if long else "45s"
 
     def status(self) -> dict:
         found = {"provider": "ollama", "models": self.models}

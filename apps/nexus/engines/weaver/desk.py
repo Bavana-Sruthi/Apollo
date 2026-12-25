@@ -50,6 +50,7 @@ class Desk:
         self.guesses: list[Guess] = []
         self.guess: Guess | None = None  # being written now
         self.stop_guess = threading.Event()
+        self.held = False  # no writing ahead for now
         self.closed = False
         if ahead:
             threading.Thread(target=self._write_ahead, daemon=True).start()
@@ -59,6 +60,24 @@ class Desk:
             self.closed = True
             self.stop_guess.set()
             self.state.notify_all()
+
+    def hold(self, held: bool) -> None:
+        """Pauses writing ahead, dropping the page being written, or resumes it."""
+        with self.state:
+            if held and not self.held and self.guess:
+                self.stop_guess.set()
+            self.held = held
+            self.state.notify_all()
+
+    def while_idle(self, act: Callable, after: float = 0) -> bool:
+        """Does something no page may be written during, if none has been for `after` seconds."""
+        if self.waiting or time.monotonic() - self.quiet_since < after or not self.pen.acquire(blocking=False):
+            return False
+        try:
+            act()
+            return True
+        finally:
+            self.pen.release()
 
     # Pages somebody is waiting for
 
@@ -151,9 +170,10 @@ class Desk:
             with self.state:
                 while not self.closed:
                     rest = self.quiet_since + self.delay - time.monotonic()
-                    if self.guesses and not self.waiting and rest <= 0:
+                    ready = self.guesses and not self.waiting and not self.held
+                    if ready and rest <= 0:
                         break
-                    self.state.wait(rest if self.guesses and not self.waiting else None)
+                    self.state.wait(rest if ready else None)
                 if self.closed:
                     return
                 self.guess = guess = self.guesses.pop(0)

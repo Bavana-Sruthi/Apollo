@@ -13,6 +13,18 @@ Needs Docker, Node 20.19 or later, [uv](https://docs.astral.sh/uv/) and
 [Ollama](https://ollama.com/download). Everything runs on this computer. After
 the downloads it needs no internet, account or API key.
 
+On Windows, once `ollama pull qwen3:4b` is done:
+
+- **`elsewhere-start.cmd`** starts everything, builds the browser if it has changed,
+  and opens it.
+- **`elsewhere-stop.cmd`** closes it all. Nothing in the archive is lost.
+
+It runs its own Ollama on port 11435, with a cap on the prompts Ollama would
+otherwise keep in memory, and leaves any Ollama you already use alone. Logs are in
+`.run`.
+
+### By hand, for development
+
 ```sh
 cp .env.example .env
 ollama pull qwen3:4b
@@ -46,6 +58,16 @@ Providers live in `services/providers`. Each only turns a request into streamed
 text. Validation, retries and call records are shared, in `services/llm.py`. A paid
 Anthropic provider is included but off; `.env.example` shows how to turn it on.
 Nothing falls back to it, and Ollama's cloud-hosted models are refused.
+
+### Memory
+
+NEXUS checks the computer's memory every few seconds. When it is short, writing
+ahead pauses and the model leaves memory soon after use. When it is very short, the
+model leaves once nobody has asked for anything for 20 seconds. A page you asked for
+is always finished. http://localhost:8000/health shows the current state.
+
+Ollama keeps every prompt it has seen in memory, up to 8 GB. If you use NEXUS with
+an Ollama you started yourself, start that one with `LLAMA_ARG_CACHE_RAM=0`.
 
 ### NEXUS in Docker
 

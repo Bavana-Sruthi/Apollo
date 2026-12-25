@@ -43,6 +43,8 @@ class Writer:
     def status(self):
         return {"state": "ready"}
 
+    loaded, unload, linger = FakeModel.loaded, FakeModel.unload, FakeModel.linger
+
     def ask(self, purpose, system, prompt, shape):
         if shape is Verdict:
             self.checked.append(prompt)

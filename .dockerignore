@@ -7,3 +7,4 @@
 **/.next-e2e
 **/__pycache__
 **/.pytest_cache
+.run

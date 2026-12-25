@@ -12,6 +12,7 @@ from services.address import BadAddress, normalize
 from services.archive import Archive
 from services.fake_model import FakeModel
 from services.llm import Model, ModelProblem, create_model
+from services.resources import Keeper
 from services.settings import Settings, settings as default_settings
 
 STATUS = {"no_credentials": 503, "offline": 503, "model_missing": 503, "out_of_memory": 503, "busy": 503,
@@ -41,8 +42,12 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         app.state.model = chosen
         app.state.desk = Desk(Weaver(archive, chosen, settings.page_format), settings.visit_wait_seconds,
                               settings.prefetch_pages, settings.prefetch_delay_seconds)
+        app.state.keeper = Keeper(app.state.desk, chosen, settings.memory_tight_mb)
+        app.state.keeper.start()
         yield
+        app.state.keeper.close()
         app.state.desk.close()
+        chosen.unload()
         archive.close()
 
     app = FastAPI(title="NEXUS", lifespan=lifespan)
@@ -67,7 +72,8 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     def health():
         archive.spent_today()
         # Saved pages open without a model, so a missing one is reported but is not a failure.
-        return {"status": "ok", "model": app.state.model.status()}
+        return {"status": "ok", "model": app.state.model.status(),
+                "memory": app.state.keeper.status()}
 
     @app.get("/universes")
     def universes():
