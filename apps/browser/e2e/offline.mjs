@@ -1,11 +1,14 @@
-// Uses the whole application with the real local model and no internet.
+// Uses the whole application with the real local model and no internet: pages in the Dream
+// Economy, then a universe found from a wish, which must survive a restart of NEXUS.
 //
 //   1. npx next build     (with NEXT_DIST_DIR=.next-e2e NEXT_PUBLIC_NEXUS_URL=http://localhost:8100)
 //   2. disconnect from the internet
 //   3. npm run offline
 //
 // It works in its own database, and refuses to run while the internet is reachable.
+// OLLAMA_BASE_URL says which Ollama to use. An argument is a path for a screenshot.
 import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
 import net from "node:net";
 import path from "node:path";
 import { chromium } from "@playwright/test";
@@ -42,7 +45,7 @@ const sql = (statement) =>
 sql(`DROP DATABASE IF EXISTS ${DATABASE} WITH (FORCE)`);
 sql(`CREATE DATABASE ${DATABASE}`);
 
-const children = [
+const startNexus = () =>
   spawn(PYTHON, ["-m", "uvicorn", "api.main:app", "--port", "8100"], {
     cwd: NEXUS,
     stdio: "ignore",
@@ -51,22 +54,28 @@ const children = [
       BROWSER_ORIGIN: "http://localhost:3100",
       DATABASE_URL: `postgresql://elsewhere:elsewhere@127.0.0.1:5432/${DATABASE}`,
     },
-  }),
-  spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3100"], {
-    cwd: path.join(ROOT, "apps/browser"),
-    stdio: "ignore",
-    env: { ...process.env, NEXT_DIST_DIR: ".next-e2e" },
-  }),
-];
-
-let browser;
-try {
+  });
+let nexus = startNexus();
+const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3100"], {
+  cwd: path.join(ROOT, "apps/browser"),
+  stdio: "ignore",
+  env: { ...process.env, NEXT_DIST_DIR: ".next-e2e" },
+});
+const ready = async () => {
   for (let tries = 0; ; tries++) {
     const up = await Promise.all(["8100/health", "3100"].map((at) => fetch(`http://localhost:${at}`).then((r) => r.ok, () => false)));
-    if (up.every(Boolean)) break;
+    if (up.every(Boolean)) return;
     if (tries > 60) throw new Error("NEXUS or the browser did not start");
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
+};
+const ask = (at, body) =>
+  fetch(`http://localhost:8100${at}`, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+    .then((answer) => answer.json());
+
+let browser;
+try {
+  await ready();
   browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 850 } });
   page.setDefaultTimeout(120_000);
@@ -99,6 +108,37 @@ try {
   await frame.locator("h1").waitFor();
   if ((await frame.locator("body").innerHTML()) !== first) throw new Error("dreambank.uni changed");
   say("After a reload, dreambank.uni is exactly as it was.");
+
+  // GENESIS, by way of a wish.
+  const dreams = JSON.stringify(await ask("/universes/U-00001/history"));
+  await page.getByRole("button", { name: "Leave" }).click();
+  started = Date.now();
+  await page.getByLabel("Reality ID or name").fill("a country where every shadow has to be registered");
+  await page.getByRole("button", { name: "Open portal" }).click();
+  await page.getByRole("button", { name: "Step through" }).or(page.getByRole("button", { name: "Listen again" })).waitFor({ timeout: 240_000 });
+  if (await page.getByRole("button", { name: "Listen again" }).isVisible()) throw new Error("The signal was lost: " + (await page.getByRole("status").innerText()));
+  const name = await page.locator("h1").innerText();
+  say(`${name} was found in ${(Date.now() - started) / 1000} s`);
+  started = Date.now();
+  await page.getByRole("button", { name: "Step through" }).click();
+  await frame.locator("h1").waitFor();
+  const entry = await page.locator('input[name="address"]').inputValue();
+  say(`${entry} was written and opened in ${(Date.now() - started) / 1000} s`);
+  const there = await frame.locator("body").innerHTML();
+
+  const gone = once(nexus, "exit");
+  nexus.kill();
+  await gone;
+  nexus = startNexus();
+  await ready();
+  await page.reload();
+  await frame.locator("h1").waitFor();
+  if ((await page.locator('input[name="address"]').inputValue()) !== entry || (await frame.locator("body").innerHTML()) !== there)
+    throw new Error(`${entry} changed`);
+  const found = (await ask("/universes")).find((universe) => universe.id !== "U-00001");
+  if (found.name !== name || found.pages !== 1) throw new Error(`${name} is not as it was: ${JSON.stringify(found)}`);
+  if (JSON.stringify(await ask("/universes/U-00001/history")) !== dreams) throw new Error("The Dream Economy was touched");
+  say(`After a restart of NEXUS, ${name} is exactly as it was, and the Dream Economy was not touched.`);
   if (strangers.size) throw new Error(`The browser asked for ${[...strangers]}`);
   if (await online()) throw new Error("The internet came back during the test");
   say("PASSED: still offline, and nothing was requested from anywhere else.");
@@ -107,5 +147,5 @@ try {
   process.exitCode = 1;
 } finally {
   await browser?.close();
-  for (const child of children) child.kill();
+  for (const child of [nexus, next]) child.kill();
 }

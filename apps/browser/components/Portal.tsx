@@ -2,8 +2,18 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
-import { listRealities, type Reality } from "@/lib/nexus";
+import {
+  hear,
+  listRealities,
+  listSignals,
+  NexusError,
+  type Reality,
+  release,
+  seek,
+  type Signal,
+} from "@/lib/nexus";
 import { useSession } from "@/stores/session";
+import Seeking from "./Seeking";
 import StarChart, { positionOf } from "./StarChart";
 
 export default function Portal() {
@@ -14,6 +24,7 @@ export default function Portal() {
   const [wish, setWish] = useState("");
   const [answer, setAnswer] = useState("");
   const [opening, setOpening] = useState<Reality | null>(null);
+  const [signal, setSignal] = useState<Signal | null>(null);
 
   const listen = useCallback(
     () =>
@@ -28,7 +39,46 @@ export default function Portal() {
   );
   useEffect(() => {
     listen();
+    // A search goes on in NEXUS even if this page was closed.
+    listSignals().then(
+      ([underway]) => underway && setSignal((shown) => shown ?? underway),
+      () => {},
+    );
   }, [listen]);
+
+  const following = signal?.state === "seeking" ? signal.id : null;
+  useEffect(() => {
+    if (following === null) return;
+    let current = true;
+    const timer = setInterval(
+      () =>
+        hear(following).then(
+          async (heard) => {
+            if (heard.state === "found") await listen();
+            if (current) setSignal(heard.state === "released" ? null : heard);
+          },
+          () => {}, // NEXUS may be restarting; it will pick the search up again
+        ),
+      900,
+    );
+    return () => {
+      current = false;
+      clearInterval(timer);
+    };
+  }, [following, listen]);
+
+  async function search(what: { wish?: string; universe_id?: string }) {
+    setAnswer("");
+    try {
+      setSignal(await seek(what));
+    } catch (error) {
+      setAnswer(
+        error instanceof NexusError && error.code === "silent"
+          ? error.message
+          : "NEXUS is not answering, so nothing can be heard.",
+      );
+    }
+  }
 
   function open(reality: Reality) {
     if (opening) return;
@@ -46,13 +96,14 @@ export default function Portal() {
         id === asked.toUpperCase() || name.toLowerCase() === asked.toLowerCase(),
     );
     if (found) return open(found);
-    setAnswer(
-      /^u-?\d+$/i.test(asked)
-        ? `Nothing answers at ${asked.toUpperCase()}.`
-        : "Imagined worlds are still sealed. For now, only charted realities open.",
-    );
+    const place = /^u-?(\d{1,5})$/i.exec(asked);
+    search(place ? { universe_id: `U-${place[1].padStart(5, "0")}` } : { wish: asked });
   }
 
+  const found =
+    signal?.state === "found"
+      ? (realities?.find(({ id }) => id === signal.universe_id) ?? null)
+      : null;
   const target = opening && positionOf(opening.id);
 
   return (
@@ -64,8 +115,27 @@ export default function Portal() {
       >
         <header>
           <p className="text-3xl tracking-[0.32em] sm:text-4xl">ELSEWHERE</p>
-          <p className="mt-2 font-dial text-[0.7rem]">Interdimensional browser, v0.1</p>
+          <p className="mt-2 font-dial text-[0.7rem]">Interdimensional browser, v0.2</p>
         </header>
+        {signal ? (
+          <Seeking
+            signal={signal}
+            found={found}
+            onEnter={open}
+            onRelease={() => {
+              release(signal.id).catch(() => {});
+              setSignal(null);
+            }}
+            onAgain={() =>
+              search(signal.wish ? { wish: signal.wish } : { universe_id: signal.universe_id })
+            }
+            onBack={() => {
+              setSignal(null);
+              setWish("");
+            }}
+          />
+        ) : (
+          <>
         <h1 className="max-w-[11ch] text-5xl leading-[1.02] text-balance italic sm:text-7xl">
           Where would you like to exist?
         </h1>
@@ -82,6 +152,7 @@ export default function Portal() {
             }}
             placeholder="Enter a reality ID or imagine a world..."
             autoComplete="off"
+            maxLength={500}
             className="w-full border-0 border-b-2 border-line bg-transparent py-3 text-xl placeholder:text-line/70 focus:border-signal focus:outline-none"
           />
           <p role="status" className="min-h-14 pt-3 text-lg">
@@ -93,13 +164,15 @@ export default function Portal() {
             </button>
             <button
               type="button"
-              disabled
-              className="border border-dashed border-line/60 px-6 py-3 text-xl text-line/80"
+              onClick={() => search({})}
+              className="border border-line/60 px-6 py-3 text-xl hover:border-signal"
             >
-              Surprise me (sealed)
+              Surprise me
             </button>
           </div>
         </form>
+          </>
+        )}
         <p className="font-dial text-[0.7rem] leading-6">
           Known realities: ∞. Charted: {realities?.length ?? "?"}.{" "}
           {lost ? (
@@ -117,7 +190,7 @@ export default function Portal() {
         </p>
       </motion.section>
       <motion.div
-        className="mx-auto aspect-square w-[min(100vw,115vh)] self-center max-lg:-mb-24 lg:-mr-[4vw]"
+        className="mx-auto aspect-square w-[min(100vw,115vh)] self-center max-lg:-mb-24 lg:sticky lg:top-[calc((100dvh-min(58vw,115vh))/2)] lg:-mr-[4vw] lg:self-start"
         style={
           target
             ? { transformOrigin: `${target.x / 10}% ${target.y / 10}%` }
@@ -131,7 +204,8 @@ export default function Portal() {
       >
         <StarChart
           realities={realities ?? []}
-          chosen={opening?.id}
+          chosen={opening?.id ?? found?.id}
+          signal={signal}
           onChoose={open}
         />
       </motion.div>

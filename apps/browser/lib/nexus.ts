@@ -2,6 +2,13 @@ import { create } from "zustand";
 
 const NEXUS = process.env.NEXT_PUBLIC_NEXUS_URL ?? "http://localhost:8000";
 
+export type Identity = {
+  /** ground, ink, accent, second, panel */
+  palettes: [string, string, string, string, string][];
+  /** An SVG path on a 100 x 100 field. */
+  sigil: string;
+};
+
 export type Reality = {
   id: string;
   name: string;
@@ -11,9 +18,28 @@ export type Reality = {
   entry_address: string;
   pages: number;
   last_visited: string | null;
+  /** Realities written by hand have none. */
+  identity: Identity | null;
 };
 
-export type RealityDetail = Omit<Reality, "pages" | "last_visited"> & {
+/** A reality being looked for. */
+export type Signal = {
+  id: number;
+  universe_id: string;
+  state: "seeking" | "found" | "lost" | "released";
+  problem: string | null;
+  wish: string;
+  stage: string;
+  stages: string[];
+  done: string[];
+  /** What has come through so far. */
+  readings: string[];
+};
+
+export type RealityDetail = Omit<
+  Reality,
+  "pages" | "last_visited"
+> & {
   sites: { host: string; name: string; description: string }[];
 };
 
@@ -75,6 +101,16 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export const listRealities = () => call<Reality[]>("/universes");
+
+export const seek = (search: { wish?: string; universe_id?: string }) =>
+  call<Signal>("/signals", search);
+
+export const listSignals = () => call<Signal[]>("/signals");
+
+export const hear = (id: number) => call<Signal>(`/signals/${id}`);
+
+export const release = (id: number) =>
+  call<Signal>(`/signals/${id}/release`, {});
 
 export const getReality = (id: string) =>
   call<RealityDetail>(`/universes/${id}`);

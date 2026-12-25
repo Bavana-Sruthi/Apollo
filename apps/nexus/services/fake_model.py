@@ -4,8 +4,58 @@ import re
 import secrets
 
 from models.drafts import Claim, PageDraft, Verdict
+from models.worlds import Breaches, Ground, Inspection, Order, Past, Wires
 
 HOSTS = ["dreambank.uni", "sleepedia.uni", "nightmarket.uni", "dreamwatch.uni"]
+
+
+WORLD = {
+    Ground: {
+        "name": "Placeholder Reach", "tagline": "Lamps burn longer when nobody watches.",
+        "premise": "Light here is shy. People have arranged their towns so that nobody looks at a lamp.",
+        "nature": ["A lamp burns longer when nobody looks at it.", "Shadows arrive a little before whoever casts them."],
+        "society": ["Streets are walked with lowered eyes after dusk.", "Mirrors are taxed by the inch.",
+                    "Nobody may ask a stranger how old their lamp is."]},
+    Order: {
+        "capital": "Lampwater", "government": "Three retired judges rule by turns.", "ruler": "Hester Vane", "office": "Judge of the Week",
+        "money": "wicks", "economy": "The place lives on oil and discretion.",
+        "institutions": [{"name": "Office of Dimming", "role": "Puts out lamps nobody claims."},
+                         {"name": "Mirror Exchequer", "role": "Measures and taxes mirrors."},
+                         {"name": "Night School", "role": "Teaches people to walk without looking."}],
+        "peoples": [{"name": "Hill Lamplighters", "role": "Sleep by day."}, {"name": "Quay Folk", "role": "Own no mirrors."}],
+        "technology": ["Oil is raised by clockwork pumps.", "Letters travel by covered lantern."],
+        "customs": ["Guests bring a wick and never mention it.", "Knocking twice is an insult."],
+        "prices": [{"thing": "loaf of bread", "amount": 2}, {"thing": "pint of oil", "amount": 9}, {"thing": "small mirror", "amount": 60}]},
+    Past: {
+        "events": [{"year": 1201, "event": "The first shy lamp was recorded by a night watchman."},
+                   {"year": 1260, "event": "Judges replaced the last monarch, who had stared too much."},
+                   {"year": 1288, "event": "Mirrors began to be taxed after the glare riots."},
+                   {"year": 1299, "event": "A school for walking opened in Lampwater."},
+                   {"year": 1300, "event": "Oil ran short and the harbour was closed for a winter."}],
+        "people": [{"name": "Hester Vane", "role": "Judge of the Week, bad at resting", "died": 0},
+                   {"name": "Tobias Crake", "role": "Watchman who saw the first shy lamp", "died": 1260},
+                   {"name": "Orla Finch", "role": "Mirror assessor who avoids their own", "died": 0},
+                   {"name": "Mungo Weir", "role": "Oil merchant with a cough", "died": 0}]},
+    Wires: {
+        "voice": "Careful and indirect. Nobody writes that they saw something.",
+        "sites": [{"name": name, "host": host, "kind": kind, "description": f"{name}, open at night.", "look": "Dim and tidy."}
+                  for name, host, kind in (("Office of Dimming", "dimming", "office"), ("The Covered Lantern", "lantern", "news"),
+                                           ("Wick & Daughter", "wicks", "shop"), ("Lowered Eyes", "eyes", "forum"),
+                                           ("Orla's Notes", "orla", "personal"))]},
+    Inspection: {"checks": []},
+    Breaches: {"checks": []},
+}
+
+
+def in_time(shape, prompt: str) -> dict:
+    """The answer, with its history (which ends in 1300) moved to end in the year of the world asked about."""
+    answer = WORLD[shape]
+    now = re.search(r"The year now is (\d+)", prompt)
+    if shape is not Past or not now:
+        return answer
+    later = int(now[1]) - 1300
+    return {"events": [{**event, "year": event["year"] + later} for event in answer["events"]],
+            "people": [{**person, "died": person["died"] and person["died"] + later} for person in answer["people"]]}
 
 
 class FakeModel:
@@ -15,9 +65,20 @@ class FakeModel:
     def status(self):
         return {"provider": "fake", "state": "ready"}
 
+    def loaded(self):
+        return False
+
+    def unload(self):
+        pass
+
+    def linger(self, long):
+        pass
+
     def ask(self, purpose, system, prompt, shape):
         if shape is Verdict:
             return Verdict(conflicts=[]), "fake"
+        if shape in WORLD:
+            return shape.model_validate(in_time(shape, prompt)), "fake"
         address = re.search(r"<address>(.*?)</address>", prompt).group(1)
         links = "".join(f'<li><a href="https://{h}">{h}</a></li>' for h in HOSTS if h != address)
         return PageDraft(

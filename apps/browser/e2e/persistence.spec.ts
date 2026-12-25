@@ -66,9 +66,25 @@ test("three linked sites survive closing everything", async ({}, info) => {
   let page = browser.pages()[0];
   await page.goto(APP);
 
+  // Imagine a world, watch it come through, step in, and come back out.
   await page.getByLabel("Reality ID or name").fill("dreams, but wetter");
   await page.getByRole("button", { name: "Open portal" }).click();
-  await expect(page.getByText("still sealed. For now")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Placeholder Reach" })).toBeVisible();
+  await expect(page.getByText("They pay in wicks.")).toBeVisible();
+  await page.getByRole("button", { name: "Step through" }).click();
+  await expect(addressBar(page)).toHaveValue(/^dimming\.[a-z]{3,5}$/);
+  const elsewhere = await addressBar(page).inputValue();
+  const elsewhereMark = await markOf(page, elsewhere);
+  await page.getByRole("button", { name: "Leave" }).click();
+
+  // Nothing is at U-00000. But somewhere always is.
+  await page.getByLabel("Reality ID or name").fill("u-0");
+  await page.getByRole("button", { name: "Open portal" }).click();
+  await expect(page.getByText("Nothing answers at U-00000.")).toBeVisible();
+  await page.getByRole("button", { name: "Surprise me" }).click();
+  await expect(page.getByRole("button", { name: "Step through" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to the chart" }).click();
+  await expect(page.getByText("Charted: 3.")).toBeVisible();
 
   await page.getByLabel("Reality ID or name").fill("u-00001");
   await page.getByRole("button", { name: "Open portal" }).click();
@@ -114,6 +130,18 @@ test("three linked sites survive closing everything", async ({}, info) => {
   await expect(page.getByText("Edition 2, showing now")).toBeVisible();
   await page.getByRole("button", { name: /Edition 1/ }).click();
   await expect(inside(page).locator("#mark")).toHaveText(marks["dreambank.uni"]);
+
+  // The other reality is still there too, with its own tabs and history.
+  await page.getByRole("button", { name: /Go to another reality/ }).click();
+  await page.getByRole("complementary", { name: "Realities" }).getByRole("button").nth(1).click();
+  if ((await addressBar(page).inputValue()) !== elsewhere) {
+    await page.getByRole("button", { name: /Go to another reality/ }).click();
+    await page.getByRole("complementary", { name: "Realities" }).getByRole("button").nth(2).click();
+  }
+  expect(await markOf(page, elsewhere)).toBe(elsewhereMark);
+  await page.getByRole("button", { name: /Go to another reality/ }).click();
+  await page.getByRole("button", { name: /The Dream Economy/ }).click();
+  await expect(addressBar(page)).toHaveValue("dreambank.uni");
 
   await page.getByRole("button", { name: "History" }).click();
   await expect(page.getByRole("complementary").getByRole("listitem").first()).toContainText("dreambank.uni");

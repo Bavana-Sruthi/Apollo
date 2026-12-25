@@ -4,14 +4,16 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from engines.genesis.engine import Genesis, Silent
 from engines.weaver.desk import Desk
 from engines.weaver.engine import Weaver
 from services.address import BadAddress, normalize
 from services.archive import Archive
 from services.fake_model import FakeModel
 from services.llm import Model, ModelProblem, create_model
+from services.resources import Keeper
 from services.settings import Settings, settings as default_settings
 
 STATUS = {"no_credentials": 503, "offline": 503, "model_missing": 503, "out_of_memory": 503, "busy": 503,
@@ -31,6 +33,13 @@ class Edition(BaseModel):
     edition: int  # to replace, or to show
 
 
+class Search(BaseModel):
+    """Both may be empty: then anywhere will do."""
+
+    wish: str = Field("", max_length=500)
+    universe_id: str | None = Field(None, pattern=r"^U-[0-9]{5}$")
+
+
 def create_app(settings: Settings = default_settings, model: Model | None = None) -> FastAPI:
     archive = Archive(settings.database_url)
 
@@ -41,8 +50,15 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         app.state.model = chosen
         app.state.desk = Desk(Weaver(archive, chosen, settings.page_format), settings.visit_wait_seconds,
                               settings.prefetch_pages, settings.prefetch_delay_seconds)
+        app.state.genesis = Genesis(archive, chosen, app.state.desk.turn)
+        app.state.genesis.resume()
+        app.state.keeper = Keeper(app.state.desk, chosen, settings.memory_tight_mb)
+        app.state.keeper.start()
         yield
+        app.state.genesis.close()
+        app.state.keeper.close()
         app.state.desk.close()
+        chosen.unload()
         archive.close()
 
     app = FastAPI(title="NEXUS", lifespan=lifespan)
@@ -67,17 +83,46 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
     def health():
         archive.spent_today()
         # Saved pages open without a model, so a missing one is reported but is not a failure.
-        return {"status": "ok", "model": app.state.model.status()}
+        return {"status": "ok", "model": app.state.model.status(),
+                "memory": app.state.keeper.status()}
 
     @app.get("/universes")
     def universes():
         return archive.universes()
 
+    # Signals: universes being looked for. They take about a minute, so ask how one is doing.
+
+    def heard(signal_id: int) -> dict:
+        signal = archive.signal(signal_id)
+        if not signal:
+            raise HTTPException(404, "No such signal")
+        return app.state.genesis.view(signal)
+
+    @app.post("/signals", status_code=202)
+    def seek(search: Search):
+        try:
+            return app.state.genesis.view(app.state.genesis.seek(search.wish, search.universe_id))
+        except Silent:
+            return JSONResponse({"code": "silent", "message": f"Nothing answers at {search.universe_id}."}, 404)
+
+    @app.get("/signals")
+    def signals():
+        return [app.state.genesis.view(signal) for signal in archive.signals_seeking()]
+
+    @app.get("/signals/{signal_id}")
+    def signal(signal_id: int):
+        return heard(signal_id)
+
+    @app.post("/signals/{signal_id}/release")
+    def release(signal_id: int):
+        app.state.genesis.release(signal_id)
+        return heard(signal_id)
+
     @app.get("/universes/{universe_id}")
     def universe(universe_id: str):
         found = known(universe_id)
         fields = ("id", "name", "tagline", "year", "stability", "entry_address")
-        return {**{key: found[key] for key in fields}, "sites": archive.sites(found["id"])}
+        return {**{key: found[key] for key in fields}, "identity": found["genesis"].get("identity"), "sites": archive.sites(found["id"])}
 
     @app.get("/universes/{universe_id}/history")
     def history(universe_id: str):

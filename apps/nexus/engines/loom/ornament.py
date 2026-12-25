@@ -59,6 +59,11 @@ def stamp(dice: Random, words: str, size: int = 118) -> str:
                       f'No. {dice.randrange(1000, 99999)}</text>', "stamp")
 
 
+def sigil(path: str, size: int = 64) -> str:
+    return _svg(size, f'<path d="{path}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" '
+                      f'stroke-linejoin="round"/>')
+
+
 def emblem(dice: Random, size: int = 64) -> str:
     return dice.choice((moon, bottle, eye, rosette, burst))(dice, size)
 

@@ -4,14 +4,29 @@ A browser for internets that do not exist. Each universe has its own laws,
 history and websites. A page is written the first time someone opens its address,
 then saved, so it is the same every time after that.
 
-Built so far (Milestone 01.5): the portal, the browser shell, one handcrafted
-universe (U-00001, The Dream Economy), and the WEAVER, LOOM, CANON and ARCHIVE engines.
+Built so far (Milestone 02): the portal, the browser shell, one handcrafted universe
+(U-00001, The Dream Economy), and the GENESIS, WEAVER, LOOM, CANON and ARCHIVE engines.
+
+At the portal you can name a charted reality, tune to an ID nobody has charted
+(`U-20417`), describe a world, or press *Surprise me*.
 
 ## Run it
 
 Needs Docker, Node 20.19 or later, [uv](https://docs.astral.sh/uv/) and
 [Ollama](https://ollama.com/download). Everything runs on this computer. After
 the downloads it needs no internet, account or API key.
+
+On Windows, once `ollama pull qwen3:4b` is done:
+
+- **`elsewhere-start.cmd`** starts everything, builds the browser if it has changed,
+  and opens it.
+- **`elsewhere-stop.cmd`** closes it all. Nothing in the archive is lost.
+
+It runs its own Ollama on port 11435, with a cap on the prompts Ollama would
+otherwise keep in memory, and leaves any Ollama you already use alone. Logs are in
+`.run`.
+
+### By hand, for development
 
 ```sh
 cp .env.example .env
@@ -46,6 +61,16 @@ Providers live in `services/providers`. Each only turns a request into streamed
 text. Validation, retries and call records are shared, in `services/llm.py`. A paid
 Anthropic provider is included but off; `.env.example` shows how to turn it on.
 Nothing falls back to it, and Ollama's cloud-hosted models are refused.
+
+### Memory
+
+NEXUS checks the computer's memory every few seconds. When it is short, writing
+ahead pauses and the model leaves memory soon after use. When it is very short, the
+model leaves once nobody has asked for anything for 20 seconds. A page you asked for
+is always finished. http://localhost:8000/health shows the current state.
+
+Ollama keeps every prompt it has seen in memory, up to 8 GB. If you use NEXUS with
+an Ollama you started yourself, start that one with `LLAMA_ARG_CACHE_RAM=0`.
 
 ### NEXUS in Docker
 
@@ -82,7 +107,33 @@ ever added, so nothing other pages rely on changes, and old editions are kept.
 The browser shows pages in a sandboxed iframe with no script permission and a
 content security policy that blocks all loading.
 
+## How a universe is found
+
+1. The ID, and the wish if there is one, give a **seed**. The seed fixes the
+   coordinates (`engines/genesis/coordinates.py`): the year, the strange thing about
+   the place, its government, machines, landscape and temper, the sounds of its names
+   and the ending of its addresses. It also fixes how the place looks
+   (`identity.py`): five palettes, habits of design and a sigil. No model is involved,
+   so worlds differ even though a small model tends to repeat itself.
+2. The model surveys the place in four short stages: laws, order, memory, wires. Each
+   answer is checked and repaired, or asked for again with the reason. Each stage is
+   saved, so looking goes on after a restart, and a page somebody wants can be
+   written between two stages.
+3. The founding facts are derived from the answers, so they agree with each other. An
+   inspection puts history, customs and technology to the model again, against the
+   laws, in two opposite ways, and a third time where the answers differ. What two of
+   them reject is left out. If too little is left, there is no universe.
+4. Only then does the universe exist, in one transaction, with its canon and five
+   sites. No pages are written until somebody opens them.
+
+Tuning to the same free ID again gives the same coordinates, but the model may
+describe them differently. A universe stays as it is once it is found.
+
 ## Universes
+
+Each universe has its own sites, pages, editions, facts, visits and events. They share
+a database, where every row belongs to one universe and foreign keys refuse any link
+between two.
 
 Authored universes live in `universes/handcrafted/*.yaml` and are loaded once, when
 NEXUS first sees their ID. Later edits to the file do not change a universe that

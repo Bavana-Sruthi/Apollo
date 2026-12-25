@@ -41,6 +41,61 @@ button:not(:disabled) {
   animation: sweep 5s ease-in-out infinite alternate;
 }
 
+/* Finding a reality: the instrument hunts, and settles as the signal locks. */
+.hunting {
+  animation: hunt 7s ease-in-out infinite alternate;
+}
+
+.turning {
+  animation: turn 24s linear infinite;
+}
+
+.faint {
+  animation: flicker 2.3s ease-in-out infinite alternate;
+}
+
+.reading {
+  animation: arrive 1.4s ease-out both;
+}
+
+@keyframes hunt {
+  0% {
+    transform: translate(-42px, 28px);
+  }
+  30% {
+    transform: translate(31px, -12px);
+  }
+  55% {
+    transform: translate(-9px, -34px);
+  }
+  80% {
+    transform: translate(17px, 21px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes flicker {
+  from {
+    opacity: 0.35;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    letter-spacing: 0.35em;
+    filter: blur(5px);
+  }
+}
+
 @keyframes appear {
   from {
     opacity: 0;
@@ -69,5 +124,11 @@ button:not(:disabled) {
   .needle {
     animation: none;
     left: 50%;
+  }
+  .hunting,
+  .turning,
+  .faint,
+  .reading {
+    animation: none;
   }
 }

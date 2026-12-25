@@ -54,6 +54,12 @@ class Model(Protocol):
     def status(self) -> dict:
         """Whether it can answer right now: {"state": "ready" | <problem code>, ...}"""
 
+    def loaded(self) -> bool: ...
+
+    def unload(self) -> None: ...
+
+    def linger(self, long: bool) -> None: ...
+
 
 @dataclass
 class Request:
@@ -97,11 +103,28 @@ class LanguageModel:
     def status(self) -> dict:
         return self.provider.status()
 
+    # Only a model that runs on this computer has anything to load or unload.
+
+    def loaded(self) -> bool:
+        return self.provider.loaded() if hasattr(self.provider, "loaded") else False
+
+    def unload(self) -> None:
+        if hasattr(self.provider, "unload"):
+            self.provider.unload()
+
+    def linger(self, long: bool) -> None:
+        """Whether to stay in memory for a while after answering, or make room soon."""
+        if hasattr(self.provider, "linger"):
+            self.provider.linger(long)
+
     def ask(self, purpose: str, system: str, prompt: str, shape: type[T]) -> tuple[T, str]:
         correction = ""
         for attempt in range(1, self.attempts + 1):
             try:
                 return self._once(Request(purpose, system, prompt + correction, shape))
+            except MemoryError as error:
+                self.unload()
+                raise ModelProblem("out_of_memory", "This computer ran out of memory.") from error
             except ModelProblem as problem:
                 log.warning("%s attempt %d/%d: %s", purpose, attempt, self.attempts, problem)
                 if not problem.retry or attempt == self.attempts:

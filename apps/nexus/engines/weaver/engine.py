@@ -120,7 +120,7 @@ class Weaver:
         rejected: list[dict] = []
         for attempt in range(2):  # one retry if the draft contradicts canon
             if by_words:
-                look = self._look(around["site"], address)
+                look = self._look(universe, around["site"])
                 prompt = prompts.words_request(universe, address, around, facts, source, rejected,
                                                look and look["layout"], mine)
             else:
@@ -153,15 +153,17 @@ class Weaver:
     # Pages written as words
 
     @staticmethod
-    def _look(site: dict | None, address: str) -> dict | None:
+    def _look(universe: dict, site: dict | None) -> dict | None:
         """How the site looks, or None if that depends on what the model decides the site is."""
         if not site:
             return None
-        return site["theme"] or themes.choose(site["host"], site["name"], site["description"], site["style_notes"])
+        return site["theme"] or themes.choose(
+            site["host"], site["name"], site["description"], site["style_notes"],
+            site["style_notes"].partition(".")[0], universe["genesis"].get("identity"))
 
     def _mend(self, universe: dict, facts: list[dict], draft: PageContent) -> Ruling:
         """Cuts whatever contradicts canon out of the draft, instead of paying for another one."""
-        habits = [(re.compile(rule["write"]), rule["as"]) for rule in checks(universe["id"]).get("spelling", [])]
+        habits = [(re.compile(rule["write"]), rule["as"]) for rule in checks(universe).get("spelling", [])]
 
         def spell(text: str) -> str:
             for wrong, right in habits:
@@ -203,7 +205,8 @@ class Weaver:
         names = {other["name"]: other["host"] for other in around["others"]}
         name = site["name"] if site else draft.site_name
         description = site["description"] if site else draft.site_description
-        look = self._look(site, address) or themes.choose(host, name, description, kind=draft.site_kind)
+        look = self._look(universe, site) or themes.choose(
+            host, name, description, kind=draft.site_kind, world=universe["genesis"].get("identity"))
         if not look["nav"]:
             look = {**look, "nav": self._own_pages(address, draft)}
         html, css = weave(address, name, universe["year"], look, draft, names)

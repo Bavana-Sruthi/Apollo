@@ -32,7 +32,7 @@ class Claude:
     max_prompt_chars = None
 
     def __init__(self, settings: Settings):
-        self.models = {"weaver": settings.weaver_model, "canon": settings.canon_model}
+        self.models = {"weaver": settings.weaver_model, "genesis": settings.weaver_model, "canon": settings.canon_model}
         for name in self.models.values():
             if not name.startswith("claude-"):
                 raise RuntimeError(f"MODEL_PROVIDER=anthropic cannot run {name}. Set WEAVER_MODEL and CANON_MODEL.")
@@ -43,7 +43,7 @@ class Claude:
         return {"provider": "anthropic", "models": self.models, "state": "ready"}
 
     def stream(self, request: Request) -> Iterator[str | Reply]:
-        writing = request.purpose == "weaver"
+        writing = request.purpose != "canon"
         # A Sonnet request that is declined is retried server-side on the default
         # fallback model. Haiku has no server-side fallback.
         fallback = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"} if writing else {}

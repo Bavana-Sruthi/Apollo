@@ -9,6 +9,7 @@ import {
 } from "@/lib/nexus";
 import { useSession } from "@/stores/session";
 import PageView from "./PageView";
+import Realities, { Sigil } from "./Realities";
 
 const control =
   "grid h-9 min-w-9 place-items-center border border-ink/50 px-2 hover:bg-ink hover:text-enamel disabled:pointer-events-none disabled:opacity-40";
@@ -22,13 +23,14 @@ const Arrow = ({ flip = false }) => (
 
 export default function Shell({ reality }: { reality: string }) {
   const session = useSession((state) => state.sessions[reality]);
-  const { go, step, openTab, closeTab, selectTab, leave } =
+  const { go, step, openTab, closeTab, selectTab, leave, enter } =
     useSession.getState();
   const [detail, setDetail] = useState<RealityDetail | null>(null);
   const [history, setHistory] = useState<HistoryEntry[] | null>(null);
   const [hover, setHover] = useState("");
   const [note, setNote] = useState("");
   const [editions, setEditions] = useState(false);
+  const [switching, setSwitching] = useState(false);
 
   useEffect(() => {
     getReality(reality).then(setDetail, () => {});
@@ -66,6 +68,13 @@ export default function Shell({ reality }: { reality: string }) {
 
   return (
     <div className="flex h-dvh flex-col bg-enamel font-dial text-xs text-ink">
+      {detail?.identity && (
+        <div className="flex h-1.5 shrink-0" aria-hidden>
+          {detail.identity.palettes.map(([, , accent], i) => (
+            <span key={i} className="flex-1" style={{ background: accent }} />
+          ))}
+        </div>
+      )}
       <div className="flex items-end gap-1 overflow-x-auto bg-enamel-dark px-2 pt-2">
         {session.tabs.map((each) => {
           const at = each.entries[each.index];
@@ -118,7 +127,16 @@ export default function Shell({ reality }: { reality: string }) {
           onSubmit={navigate}
           className="order-last flex h-9 min-w-0 basis-full items-center border border-ink/50 bg-white/60 focus-within:border-signal-ink sm:order-none sm:flex-1 sm:basis-0"
         >
-          <span className="border-r border-ink/30 px-3 whitespace-nowrap">{reality}</span>
+          <button
+            type="button"
+            aria-label={`${reality}. Go to another reality`}
+            aria-expanded={switching}
+            onClick={() => setSwitching(!switching)}
+            className="flex h-full items-center gap-2 border-r border-ink/30 px-3 whitespace-nowrap hover:bg-ink hover:text-enamel"
+          >
+            {detail && <Sigil reality={detail} size={18} />}
+            {reality}
+          </button>
           <input
             key={`${tab.id} ${tab.index} ${entry.address}`}
             name="address"
@@ -171,6 +189,12 @@ export default function Shell({ reality }: { reality: string }) {
           editionsOpen={editions}
           closeEditions={() => setEditions(false)}
         />
+        {switching && (
+          <Realities
+            current={reality}
+            onChoose={(next) => enter(next.id, next.entry_address)}
+          />
+        )}
         {history && (
           <aside
             aria-label="History"
