@@ -218,7 +218,7 @@ def _habits(look: dict) -> bool:
 
 
 def safe_theme(theme) -> bool:
-    from engines.loom.theme import LAYOUTS, PALETTES, TYPE
+    from engines.loom.theme import CUTS, LAYOUTS, PALETTES, TYPE
 
     if theme is None:
         return True
@@ -227,7 +227,7 @@ def safe_theme(theme) -> bool:
                 and all(len(entry) == 2 and all(_words(part, 400) for part in entry) for entry in theme["nav"])
                 and ("colours" not in theme or len(theme["colours"]) == 5 and all(COLOUR.fullmatch(colour) for colour in theme["colours"]))
                 and ("sigil" not in theme or bool(SIGIL.fullmatch(theme["sigil"])))
-                and ("habits" not in theme or _habits(theme["habits"])))
+                and theme.get("cut", "plain") in CUTS and ("habits" not in theme or _habits(theme["habits"])))
     except (KeyError, TypeError):
         return False
 

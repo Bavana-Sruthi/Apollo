@@ -673,7 +673,7 @@ class Archive:
     def acquaintance(self, universe_id: str, person_id: int) -> list[dict]:
         with self.pool.connection() as db:
             return db.execute(
-                """SELECT f.id, f.subject, f.statement, a.how FROM acquaintance a JOIN facts f ON f.id = a.fact_id
+                """SELECT f.id, f.subject, f.attribute, f.value, f.statement, a.how FROM acquaintance a JOIN facts f ON f.id = a.fact_id
                    WHERE a.universe_id = %s AND a.inhabitant_id = %s AND f.until IS NULL ORDER BY f.id""", (universe_id, person_id)).fetchall()
 
     def own_pages(self, universe_id: str, host: str, about: str, limit: int = 2) -> list[dict]:

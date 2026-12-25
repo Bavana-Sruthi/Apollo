@@ -101,8 +101,9 @@ class Anomaly:
             return False
 
         # If the third one will not carry it, the two that touch may.
+        shapes = mystery.SHAPES if number > 1 else mystery.SHAPES[:1]  # the first anybody meets is of the plainest kind
         for some in ([worlds, worlds[:2]] if len(worlds) > 2 else [worlds]):
-            if made := mystery.compose(multiverse, number, [faces[world] for world in some], taken, self._fits(faces)):
+            if made := mystery.compose(multiverse, number, [faces[world] for world in some], taken, self._fits(faces), shapes):
                 joining.add_mystery(made, wish_of(multiverse, made), avoided)
                 for a, b, kind, detail in crossings(made):
                     joining.connect(a, b, kind, f"mystery {number}", detail, number)
@@ -282,7 +283,7 @@ class Anomaly:
         if answer.strip().upper() != stage["answer"].upper():
             return "fades"
         self.between.conclude(number, drawn)
-        kinds = {"whose": ["double"], "order": ["artifact"]}.get(stage["kind"])
+        kinds = {"whose": ["double"], "testimony": ["double"], "order": ["artifact"], "table": ["artifact"]}.get(stage["kind"])
         if kinds:
             self.between.reveal([(a, b) for a, b, *_ in crossings(made)], kinds, number)
         return "holds"
@@ -335,7 +336,7 @@ def objection(told: Dressing, made: dict) -> str:
     names = [word for stage in made["stages"] for option in stage.get("options", []) for word in re.findall(r"\w{4,}", option)]
     if any(re.search(rf"\b{re.escape(name)}\b", text) for name in names if name[0].isupper()):
         return "it names somebody"
-    if any(len(stems(trait) & stems(text)) >= 2 for trait in sum(made["stages"][0]["traits"], [])):
+    if any(len(stems(trait) & stems(text)) >= 2 for trait in sum(made["stages"][0].get("traits", []), [])):
         return "it could be about somebody"
     return "" if told.title.strip() and len(told.title.split()) <= 8 and re.search(r"[.!]\s*$", told.account) else "it is not finished"
 
@@ -391,7 +392,7 @@ def crossings(made: dict) -> list[tuple[str, str, str, dict]]:
     first, second = whose["at"]
     a, b = edge(first, second)
     out = [(a, b, "double", {"in_a": whose["known"] if a == first else whose["answer"], "in_b": whose["answer"] if a == first else whose["known"],
-                             "mark": whose["traits"][1][whose["mark"]]})]
+                             **({"mark": whose["traits"][1][whose["mark"]]} if "traits" in whose else {})})]
     been = order["at"]
     return out + [(*edge(x, y), "artifact", {"thing": made["artifact"]}) for x, y in zip(been, been[1:])]
 
@@ -436,8 +437,15 @@ def question(made: dict, stage: int) -> str:
     if stage == 0:
         whose = made["stages"][0]
         count = puzzles.COUNTS[len(whose["options"])]
+        if whose["kind"] == "testimony":
+            return (f"{whose['known']} of {whose['at'][0]} is somebody in {whose['at'][1]} as well. There are {count} it could be, and all of them know who. "
+                    "One of them, and only one, says nothing that is true.")
         return (f"{whose['known']} of {whose['at'][0]} is somebody in {whose['at'][1]} as well. There are {count} it could be. Each of them has one of these habits "
                 f"and one of these marks, and no two have the same.")
+    if stage == 1 and made["stages"][1]["kind"] == "table":
+        seated = made["stages"][1]
+        return (f"{puzzles.COUNTS[len(seated['options'])].capitalize()} sit evenly around a table, all facing the middle. {seated['options'][seated['gave']]} had {made['artifact']}, and it went "
+                "straight across. Who has it now?")
     if stage == 1:
         return (f"{puzzles.COUNTS[len(made['stages'][1]['options'])].capitalize()} have had {made['artifact']}, one after another, and each of them once. "
                 "Who had it last?")

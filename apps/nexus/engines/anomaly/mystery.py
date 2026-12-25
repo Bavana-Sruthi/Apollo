@@ -25,6 +25,10 @@ HABITS = ["writes in green", "is always early", "drinks tea cold", "keeps their 
 MARKS = ["hums a tune nobody taught them", "wakes at the same minute every night", "signs with a crooked line under the name", "casts a shadow that is a little late",
          "answers to a name they were never given", "knows a street that is not there", "remembers a sister they never had", "dreams in somebody else's handwriting",
          "leaves two sets of footprints", "has a scar from nothing they can recall", "greets people they have not met"]
+# How a mystery is put together: who somebody is, who has the object now, and where it leads. The first of each is how they
+# all were at first, and is what `compose` makes if it is not told otherwise.
+WHO, HOLDS, LEADS = ("whose", "testimony"), ("order", "table"), ("figures", "tried")
+SHAPES = tuple((who, holds, leads) for who in WHO for holds in HOLDS for leads in LEADS)
 CHANNELS = ("page", "page", "letter", "search", "signal")
 HIDDEN = 5  # figures
 
@@ -35,18 +39,22 @@ def eligible(face: dict) -> bool:
 
 
 def compose(multiverse: int, number: int, worlds: list[dict], taken: Callable[[str], bool],
-            fits: Callable[[str, str], bool] = lambda *_: True) -> dict | None:
+            fits: Callable[[str, str], bool] = lambda *_: True, shapes: tuple = SHAPES[:1]) -> dict | None:
     """A mystery between two or three universes that touch, or None if these will not carry one. `worlds` are
     faces: what is known of a universe from outside. `taken` says whether a coordinate is spoken for,
-    `fits` whether something can be said of somebody in a universe without contradicting its canon."""
+    `fits` whether something can be said of somebody in a universe without contradicting its canon. `shapes` are
+    the ways it may be put together, of which chance takes one."""
+    dice = Dice(multiverse)
     for attempt in range(6):
-        made = _compose(Dice(multiverse), f"mystery/{number}/{attempt}", number, worlds, taken, fits)
+        path = f"mystery/{number}/{attempt}"
+        shape = shapes[0] if len(shapes) == 1 else dice.pick(list(shapes), path, "shape")
+        made = _compose(dice, path, number, worlds, taken, fits, shape)
         if made and not flaws(made, {world["id"]: world for world in worlds}):
             return made
     return None
 
 
-def _compose(dice: Dice, path: str, number: int, worlds: list[dict], taken, fits) -> dict | None:
+def _compose(dice: Dice, path: str, number: int, worlds: list[dict], taken, fits, shape: tuple[str, str, str]) -> dict | None:
     if len(worlds) < 2 or not all(map(eligible, worlds)):
         return None
     first, second = worlds[0], worlds[1]
@@ -72,32 +80,53 @@ def _compose(dice: Dice, path: str, number: int, worlds: list[dict], taken, fits
     mark = dice.roll(count, path, "mark")
     whose = puzzles.settle(dice, f"{path}/whose", lambda: puzzles.everybody(count), case, "whose", lambda one: one[1].index(mark), 2, 4,
                            avoid=lambda one: one == ["has", case[1].index(mark), 1, mark])
+    if shape[0] == "testimony":  # one of them lies, and which of them is it
+        case = dice.roll(count, path, "liar"), dice.roll(count, path, "double")
+        mark = case[1]
+        whose = puzzles.settle(dice, f"{path}/testimony", lambda: puzzles.testimonies(count), case, "testimony", lambda one: one[1], 3, 5,
+                               avoid=lambda one: max(one[1:]) >= count or not fits(second["id"], puzzles.say(one, {"people": people})))
     # Where has it been
     holders = [{"name": the(name), "universe": world["id"]} for world in worlds for name in puzzles.shuffled(dice, world["institutions"], path, "who", world["id"])[:2]]
     holders = puzzles.shuffled(dice, holders, path, "holders")[:4]
     row = tuple(puzzles.shuffled(dice, range(len(holders)), path, "row"))
     last = len(holders) - 1
-    order = puzzles.settle(dice, f"{path}/order", lambda: puzzles.orders(len(holders)), row, "order", lambda one: one.index(last), 2, 4)
+    if shape[1] == "order":
+        order, holder = puzzles.settle(dice, f"{path}/order", lambda: puzzles.orders(len(holders)), row, "order", lambda one: one.index(last), 2, 4), row.index(last)
+        gave = None
+    else:  # they sit at a round table, and it has gone straight across
+        if len(holders) != 4:
+            return None
+        seats, gave = tuple((seat - row[0]) % 4 for seat in row), dice.roll(4, path, "gave")
+        holder = puzzles.across(seats, gave)
+        order = puzzles.settle(dice, f"{path}/table", lambda: puzzles.tables(4), seats, "table", lambda one: puzzles.across(one, gave), 2, 4,
+                               avoid=lambda one: one[0] == "across" and holder in one[1:])
     # Where is it now
     digits = tuple(int(figure) for figure in hidden[2:])
-    figures = puzzles.settle(dice, f"{path}/figures", lambda: None, digits, "figures", lambda one: one, 4, 6)
+    if shape[2] == "figures":
+        figures = puzzles.settle(dice, f"{path}/figures", lambda: None, digits, "figures", lambda one: one, 4, 6)
+    else:
+        figures = puzzles.settle(dice, f"{path}/tried", lambda: None, digits, "figures", lambda one: one, 3, 6, alike=5,
+                                 pool=[*puzzles.attempts(dice, f"{path}/attempt", digits), ["sum", sum(digits)]])
     if not whose or not order or not figures:
         return None
 
     named = [f"{_upper(one['name'])}, {one['universe']}" for one in holders]
     stages = [
         {"kind": "whose", "options": people, "answer": people[case[1].index(mark)], "traits": [list(traits[0]), list(traits[1])], "known": known,
-         "mark": mark, "at": [first["id"], second["id"]]},
-        {"kind": "order", "options": named, "answer": named[row.index(last)], "at": sorted({one["universe"] for one in holders})},
+         "mark": mark, "at": [first["id"], second["id"]]} if shape[0] == "whose" else
+        {"kind": "testimony", "options": people, "answer": people[mark], "known": known, "at": [first["id"], second["id"]]},
+        {"kind": "order", "options": named, "answer": named[holder], "at": sorted({one["universe"] for one in holders})} if shape[1] == "order" else
+        {"kind": "table", "options": named, "answer": named[holder], "gave": gave, "at": sorted({one["universe"] for one in holders})},
         {"kind": "figures", "answer": hidden, "at": [world["id"] for world in worlds]},
     ]
     names = {"people": people, "traits": traits, "things": named}
     # The first is where the known one lives, the second where the other does, the third where the artifact went last.
-    begins = (first, second, next(world for world in worlds if world["id"] == holders[row.index(last)]["universe"]))
+    begins = (first, second, next(world for world in worlds if world["id"] == holders[holder]["universe"]))
     clues: list[dict] = []
     for stage, constraints in enumerate((whose, order, figures)):
         clues += _place(dice, f"{path}/{stage}", stage, constraints, names, worlds, begins[stage], thing, len(clues))
-    clues[0]["said"] = (f"{known}, {first['id']}, {traits[1][mark]}. So does somebody in {second['id']}, and it is the same person. "
+    clues[0]["said"] = (f"{known}, {first['id']}, is somebody in {second['id']} as well. It has to do with {OBJECTS[thing]}. {clues[0]['said']}" if shape[0] == "testimony" else
+                        f"{known}, {first['id']}, {traits[1][mark]}. So does somebody in {second['id']}, and it is the same person. "
                         f"It has to do with {OBJECTS[thing]}. {clues[0]['said']}")
     return {"number": number, "worlds": [world["id"] for world in worlds], "thing": thing, "artifact": OBJECTS[thing], "hidden": hidden,
             "stages": stages, "clues": _pointed(clues, thing)}
@@ -153,6 +182,10 @@ def concluded(stage: dict, constraints: list) -> set:
     """What could still be the answer of a stage, for somebody who has found these constraints."""
     if stage["kind"] == "whose":
         return {stage["options"][who] for who in puzzles.answers(puzzles.everybody(len(stage["options"])), constraints, lambda one: one[1].index(stage["mark"]))}
+    if stage["kind"] == "testimony":
+        return {stage["options"][who] for who in puzzles.answers(puzzles.testimonies(len(stage["options"])), constraints, lambda one: one[1])}
+    if stage["kind"] == "table":
+        return {stage["options"][who] for who in puzzles.answers(puzzles.tables(len(stage["options"])), constraints, lambda one: puzzles.across(one, stage["gave"]))}
     if stage["kind"] == "order":
         last = len(stage["options"]) - 1
         return {stage["options"][who] for who in puzzles.answers(puzzles.orders(len(stage["options"])), constraints, lambda one: one.index(last))}
@@ -224,4 +257,4 @@ def flaws(mystery: dict, faces: dict[str, dict]) -> list[str]:
 
 def _names(mystery: dict) -> dict:
     whose, order = mystery["stages"][0], mystery["stages"][1]
-    return {"people": whose["options"], "traits": whose["traits"], "things": order["options"]}
+    return {"people": whose["options"], "traits": whose.get("traits", [[], []]), "things": order["options"]}

@@ -30,6 +30,22 @@ LESSONS = ["bookkeeping", "polite refusal", "map reading", "the repair of hinges
 QUARRELS = ["the use of a shared corridor", "who had signed first", "a missing ledger", "the order of names on a plaque", "an unreturned key",
             "the thickness of a wall", "whose turn it was", "a portrait and where to hang it", "a remark at a dinner", "three metres of fence"]
 
+# What was added later. Only universes that began after that have it, as the others follow from what there was then.
+MORE = {id(old): old + new for old, new in (
+    (ORDINANCES, ["Doors are held for whoever is carrying more", "Clocks in public view must agree with each other", "Every shop keeps one chair for the tired",
+                  "Lost gloves are hung at shoulder height", "Bells may be answered but not returned", "Letters to officials are limited to one grievance", "Cellars are aired on the first of the month",
+                  "Dogs give way to prams", "Unclaimed coats belong to the coldest person present", "Whoever breaks a silence must have a reason"]),
+    (HOLIDAYS, [f"{form} of {what}" for form in ("Night", "Hour", "Regatta", "Parade", "Vigil", "Picnic") for what in (
+        "Odd Socks", "Forgotten Names", "the Good Table", "Late Letters", "Mended Chairs", "Slow Walking", "Neighbours", "Quiet Uncles", "Spare Keys", "Second Helpings")]),
+    (FASHIONS, ["collars turned up in all weathers", "carrying an empty birdcage", "tea without the tea", "waistcoats worn back to front", "whispered greetings", "very small handbags", "ribbons on ladders",
+                "having one's portrait drawn from behind", "keeping the curtains shut at noon", "borrowed surnames", "shoes of slightly different sizes"]),
+    (WORKS, [f"{form} about {what}" for form in ("a ballad", "a puppet show", "a tapestry", "a long letter", "a recital", "a frieze") for what in (
+        "a lift that stopped", "the last biscuit", "waiting rooms", "a cousin's garden", "an overdue book", "two left shoes", "a draught", "the wrong funeral", "a very old cake")]),
+    (DEVICES, [f"{thing} that {what}" for thing in ("a kettle", "a letterbox", "a turnstile", "a lamp", "a bench", "a wheelbarrow", "a signpost", "a mop") for what in (
+        "apologises", "keeps its own accounts", "only works for the left-handed", "remembers the weather", "can be argued with", "is never quite level", "counts whoever passes", "refuses on principle")]),
+    (LESSONS, ["knots", "the keeping of diaries", "reading aloud", "sharpening", "queueing", "letter writing for the impatient", "mending umbrellas", "the names of clouds", "how to leave a party"]),
+    (QUARRELS, ["who may ring first", "a borrowed carpet", "the spelling of a name", "an anniversary both had claimed", "a window that would not shut", "the last chair", "a joke in the minutes"]))}
+
 
 AGES = 5000  # days after which something may come round again
 
@@ -62,8 +78,11 @@ class Moment:
 
     def fresh(self, pool: list[str], what: str) -> str | None:
         """Something not seen here for a long time, that has nothing to do with any law."""
-        used = self.state["used"]
+        used, pool = self.state["used"], self.all_of(pool)
         return self.pick([item for item in pool if self.day - used.get(item, -AGES) >= AGES and not touches(item, self.place.laws)], what)
+
+    def all_of(self, pool: list[str]) -> list[str]:
+        return MORE[id(pool)] if self.state.get("edition", 1) > 1 else pool
 
     def out(self) -> set[str]:
         return {*self.state["dead"], *self.place.silent}
@@ -277,7 +296,7 @@ def work(m: Moment) -> Draft | None:
 
 def quarrel(m: Moment) -> Draft | None:
     a = m.body()
-    b, over = a and m.body("other", other=a), m.pick([one for one in QUARRELS if not touches(one, m.place.laws)], "over")
+    b, over = a and m.body("other", other=a), m.pick([one for one in m.all_of(QUARRELS) if not touches(one, m.place.laws)], "over")
     return a and b and over and Draft(1, f"{a} and {b} fall out", f"{_capital(the(a))} and {the(b)} fell out over {over}.", [a, b],
                                       [["level", "order", -12], ["standing", a, -8], ["standing", b, -8]],
                                       [("settlement", 60, 500, 65, {"a": a, "b": b, "over": over})])
@@ -364,6 +383,67 @@ def rebuilding(m: Moment) -> Draft | None:
                  [["standing", body, 35], ["level", "prosperity", 12]]) if m.cause else None
 
 
+# Added with the second edition
+
+def merger(m: Moment) -> Draft | None:
+    a = m.body()
+    b = a and m.body("other", other=a)
+    return a and b and Draft(2, f"{a} and {b} share a roof", f"To save on heating, {the(a)} and {the(b)} moved into one building.", [a, b],
+                             [["standing", a, 10], ["standing", b, -15], ["level", "prosperity", 18]], [("quarrel", 40, 300, 55, {})])
+
+
+def windfall(m: Moment) -> Draft | None:
+    body = m.body()
+    return body and Draft(2, f"An unexpected legacy for {body}", f"A stranger left everything they had to {the(body)}, with a list of conditions.", [body],
+                          [["standing", body, 45], ["level", "prosperity", 22]], [("inquiry", 60, 240, 35, {"body": body, "into": "the conditions of a legacy"})])
+
+
+def census(m: Moment) -> Draft | None:
+    by, more = m.body(), m.between(1, 9, "more")
+    return by and Draft(1, "Everybody is counted", f"{_capital(the(by))} counted everybody in {m.place.capital} twice, and got {more} more the second time.", [by, m.place.capital],
+                        [["level", "learning", 12], ["level", "trust", -6]], [("protest", 15, 70, 15, {"over": "being counted"})])
+
+
+def amnesty(m: Moment) -> Draft | None:
+    by = m.body()
+    return by and Draft(1, "All is forgiven", f"{_capital(the(by))} forgave every fine that was older than {m.between(3, 20, 'years')} years.", [by],
+                        [["level", "trust", 30], ["level", "order", -10], ["standing", by, 25]])
+
+
+def visitor(m: Moment) -> Draft | None:
+    crowd, by = m.crowd(), m.body()
+    return by and Draft(1, f"A delegation at {by}", f"{crowd} sent a delegation to {the(by)}. It was given tea, and nothing was signed.", [by],
+                        [["level", "trust", 9], ["standing", by, 6]])
+
+
+def club(m: Moment) -> Draft | None:
+    what = m.fresh(LESSONS, "what")
+    return what and Draft(1, f"A society for {what}", f"{m.crowd()} founded a society for {what}, and quarrelled over its name.", [what],
+                          [["used", what], ["level", "learning", 9], ["level", "trust", 6]])
+
+
+def outage(m: Moment) -> Draft | None:
+    hours = m.between(2, 30, "hours")
+    return Draft(2, f"{hours} hours without a connection", f"Nobody in {m.place.capital} could reach anybody for {hours} hours. Several people reported enjoying it.", [m.place.capital],
+                 [["level", "order", -18], ["level", "learning", -8], ["level", "trust", 6]], [("inquiry", 5, 40, 45, {"into": "the silence"}), ("device", 40, 200, 40, {})])
+
+
+def restoration(m: Moment) -> Draft | None:
+    body = m.body()
+    return body and Draft(1, f"Old instrument mended at {body}", f"{_capital(the(body))} got an instrument to work that nobody had understood for {m.between(30, 200, 'years')} years. It is still not clear what it measures.",
+                          [body], [["level", "learning", 22], ["standing", body, 15]])
+
+
+def tremor(m: Moment) -> Draft | None:
+    return Draft(1, "The ground moved", f"The ground moved under {m.place.capital} for {m.between(3, 40, 'seconds')} seconds. Every picture had to be straightened.", [m.place.capital],
+                 [["level", "land", -12], ["level", "trust", -6]], [("collapse", 1, 30, 25, {})])
+
+
+def bloom(m: Moment) -> Draft | None:
+    return Draft(1, "Something is growing", f"A plant nobody could name came up all over {m.place.name}, and was gone within {m.between(2, 6, 'weeks')} weeks.", [m.place.name],
+                 [["level", "land", 25], ["level", "learning", 8]])
+
+
 # How often each is considered. Those that only follow from something else are not here.
 CHANCES: dict[str, dict[Callable, Callable[[dict], int]]] = {
     "economy": {shortage: lambda v: 2 + (v["land"] < 420) * 4, dearer: lambda v: 5 + (v["prosperity"] < 450) * 3,
@@ -375,15 +455,31 @@ CHANCES: dict[str, dict[Callable, Callable[[dict], int]]] = {
     "technology": {device: lambda v: 3, lesson: lambda v: 3 + (v["learning"] < 450) * 2, discovery: lambda v: 2},
     "environment": {lean: lambda v: 2 + (v["land"] < 450) * 2, plenty: lambda v: 2 + (v["land"] > 530) * 2, collapse: lambda v: 1},
 }
+LATER: dict[str, dict[Callable, Callable[[dict], int]]] = {
+    "economy": {merger: lambda v: 1 + (v["prosperity"] < 470), windfall: lambda v: 2},
+    "politics": {census: lambda v: 2, amnesty: lambda v: 1 + (v["trust"] < 450) * 2, visitor: lambda v: 2},
+    "culture": {club: lambda v: 3},
+    "technology": {outage: lambda v: 2, restoration: lambda v: 2},
+    "environment": {tremor: lambda v: 2, bloom: lambda v: 2 + (v["land"] > 500)},
+}
+SECOND = {domain: {**kinds, **LATER[domain]} for domain, kinds in CHANCES.items()}
+
+
+def chances(state: dict) -> dict[str, dict[Callable, Callable[[dict], int]]]:
+    """What can happen in a universe: whatever there was when it began."""
+    return SECOND if state.get("edition", 1) > 1 else CHANCES
+
+
 KINDS = {kind.__name__: (domain, kind) for domain, kinds in (
     ("economy", (shortage, dearer, cheaper, good_year, unpaid)),
     ("politics", (inquiry, verdict, departure, appointment, death, ordinance, repeal, protest, concession)),
     ("culture", (holiday, fashion, backlash, work, quarrel, settlement, remembrance)),
     ("technology", (device, spread, accident, lesson, discovery)),
     ("environment", (lean, plenty, recovery, collapse, rebuilding))) for kind in kinds}
+KINDS_LATER = {kind.__name__: (domain, kind) for domain, kinds in LATER.items() for kind in kinds}
 # Days before the same kind of thing can happen to the same subject again.
 REST = {"device": 150, "lesson": 200, "death": 900, "good_year": 700, "discovery": 1500, "lean": 700, "plenty": 400, "collapse": 2500, "shortage": 200, "dearer": 45, "cheaper": 45,
-        "inquiry": 250, "unpaid": 500, "departure": 200, "quarrel": 300, "protest": 60}
+        "inquiry": 250, "unpaid": 500, "departure": 200, "quarrel": 300, "protest": 60, "merger": 2000, "windfall": 1500, "census": 1800, "amnesty": 1500, "visitor": 400, "outage": 700, "restoration": 1200, "tremor": 700, "bloom": 900}
 
 
 def quarter(m: Moment) -> Draft:

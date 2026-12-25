@@ -66,6 +66,20 @@ PALETTE_WORDS = {
 }
 
 
+# How the same idea of a website is cut by different hands. Only sites that get their look from now on have one.
+CUTS = {
+    "plain": "",
+    "roomy": "body{font-size:1.12rem;line-height:1.75}section,.b{margin-block:2.4rem}h1{letter-spacing:-.01em}",
+    "cramped": "body{font-size:.9rem;line-height:1.32}section,.b{margin-block:.7rem}p{margin-block:.35rem}td,th{padding:.2rem .45rem}h2{margin-top:.8rem}",
+    "loud": "h1{font-size:clamp(2.6rem,11vw,7rem);line-height:.92;letter-spacing:-.03em;overflow-wrap:anywhere}h2{font-size:1.9rem}",
+    "ruled": "section+section,.b+.b{border-top:1px solid var(--second);padding-top:1.1rem}h2{border:0}blockquote{border-left:6px solid var(--accent);margin-left:0;padding-left:1.1rem}",
+    "framed": "body{outline:1px solid var(--second);outline-offset:-10px;padding:clamp(1.4rem,4vw,3rem)}h1{border-block:3px double var(--accent);padding-block:.5rem}",
+    "quiet": "h1{font-size:1.5rem;font-weight:400}h2{font-size:1rem;font-weight:400;color:var(--accent)}body{line-height:1.7}nav{font-size:.85rem}",
+    "struck": "h2{background:var(--ink);color:var(--ground);display:inline-block;padding:.12em .5em}th{background:var(--ink);color:var(--ground)}",
+    "indented": "p+p{text-indent:1.6em}section h2,.b h2{margin-left:-.4rem}ul,ol{padding-left:2.6rem}h1{text-align:right}",
+}
+
+
 def chance(*about: str) -> random.Random:
     """The same dice for the same thing, on every computer and in every run."""
     return random.Random(int.from_bytes(hashlib.sha256(" ".join(map(str, about)).encode()).digest()[:8], "big"))
@@ -90,6 +104,7 @@ def choose(host: str, name: str, description: str, style_notes: str = "", kind: 
     palette = max(asked, key=asked.get) if any(asked.values()) else dice.choice(palettes)
     look = {} if not world else {
         "colours": dice.choice(world["palettes"]), "sigil": world["sigil"],
-        "habits": {key: world[key] for key in ("heading", "links", "band", "corner")}}
+        "habits": {key: world[key] for key in ("heading", "links", "band", "corner")},
+        "cut": chance("cut", host, world["sigil"][:40]).choice(sorted(CUTS))}
     return {**look, "layout": layout, "palette": palette, "type": types[0] if style_notes else dice.choice(types),
             "seed": dice.randrange(10**9), "nav": []}

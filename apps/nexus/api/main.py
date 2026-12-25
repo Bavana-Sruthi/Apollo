@@ -17,6 +17,7 @@ from api import system
 from api.guard import Guard, policy
 from engines.anomaly.engine import Anomaly
 from engines.chronos.engine import Chronos
+from engines.chronos.simulate import EDITION
 from engines.echo.engine import Echo, Nobody
 from engines.genesis.engine import Genesis, Silent
 from engines.echo.post import Post
@@ -114,7 +115,7 @@ def create_app(settings: Settings = default_settings, model: Model | None = None
         app.state.model = chosen
         app.state.desk = Desk(Weaver(archive, chosen, settings.page_format), settings.visit_wait_seconds,
                               settings.prefetch_pages, settings.prefetch_delay_seconds)
-        app.state.chronos = Chronos(archive, chosen, settings.chronos_pace)
+        app.state.chronos = Chronos(archive, chosen, settings.chronos_pace, edition=EDITION)
         app.state.anomaly = Anomaly(archive, chosen, meaning(), settings.multiverse_seed)
 
         def found(universe: dict) -> None:

@@ -37,8 +37,9 @@ SYSTEM = """You keep the chronicle of a world that already exists. Report one de
 
 
 class Chronos:
-    def __init__(self, archive: Archive, model: Model, pace: float = 24, clock=lambda: datetime.now(timezone.utc)):
-        self.archive, self.model, self.pace, self.clock = archive, model, pace, clock
+    def __init__(self, archive: Archive, model: Model, pace: float = 24, clock=lambda: datetime.now(timezone.utc), edition: int = 1):
+        """`edition` is what can happen in universes that begin from now on."""
+        self.archive, self.model, self.pace, self.clock, self.edition = archive, model, pace, clock, edition
         self._settings: dict[str, Setting] = {}
 
     # The present
@@ -88,7 +89,7 @@ class Chronos:
 
     def begin(self, universe: dict, running: bool = True) -> None:
         """Gives a universe a clock, if it has none."""
-        self.archive.add_clock(universe["id"], simulate.start(self.setting(universe)), running and self.pace > 0, self.pace, self.clock())
+        self.archive.add_clock(universe["id"], simulate.start(self.setting(universe), self.edition), running and self.pace > 0, self.pace, self.clock())
 
     def set(self, universe: dict, running: bool | None = None, pace: float | None = None, skip: int = 0) -> None:
         """Pauses, resumes, changes how fast time passes, or lets some of it pass at once."""
@@ -152,7 +153,7 @@ class Chronos:
         clock = self.archive.clock(universe["id"])
         told, saved = simulate.replay(place, events), clock["state"]
         parts = [key for key in told if key not in ("queue", "day")]
-        state = simulate.start(place)
+        state = simulate.start(place, saved.get("edition", 1))
         again = list(simulate.run(place, state, clock["day"], [event for event in events if event["origin"] == "model"], Lawful(universe)))
         return {"events": len(events), "from_events": all(told[key] == saved[key] for key in parts),
                 "from_seed": [event["hash"] for event in again] == [event["hash"] for event in events] and state["queue"] == saved["queue"]}
