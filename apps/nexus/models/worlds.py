@@ -87,3 +87,20 @@ class Look(BaseModel):
 
 class Inspection(BaseModel):
     checks: list[Look] = Field(description="one for every statement, in order")
+
+    def wrong(self) -> set[int]:
+        return {check.n for check in self.checks if not check.agrees}
+
+
+class Breach(BaseModel):
+    n: int
+    breaks: bool = Field(description="true if it breaks a law or describes the opposite of one")
+
+
+class Breaches(BaseModel):
+    """The same question the other way round, so that the same slip is not made twice."""
+
+    checks: list[Breach] = Field(description="one for every statement, in order")
+
+    def wrong(self) -> set[int]:
+        return {check.n for check in self.checks if check.breaks}

@@ -17,7 +17,7 @@ from engines.genesis.engine import Genesis, Silent
 from engines.genesis.identity import contrast, identity
 from engines.weaver import prompts
 from engines.weaver.engine import Weaver
-from models.worlds import LINE, Ground, Inspection, Order, Past, Wires
+from models.worlds import LINE, Breaches, Ground, Inspection, Order, Past, Wires
 from services.fake_model import WORLD, FakeModel, in_time
 from services.llm import ModelProblem
 from services.settings import Settings
@@ -168,31 +168,31 @@ def test_addresses_are_made_safe():
     assert [site["host"] for site in answer["sites"]] == [f"{host}.{ending}" for host in ("one", "two-words", "b", "five", "six")]
 
 
-def test_inspection_removes_what_is_doubted_twice(archive):
+def test_inspection_removes_what_is_doubted_both_ways(archive):
     class Doubtful(FakeModel):
         def ask(self, purpose, system, prompt, shape):
             if shape is Inspection:
                 lines = re.findall(r"^(\d+)\. (.*)$", prompt, re.M)
                 return Inspection(checks=[{"n": int(n), "agrees": "Knocking" not in line and not (
                     "glare" in line and len(lines) > 2)} for n, line in lines]), "doubtful"
+            if shape is Breaches:
+                return Breaches(checks=[{"n": int(n), "breaks": "Knocking" in line} for n, line in re.findall(r"^(\d+)\. (.*)$", prompt, re.M)]), "doubtful"
             return super().ask(purpose, system, prompt, shape)
 
     found = discover(archive, model=Doubtful())
     facts = " ".join(fact["statement"] for fact in archive.founding_facts(found["id"]))
     assert "Knocking twice" not in facts and not any("Knocking" in line for line in found["genesis"]["customs"])
-    assert "glare riots" in facts  # doubted once, then cleared
+    assert "glare riots" in facts  # two different answers, so asked about again and cleared
 
 
 def test_a_history_that_falls_apart_is_asked_for_once_more(archive):
     class Strict(Changed):
-        looks = 0
-
         def ask(self, purpose, system, prompt, shape):
-            if shape is Inspection:
-                self.looks += 1
+            if shape in (Inspection, Breaches):
                 lines = re.findall(r"^(\d+)\. (.*)$", prompt, re.M)
                 strict = sum(asked is Past for asked, _ in self.asked) < 2
-                return Inspection(checks=[{"n": int(n), "agrees": not (strict and line.startswith("In "))} for n, line in lines]), "s"
+                wrong = [strict and line.startswith("In ") for _, line in lines]
+                return shape(checks=[{"n": n, "agrees": not out, "breaks": out} for n, out in enumerate(wrong)]), "s"
             return super().ask(purpose, system, prompt, shape)
 
     model = Strict({})

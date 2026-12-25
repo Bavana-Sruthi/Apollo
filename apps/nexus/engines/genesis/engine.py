@@ -10,7 +10,7 @@ import psycopg
 from engines.genesis import survey
 from engines.genesis.coordinates import dice_for, locate, seed_of
 from engines.genesis.identity import identity
-from models.worlds import Inspection
+from models.worlds import Breaches, Inspection
 from services.archive import Archive
 from services.llm import Cancelled, Model, ModelProblem, cancel
 
@@ -147,17 +147,11 @@ class Genesis:
     def inspect(self, place: dict, found: dict, facts: list[tuple]) -> list[tuple]:
         """The facts that agree with the laws.
 
-        History, customs and technology are what a small model gets wrong, so it looks at those
-        again, and then once more at whatever it doubted. Measured: this keeps out about 4 in 5
-        contradictions, at the price of 1 in 5 good facts, which nobody will miss."""
+        Only history, customs and technology are looked at: they are what a small model gets wrong.
+        Some good facts go too, which nobody will miss. See docs/benchmarks-02.md."""
         laws = [*found["ground"]["nature"], *found["ground"]["society"]]
-        doubted = [fact for fact in facts if fact[1] == "event" or fact[0].startswith(("customs of", "technology of"))]
-        asked = len(doubted)
-        for look in range(2):
-            dice_for(place["year"], f"look {look}").shuffle(doubted)
-            doubted = [fact for at in range(0, len(doubted), 8) for fact in self._disagreeing(laws, doubted[at:at + 8])]
-        if len(doubted) == asked:  # then it is the inspection that is confused
-            doubted = []
+        about = [fact for fact in facts if fact[1] == "event" or fact[0].startswith(("customs of", "technology of"))]
+        doubted = self.doubt(laws, about, place["year"])
         for fact in doubted:
             log.info("left out of canon: %s", fact[3])
         gone = {fact[3] for fact in doubted}
@@ -167,7 +161,26 @@ class Genesis:
             order[key] = [line for line in order[key] if survey._sentence(line) not in gone]
         return [fact for fact in facts if fact not in doubted]
 
-    def _disagreeing(self, laws: list[str], facts: list[tuple]) -> list[tuple]:
-        answer, _ = self.model.ask("canon", survey.INSPECTOR, survey.ask_inspector(laws, [fact[3] for fact in facts]), Inspection)
-        wrong = {check.n for check in answer.checks if not check.agrees}
-        return [fact for n, fact in enumerate(facts) if n in wrong]
+    def doubt(self, laws: list[str], facts: list[tuple], seed: int) -> list[tuple]:
+        """The facts that cannot be true while the laws hold.
+
+        A small model overlooks about one contradiction in five, a different one each time. So it is
+        asked in two opposite ways, and once more about whatever got two different answers."""
+        first = self._disagreeing(laws, facts, seed, Inspection)
+        second = self._disagreeing(laws, facts, seed, Breaches)
+        split = [fact for fact in facts if (fact in first) != (fact in second)]
+        third = self._disagreeing(laws, split, seed + 1, Inspection)
+        doubted = [fact for fact in facts if (fact in first) + (fact in second) + (fact in third) >= 2]
+        # If everything is wrong, it is the inspection that is confused.
+        return doubted if len(doubted) < len(facts) else []
+
+    def _disagreeing(self, laws: list[str], facts: list[tuple], seed: int, shape: type[Inspection] | type[Breaches]) -> list[tuple]:
+        """One look at every fact, eight at a time, in an order of its own."""
+        facts, wrong = list(facts), []
+        dice_for(seed, shape.__name__).shuffle(facts)
+        for at in range(0, len(facts), 8):
+            some = facts[at:at + 8]
+            answer, _ = self.model.ask("canon", survey.INSPECTOR, survey.ask_inspector(laws, [fact[3] for fact in some]), shape)
+            numbers = answer.wrong()
+            wrong += [fact for n, fact in enumerate(some) if n in numbers]
+        return wrong

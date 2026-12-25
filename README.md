@@ -121,7 +121,8 @@ content security policy that blocks all loading.
    written between two stages.
 3. The founding facts are derived from the answers, so they agree with each other. An
    inspection puts history, customs and technology to the model again, against the
-   laws. What fails twice is left out. If too little is left, there is no universe.
+   laws, in two opposite ways, and a third time where the answers differ. What two of
+   them reject is left out. If too little is left, there is no universe.
 4. Only then does the universe exist, in one transaction, with its canon and five
    sites. No pages are written until somebody opens them.
 

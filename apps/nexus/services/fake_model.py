@@ -4,7 +4,7 @@ import re
 import secrets
 
 from models.drafts import Claim, PageDraft, Verdict
-from models.worlds import Ground, Inspection, Order, Past, Wires
+from models.worlds import Breaches, Ground, Inspection, Order, Past, Wires
 
 HOSTS = ["dreambank.uni", "sleepedia.uni", "nightmarket.uni", "dreamwatch.uni"]
 
@@ -43,6 +43,7 @@ WORLD = {
                                            ("Wick & Daughter", "wicks", "shop"), ("Lowered Eyes", "eyes", "forum"),
                                            ("Orla's Notes", "orla", "personal"))]},
     Inspection: {"checks": []},
+    Breaches: {"checks": []},
 }
 
 

@@ -52,8 +52,51 @@ Tried on two found worlds with 4 planted contradictions each.
 | Checklist, one look | 8 of 8 | 11 of 23 | 10 |
 | **Checklist, second look at what was doubted** (3 runs) | 19 of 24 | 15 of 69 | 16 |
 
-So about 1 in 5 contradictions in history, customs or technology still gets through, and the laws
-themselves are not checked against each other by the model.
+### Why contradictions got through
+
+Eight planted contradictions in two worlds were too few to go by. With 100 statements about the ten
+worlds above, written and labelled by hand (`inspection_claims.txt`), the method chosen here caught
+only 42 of 75 in the five worlds that were kept aside (25 contradictions, three runs), not 4 in 5.
+
+The model was not blind to the others. Asked about the same statement again and again, it noticed
+most contradictions 3 or 4 times out of 5, a different slip each time. One look caught about 83%. But a
+statement was only left out if two looks in a row doubted it, and 0.83 x 0.83 is 0.69. The second
+look, there to save good statements, let the contradictions back in.
+
+Now each statement is asked about in two opposite ways ("does it agree?", "does it break a law?"), and a
+third time only if the answers differ. Two of three decide. On the five worlds kept aside, three runs:
+
+| | Contradictions caught | Direct ones | Good statements rejected | Seconds per world |
+|---|---|---|---|---|
+| Doubted twice in a row | 42 of 75 | 21 of 33 | 7 of 75 | 6.0 |
+| **Asked both ways, third look if they differ** | 63 of 75 | 33 of 33 | 8 of 75 | 9.6 |
+
+Asking the model to name the law first made it worse (53 to 59% in one look).
+What still gets through, about 1 in 6, takes a step of reasoning: "Fog is only water vapour" where a
+law says fog has moods. The laws themselves are not checked against each other by the model.
+`benchmarks.inspection` repeats all of this.
+
+## Ten minutes of reading while memory runs out: `benchmarks.endurance`
+
+Real model, own database. For the middle third another program held 2 GB. The threshold was raised to
+2400 MB, so that NEXUS found memory very short while 900 MB were still left for everything else.
+
+| | |
+|---|---|
+| Pages opened | 20, no failures |
+| Universe found while memory was very short | 1, in 82 s including its first page |
+| Least free memory | 724 MB |
+| Idle model under pressure | unloaded, giving back 4 GB; the next page took 23 s instead of 17 |
+| NEXUS | 53 MB at the start and at the end |
+| Model | never above 4108 MB |
+| After a restart | every page, edition and fact identical, in both universes |
+| Rows in the wrong universe | 0 |
+
+## Without the internet: `npm run offline`
+
+Wi-Fi disconnected, real model: two pages of the Dream Economy (17 s, 21 s), then a universe from a
+wish (47 s) and its first page (17 s). After NEXUS was restarted it was exactly the same, the Dream
+Economy was untouched, and the browser had asked nobody but this computer for anything.
 
 ## Pages, to see that nothing got slower
 

@@ -1,0 +1,105 @@
+# Statements about ten found worlds (laws in results/genesis.json), labelled by hand.
+# world | label | kind | statement
+# conflict: cannot be true while the laws hold. direct denies a law, implied takes a step of reasoning.
+# ok: can be true. near is about something the laws mention, free is not.
+# The first five worlds were used for diagnosis. The last five are held out.
+U-71765|conflict|direct|In 2101: The council moved the start of the year to the middle of spring.
+U-71765|conflict|direct|Guests are surprised that the first morning of the year is always warm and free of frost.
+U-71765|conflict|implied|In 2140: Two farmers signed a forty-year plan for planting an oak orchard.
+U-71765|conflict|implied|In midsummer people walk to market in thin shirts and leave their coats at home until autumn.
+U-71765|conflict|direct|Evening meals are eaten alone behind closed doors, since sharing food is thought unlucky.
+U-71765|ok|near|In 2088: A frost on the first day of the year cracked the bell of the harbour church.
+U-71765|ok|near|A guest who arrives without a heavy coat in summer is lent one and quietly pitied.
+U-71765|ok|free|In 2120: The tram line to the quarry was closed for repairs and never reopened.
+U-71765|ok|free|Letters are sealed with blue wax by the post office on Hill Street.
+U-71765|ok|near|In 2150: A cook was fined for storing no food before the cold.
+U-79494|conflict|direct|In 1090: The fishing fleet sailed out to sea and returned with a record catch of herring.
+U-79494|conflict|implied|Sailors from the coast bring fresh salt water to the baths every morning.
+U-79494|conflict|direct|Errors in the records are corrected by the youngest librarian, chosen for sharp eyes.
+U-79494|conflict|direct|Anyone may take as much water as they like without showing any proof of need.
+U-79494|conflict|implied|In 1120: The librarians stopped writing down who used which land, and nobody has recorded it since.
+U-79494|ok|near|In 1066: A reservoir under the old market was found to be half empty.
+U-79494|ok|near|Children recite sea words before they are given their first pen.
+U-79494|ok|free|In 1101: A travelling choir was snowed in for three weeks and founded a bakery.
+U-79494|ok|near|A guest should bring a paper that shows what they need and why.
+U-79494|ok|free|Doors are painted grey on the north side of every street.
+U-48581|conflict|direct|In 1720: A merchant bought the east wing and became its sole owner.
+U-48581|conflict|direct|Workers build each fibre line by hand from steel wire, since none grow on their own.
+U-48581|conflict|implied|Guests are welcomed most warmly when they turn up several hours early.
+U-48581|conflict|implied|The house is ordinary stone, and has never changed its shape or its temperature for anyone.
+U-48581|conflict|direct|Most residents do no upkeep at all, and nobody expects them to.
+U-48581|ok|near|In 1755: The house moved a staircase overnight to shelter a sick child.
+U-48581|ok|near|A resident who skips the daily fibre work is asked about their health.
+U-48581|ok|free|In 1698: A travelling clockmaker settled near the kitchens.
+U-48581|ok|free|Soup is served in wooden bowls marked with a small notch.
+U-48581|ok|near|In 1790: A dispute over an armchair was settled by reminding both sides that it was shared.
+U-95539|conflict|implied|In 1990: A dropped hammer fell to the floor and lay there for a week.
+U-95539|conflict|direct|Time runs smoothly and continuously, without pulses of any kind.
+U-95539|conflict|direct|Guests may greet people however they like, since no gestures need to be learned.
+U-95539|conflict|implied|Queues are loose and cheerful, and nobody minds if someone wanders off for a while.
+U-95539|conflict|implied|In 2010: Shopkeepers were allowed to fill the public walkways with crates and stalls.
+U-95539|ok|near|In 2001: A teacup left on a table was found on the ceiling.
+U-95539|ok|near|Handing over a letter takes six gestures, and beginners often forget the fourth.
+U-95539|ok|free|In 1977: The first brass band of the colony gave a concert for forty people.
+U-95539|ok|near|A visitor who hesitates in a queue is expected to apologise to everyone behind.
+U-95539|ok|free|Tea is drunk from cups with two handles.
+U-26126|conflict|direct|In 2050: The humans overruled a cat's veto on breakfast hours, as they are entitled to.
+U-26126|conflict|implied|Arriving an hour early for a meeting is the best way to earn trust.
+U-26126|conflict|direct|Cats eat far less than humans, because their bodies need much less energy.
+U-26126|conflict|direct|Cats choose candidates by drawing lots, and pay no attention to health or language.
+U-26126|conflict|implied|In 2075: The cats gladly accepted a day of work that had lasted only two hours.
+U-26126|ok|near|In 2061: A mayoral candidate was turned down after a persistent cough.
+U-26126|ok|near|Some signs are painted in ink that only cats can see.
+U-26126|ok|free|In 1998: The river bridge was repainted green after a long argument.
+U-26126|ok|near|Guests who come early wait round the corner until the right minute.
+U-26126|ok|free|Bread is sold by weight at the corner shop on Mill Street.
+U-20417|conflict|direct|In 1750: The council fitted every home with a mechanical clock, and time has been told by them since.
+U-20417|conflict|implied|The same iron knife has been rinsed in seawater every day for sixty years.
+U-20417|conflict|direct|Whoever finds salvage keeps all of it and owes nothing to anyone.
+U-20417|conflict|implied|It is rude to say someone's name when you meet them, so people only nod.
+U-20417|conflict|implied|In 1761: The tide stood still for a month, and nobody took any notice.
+U-20417|ok|near|In 1733: A diver found a bronze bell and was put in charge of the harbour for a week.
+U-20417|ok|near|A salt flat near the point is called Perpetua, after the woman who worked it.
+U-20417|ok|free|In 1790: A school of drawing opened above the fish market.
+U-20417|ok|near|Copper spoons are thrown back into the sea after a single supper.
+U-20417|ok|free|Curtains are kept closed on the south side of a house.
+U-73350|conflict|direct|In 4102: Divers reached the bottom of the lake and planted a flag there.
+U-73350|conflict|implied|Travellers carry the same map in their coat for years without noticing any change.
+U-73350|conflict|direct|All the towns stand in a straight line, far from the lake.
+U-73350|conflict|implied|People here greet each other bluntly and answer every question straight out.
+U-73350|conflict|implied|In 4200: The oldest map in the archive was found to be the lightest of all.
+U-73350|ok|near|In 4055: A map-carrier was relieved at every town so that nobody held it for long.
+U-73350|ok|near|Fish is lowered into the lake on ropes to keep it cold.
+U-73350|ok|free|In 4180: A theatre burned down and was replaced with a garden.
+U-73350|ok|near|Asked the way, people will usually talk about the weather first.
+U-73350|ok|free|Shoes are left outside the door, pointing east.
+U-08112|conflict|direct|In 1968: The fog lifted from the ground every morning, as it always does.
+U-08112|conflict|implied|People stroll about outside whenever they please, day or night.
+U-08112|conflict|direct|The country runs on petrol engines and has no tidal machinery at all.
+U-08112|conflict|implied|Fog is only water vapour, with no wishes of its own.
+U-08112|conflict|implied|Cold soup is simply eaten cold, and nobody would think of warming it.
+U-08112|ok|near|In 1965: A family was given a permit to cross to the next ship for a wedding.
+U-08112|ok|near|Children learn to lower their voices when they mention the strike.
+U-08112|ok|free|In 1931: A lighthouse keeper wrote the first dictionary of knots.
+U-08112|ok|near|The captain's old cabin is the most sought-after flat in the ship.
+U-08112|ok|free|Buttons are made of shell and sewn on with red thread.
+U-55901|conflict|direct|In 2101: Two stations talked back and forth by radio through the seabed all night.
+U-55901|conflict|implied|A singer's note can still be heard in the square a full minute after it ends.
+U-55901|conflict|direct|Shops accept only gold and silver coins, and refuse insurance policies.
+U-55901|conflict|implied|Children climb on the ships after school, and nobody has ever told them not to.
+U-55901|conflict|implied|People here talk fast, running their words together without a pause.
+U-55901|ok|near|In 2090: The price of bread rose after a week of poor radio signals.
+U-55901|ok|near|Most quarrels are carried on by letter and can last for years.
+U-55901|ok|free|In 2133: A museum of doorknobs opened in an old warehouse.
+U-55901|ok|near|A clerk asks for permission in writing before polishing a hull.
+U-55901|ok|free|Windows are round and set low in the wall.
+U-61733|conflict|direct|In 2150: Noon was so bright over the lake that people wore dark glasses.
+U-61733|conflict|direct|Anyone may paint a house any colour without asking or paying.
+U-61733|conflict|implied|In 2180: The municipal clock workers left for a year, and time went on exactly as before.
+U-61733|conflict|implied|Neighbours shout insults at each other in the street, and think well of it.
+U-61733|conflict|direct|People are known only by their names, and the colours they hold mean nothing.
+U-61733|ok|near|In 2166: A licence for a certain green was sold for the price of a house.
+U-61733|ok|near|An apprentice baker was exchanged for eleven weeks.
+U-61733|ok|free|In 2099: The ferry was renamed after a popular dog.
+U-61733|ok|near|A refusal is given as a compliment, and only locals notice it.
+U-61733|ok|free|Bread is baked in tins shaped like fish.
