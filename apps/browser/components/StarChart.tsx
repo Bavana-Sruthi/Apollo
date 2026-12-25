@@ -31,7 +31,7 @@ const scaleFor = (count: number) => (count <= 12 ? 1 : Math.max(0.13, Math.sqrt(
 
 /** The same places, moved along just enough that no two cover each other. Looks only at what is near, so that a thousand are no trouble. */
 function spread(ids: string[]) {
-  const apart = 118 * scaleFor(ids.length);
+  const apart = 150 * scaleFor(ids.length);
   const placed = new Map<string, { x: number; y: number }>();
   const cells = new Map<string, { x: number; y: number }[]>();
   const cell = (n: number) => Math.floor(n / apart);
@@ -213,6 +213,12 @@ export default function StarChart({
   }, [atlas]);
   const open = useMemo(() => new Set(atlas?.open), [atlas]);
   const signals = useMemo(() => new Set(atlas?.signals), [atlas]);
+  // Whoever is pointed at comes to the front, so that no neighbour lies on its name.
+  const [front, setFront] = useState<string | null>(null);
+  const drawn = useMemo(() => {
+    const top = front ?? chosen;
+    return top ? [...realities.filter(({ id }) => id !== top), ...realities.filter(({ id }) => id === top)] : realities;
+  }, [realities, front, chosen]);
   const last = realities.reduce<string | null>((best, one) => (one.last_visited && (!best || one.last_visited > best) ? one.last_visited : best), null);
 
   return (
@@ -248,7 +254,7 @@ export default function StarChart({
             <path key={next} d={thread(way[n], next)} stroke="var(--color-gold)" strokeWidth={5 * Math.max(scale, 0.4)} />
           ))}
         </g>
-        {realities.map((reality) => {
+        {drawn.map((reality) => {
           const { x, y } = places.get(reality.id)!;
           const sealed = !!atlas && !open.has(reality.id);
           const here = chosen === reality.id;
@@ -260,6 +266,7 @@ export default function StarChart({
               aria-label={`${inspecting ? "Look at" : "Open"} ${reality.name}, ${reality.id}`}
               className="group outline-none"
               transform={`translate(${x} ${y}) scale(${scale})`}
+              onPointerEnter={() => crowded && setFront(reality.id)}
               onClick={() => onChoose(reality)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
@@ -294,14 +301,15 @@ export default function StarChart({
                 <path d="M0-24 5-5 24 0 5 5 0 24-5 5-24 0-5-5Z" fill="var(--color-gold)" stroke="none" />
               )}
               <g
-                className={crowded && !here && view.size * scale > 160 ? "pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" : "pointer-events-none"}
+                className={crowded && !here && (scale * 1000) / view.size < 0.8 ? "pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" : "pointer-events-none"}
                 stroke="var(--color-night)"
                 strokeWidth="7"
                 paintOrder="stroke"
                 strokeLinejoin="round"
                 fill="var(--color-ivory)"
                 textAnchor="middle"
-                transform={crowded ? `scale(${Math.min(0.75 / scale, view.size > 990 ? 9 : 1.1)})` : undefined}
+                // Of one size on the screen, however small the mark it belongs to.
+                transform={crowded ? `scale(${Math.max(0.5, (0.8 * view.size) / 1000 / scale)})` : undefined}
               >
                 <text y="66" fontSize="30" fontFamily="var(--font-engraved)">{reality.name}</text>
                 <text y="92" fontSize="17" fontFamily="var(--font-dial)" fill="var(--color-faded)">{reality.id}</text>

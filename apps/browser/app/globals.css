@@ -25,7 +25,7 @@
   --text-body--line-height: 1.45;
   --text-title: 1.75rem;
   --text-title--line-height: 1.15;
-  --text-name: clamp(2.75rem, 6vw, 4.5rem);
+  --text-name: clamp(2.6rem, min(4.7vw, 8vh), 4.25rem);
   --text-name--line-height: 1.02;
 }
 
@@ -40,16 +40,18 @@ body {
   accent-color: var(--color-gold);
 }
 
-button:not(:disabled),
-[role="button"],
-select:not(:disabled),
-label:has(input:not(:disabled)) {
-  cursor: pointer;
-}
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  select:not(:disabled),
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-gold);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
 }
 
 ::selection {

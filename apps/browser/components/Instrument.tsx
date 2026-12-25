@@ -36,6 +36,7 @@ const PANELS: [Panel, string][] = [
   ["condition", "Condition"],
 ];
 
+const some = (count: number, what: string) => `${count.toLocaleString("en")} ${what}${count === 1 ? "" : "s"}`;
 const explain = (error: unknown) => (error instanceof NexusError ? error.message : "That did not work.");
 
 /** What the instrument says of itself, looked up every few seconds while somebody is looking. */
@@ -232,7 +233,7 @@ function ArchivePanel({ system, onChange }: { system: System | null; onChange: (
     <>
       <p className="max-w-[62ch] text-body">
         Everything that was ever found, written or said is in the archive on this computer
-        {system && holdings && `: ${system.archive.universes} worlds, ${system.archive.pages} pages, ${system.archive.messages} letters, ${size(holdings.bytes)}`}.
+        {system && holdings && `: ${some(system.archive.universes, "world")}, ${some(system.archive.pages, "page")}, ${some(system.archive.messages, "letter")}, ${size(holdings.bytes)}`}.
       </p>
       <div role="status" className="mt-3 min-h-7 text-body text-gold italic">{busy ? "One moment." : said}</div>
       {problem && <Problem>{problem}</Problem>}
@@ -250,12 +251,12 @@ function ArchivePanel({ system, onChange }: { system: System | null; onChange: (
               <span className="min-w-60 flex-1 text-note">{day(one.made_at)}<span className="ml-3 font-dial text-dial text-faded">{size(one.bytes)}{one.automatic ? ", by itself" : ""}</span></span>
               <Button kind="quiet" className="text-note" disabled={busy} onClick={() => act(async () => {
                 const found = await checkBackup(one.name);
-                return `It is whole: ${found.universes} worlds and ${found.pages} pages, from ${day(found.made_at)}.`;
+                return `It is whole: ${some(found.universes, "world")} and ${some(found.pages, "page")}, from ${day(found.made_at)}.`;
               })}>Check it</Button>
               <Certain yes="Put this back" question={<>The archive will be as it was on {day(one.made_at)}. What is in it now is set aside, not deleted, and can be discarded below.</>}
                 onYes={() => act(async () => {
                   const done = await restoreBackup(one.name);
-                  return `The archive is as it was, with ${done.universes} worlds.`;
+                  return `The archive is as it was, with ${some(done.universes, "world")}.`;
                 })}>Put it back</Certain>
               <Certain yes="Delete this backup" question="This backup will be gone for good. The archive is not touched." onYes={() => act(async () => {
                 await removeBackup(one.name);
@@ -333,7 +334,7 @@ function ConditionPanel({ system, onChange }: { system: System; onChange: () => 
   };
   const loaded = model.loaded;
   const services: [string, string, boolean][] = [
-    ["NEXUS", `running for ${nexus.up_seconds < 5400 ? `${Math.round(nexus.up_seconds / 60)} minutes` : `${Math.round(nexus.up_seconds / 3600)} hours`}, ${nexus.memory_mb ?? "?"} MB`, true],
+    ["NEXUS", `running for ${nexus.up_seconds < 90 ? "a moment" : nexus.up_seconds < 5400 ? `${Math.round(nexus.up_seconds / 60)} minutes` : `${Math.round(nexus.up_seconds / 3600)} hours`}, ${nexus.memory_mb ?? "?"} MB`, true],
     ["Archive", `PostgreSQL ${archive.version.split(" ")[0]}, ${size(archive.bytes)}`, true],
     ["Model", `${STATES[model.state] ?? model.state}${loaded ? `, loaded, ${Math.round((100 * loaded.vram_bytes) / loaded.bytes)}% on the graphics card` : model.state === "ready" ? ", not loaded" : ""}`, model.state === "ready"],
   ];

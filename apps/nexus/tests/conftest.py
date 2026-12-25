@@ -1,10 +1,12 @@
 import os
+import tempfile
 
 import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
 
 os.environ["ALSO_KNOWN_AS"] = '["testserver"]'  # what the test client calls NEXUS
+os.environ["BACKUPS"] = tempfile.mkdtemp(prefix="elsewhere-test-shelf-")  # never the folder with real ones
 
 from services import resources  # noqa: E402
 from services.archive import Archive  # noqa: E402

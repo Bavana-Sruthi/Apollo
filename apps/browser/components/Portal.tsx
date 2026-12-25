@@ -197,7 +197,7 @@ export default function Portal() {
   return (
     <main className="relative grid min-h-dvh overflow-hidden lg:grid-cols-[minmax(24rem,5fr)_7fr]">
       <motion.section
-        className="z-10 flex flex-col justify-center gap-7 px-6 py-8 sm:px-12"
+        className="z-10 flex flex-col justify-center gap-6 px-6 py-6 sm:px-12"
         animate={{ opacity: opening ? 0 : 1 }}
         transition={{ duration: 0.3 }}
       >
@@ -256,12 +256,12 @@ export default function Portal() {
                   setWish(event.target.value);
                   setAnswer("");
                 }}
-                placeholder="A reality ID, or a world you can imagine"
+                placeholder="An ID, or a world to imagine"
                 autoComplete="off"
                 maxLength={500}
                 className="w-full border-0 border-b border-edge bg-transparent py-3 text-title placeholder:text-faded/80 placeholder:italic focus:border-gold focus:outline-none"
               />
-              <p role="status" className="min-h-14 pt-3 text-body text-sky italic">
+              <p role="status" className="min-h-11 pt-2 text-body text-sky italic">
                 {answer}
               </p>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -303,7 +303,7 @@ export default function Portal() {
             Known realities: ∞. Charted: {realities?.length ?? "?"}.{" "}
             {lost ? "Connection lost." : realities ? "Connection stable." : "Listening."}
           </p>
-          <p>Every one of them is invented, by a model on this computer. Nothing in them is real.</p>
+          <p>All invented, on this computer. Nothing in them is real.</p>
         </footer>
       </motion.section>
       <motion.div

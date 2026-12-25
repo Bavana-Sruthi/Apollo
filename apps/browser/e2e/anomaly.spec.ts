@@ -29,6 +29,7 @@ async function startNexus() {
       ...process.env,
       NEXUS_FAKE_MODEL: "1",
       MULTIVERSE_SEED: "11",
+      BACKUPS: path.join(ROOT, ".run", "test-shelf"),
       BROWSER_ORIGIN: APP,
       DATABASE_URL: `postgresql://elsewhere:elsewhere@127.0.0.1:5432/${DATABASE}`,
     },

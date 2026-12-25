@@ -14,7 +14,7 @@ const PATHS = {
   bookmark: "M6 3h8v14l-4-3.5L6 17Z",
   history: "M4 6v4h4M4.5 10A6 6 0 1 1 6 14.5M10 7v3.5l2.5 1.5",
   editions: "M6 6h10v11H6zM4 14V4h9",
-  settings: "M10 12.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5ZM10 2v3m0 10v3M2 10h3m10 0h3M4.3 4.3l2.2 2.2m7 7 2.2 2.2m0-11.4-2.2 2.2m-7 7-2.2 2.2",
+  settings: "M3 6h8m4 0h2M3 14h2m4 0h8M13 8.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4ZM7 16.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z",
   leave: "M8 4H4v12h4M8 10h9m-3.5-3.5L17 10l-3.5 3.5",
   full: "M4 8V4h4m4 0h4v4m0 4v4h-4m-4 0H4v-4",
   less: "M8 4v4H4m12 0h-4V4m0 12v-4h4M4 12h4v4",
@@ -107,7 +107,7 @@ export function Dialog({ title, onClose, wide, children }: { title: string; onCl
   }, []);
   return (
     <dialog ref={here} aria-labelledby={name} onClose={onClose} onCancel={onClose}
-      className={`settle m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-hidden border border-rule bg-panel p-0 text-ivory ${wide ? "max-w-5xl" : "max-w-xl"}`}>
+      className={`settle m-auto max-h-[92dvh] font-engraved w-[calc(100%-1.5rem)] overflow-hidden border border-rule bg-panel p-0 text-ivory ${wide ? "max-w-5xl" : "max-w-xl"}`}>
       <div className="flex max-h-[92dvh] flex-col">
         <header className="flex items-start justify-between gap-6 border-b border-rule px-6 py-4 sm:px-8">
           <h2 id={name} className="text-title italic">{title}</h2>

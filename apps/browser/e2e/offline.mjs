@@ -51,6 +51,7 @@ const startNexus = () =>
     stdio: "ignore",
     env: {
       ...process.env,
+      BACKUPS: path.join(ROOT, ".run", "test-shelf"),
       BROWSER_ORIGIN: "http://localhost:8100",
       DATABASE_URL: `postgresql://elsewhere:elsewhere@127.0.0.1:5432/${DATABASE}`,
     },
