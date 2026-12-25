@@ -4,7 +4,9 @@ A provider turns one request into streamed text. Everything that should behave t
 same for all of them (validation, retries, the spend cap, the record of calls)
 happens here.
 """
+import json
 import logging
+import re
 import threading
 import time
 from collections.abc import Iterator
@@ -14,7 +16,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Protocol, TypeVar
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from services.archive import Archive
 from services.settings import Settings
@@ -51,6 +53,12 @@ class Model(Protocol):
     def ask(self, purpose: str, system: str, prompt: str, shape: type[T]) -> tuple[T, str]:
         """Returns the parsed answer and the name of the model that gave it."""
 
+    # Whether the last answer given by `tell` ran out of room.
+    cut_off: bool
+
+    def tell(self, purpose: str, system: str, prompt: str) -> Iterator[str]:
+        """Plain text, piece by piece."""
+
     def status(self) -> dict:
         """Whether it can answer right now: {"state": "ready" | <problem code>, ...}"""
 
@@ -63,7 +71,7 @@ class Model(Protocol):
 
 @dataclass
 class Request:
-    purpose: str  # "weaver", "genesis", "canon" or "oracle"
+    purpose: str  # "weaver", "genesis", "canon", "oracle" or "echo"
     system: str
     prompt: str
     shape: type[BaseModel]
@@ -90,6 +98,31 @@ class Provider(Protocol):
     def status(self) -> dict: ...
 
 
+class Words(BaseModel):
+    """The shape of an answer that is only text."""
+
+    words: str = Field(max_length=1100, description="only the finished text itself")
+
+
+def unwrap(pieces: Iterator[str]) -> Iterator[str]:
+    """The text inside `{"words": "..."}`, while it is still arriving. Returns what `pieces` returns."""
+    raw, at = "", None  # `at` is how far the text has been read
+    while True:
+        try:
+            raw += next(pieces)
+        except StopIteration as end:
+            return end.value
+        if at is None:
+            if not (start := re.match(r'\s*\{\s*"words"\s*:\s*"', raw)):
+                continue
+            at = start.end()
+        # Everything up to the closing quote, but not an escape that has only half arrived.
+        ready = re.compile(r'(?:[^"\\]|\\u(?![dD][89abAB])[0-9a-fA-F]{4}|\\u[dD][89abAB]..\\u[0-9a-fA-F]{4}|\\[^u])*').match(raw, at)
+        if ready.end() > at:
+            text, at = raw[at:ready.end()], ready.end()
+            yield json.loads(f'"{text}"', strict=False)
+
+
 class LanguageModel:
     def __init__(self, provider: Provider, archive: Archive, attempts: int, daily_cap: Decimal, pause: float = 2):
         self.provider = provider
@@ -99,6 +132,7 @@ class LanguageModel:
         self.pause = pause
         self.max_prompt_chars = provider.max_prompt_chars
         self.progress = {"stage": "weaver", "characters": 0}
+        self.cut_off = False
 
     def status(self) -> dict:
         return self.provider.status()
@@ -135,10 +169,24 @@ class LanguageModel:
                     time.sleep(self.pause)
         raise AssertionError("unreachable: attempts is at least 1")
 
-    def _once(self, request: Request) -> tuple[BaseModel, str]:
+    def tell(self, purpose: str, system: str, prompt: str) -> Iterator[str]:
+        """The answer has a shape even so: left free, a small model writes down what it is thinking. Not asked again if it fails, as part of it may have been read already."""
+        self.cut_off = False
+        try:
+            reply = yield from unwrap(self._pieces(Request(purpose, system, prompt, Words)))
+        except MemoryError as error:
+            self.unload()
+            raise ModelProblem("out_of_memory", "This computer ran out of memory.") from error
+        if reply.problem:
+            if reply.problem.code != "bad_answer":
+                raise reply.problem
+            self.cut_off = True
+
+    def _pieces(self, request: Request) -> Iterator[str]:
+        """Yields the text and returns the Reply."""
         if self.provider.paid and self.archive.spent_today() >= self.daily_cap:
             raise ModelProblem("spend_cap", f"Today's ${self.daily_cap} spend cap is used up. It resets at 00:00 UTC.")
-        text, reply, stop, started = [], None, cancel.get(), time.monotonic()
+        reply, stop, started = None, cancel.get(), time.monotonic()
         self.progress = {"stage": request.purpose, "characters": 0}
         with closing(self.provider.stream(request)) as pieces:  # closing it stops the model
             for piece in pieces:
@@ -147,13 +195,23 @@ class LanguageModel:
                 if isinstance(piece, Reply):
                     reply = piece
                 else:
-                    text.append(piece)
                     self.progress["characters"] += len(piece)
+                    yield piece
         if reply is None:
             raise ModelProblem("model_error", "The model stopped before it finished.", retry=True)
         self.archive.record_call(
             request.purpose, reply.model, reply.input_tokens, reply.output_tokens, reply.cost,
             time.monotonic() - started)
+        return reply
+
+    def _once(self, request: Request) -> tuple[BaseModel, str]:
+        text, pieces = [], self._pieces(request)
+        while True:
+            try:
+                text.append(next(pieces))
+            except StopIteration as end:
+                reply = end.value
+                break
         if reply.problem:
             raise reply.problem
         try:

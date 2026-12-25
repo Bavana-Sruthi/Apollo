@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { expectVisit, NexusError, visit, type WebPage, writeEdition } from "@/lib/nexus";
 import { type Entry, useSession } from "@/stores/session";
 import Editions from "./Editions";
+import People from "./People";
 import Tuning from "./Tuning";
 
 const SCHEME = "elsewhere://";
@@ -151,14 +152,15 @@ export default function PageView({
   }
 
   return (
-    <>
+    <div className="flex h-full flex-col">
       <iframe
         title={page.title}
         sandbox="allow-same-origin"
         srcDoc={document}
-        className="block h-full w-full border-0 bg-white"
+        className="block min-h-0 w-full flex-1 border-0 bg-white"
         onLoad={(event) => wire(event.currentTarget)}
       />
+      <People key={page.edition} reality={reality} address={page.address} />
       {editionsOpen && (
         <Editions
           reality={reality}
@@ -168,6 +170,6 @@ export default function PageView({
           onRewrite={rewrite}
         />
       )}
-    </>
+    </div>
   );
 }

@@ -499,6 +499,132 @@ class Archive:
                     {**find, "u": universe_id})
             self._event(db, universe_id, "oracle.reached", {"query": key, "addresses": [find["address"] for find in finds]})
 
+    # People. As everywhere, every query names its universe.
+
+    def site_of(self, page_id: int) -> dict:
+        with self.pool.connection() as db:
+            return db.execute("SELECT s.* FROM sites s JOIN pages p ON p.site_id = s.id WHERE p.id = %s", (page_id,)).fetchone()
+
+    def posters(self, page_id: int, parts) -> list[str]:
+        """Who has written on a page, from the words it was made of. `parts` takes a post apart."""
+        with self.pool.connection() as db:
+            row = db.execute("""SELECT e.content FROM editions e JOIN pages p ON p.id = e.page_id AND p.edition = e.edition
+                                WHERE p.id = %s""", (page_id,)).fetchone()
+        blocks = (row and row["content"] or {}).get("blocks", [])
+        names = [parts(line)[0].strip(" *@") for block in blocks if block["kind"] == "posts" for line in block["lines"]]
+        return list(dict.fromkeys(name for name in names if 2 < len(name) <= 32 and name[0].isalnum()
+                                  and (" " not in name or name.istitle())))[:5]
+
+    _PERSON = """SELECT i.*, s.name AS site_name, s.host, s.description AS site_description, s.theme
+                 FROM inhabitants i JOIN sites s ON s.id = i.site_id"""
+
+    def inhabitants(self, universe_id: str) -> list[dict]:
+        """Everybody met so far, whoever was in touch last first."""
+        with self.pool.connection() as db:
+            return db.execute(
+                f"""SELECT i.*, m.last_at, m.unanswered FROM ({self._PERSON} WHERE i.universe_id = %s) i
+                    LEFT JOIN LATERAL (SELECT created_at AS last_at, from_visitor AS unanswered FROM messages
+                                       WHERE inhabitant_id = i.id ORDER BY id DESC LIMIT 1) m ON true
+                    ORDER BY coalesce(m.last_at, i.created_at) DESC, i.id DESC""", (universe_id,)).fetchall()
+
+    def inhabitant(self, universe_id: str, person_id: int) -> dict | None:
+        with self.pool.connection() as db:
+            return db.execute(f"{self._PERSON} WHERE i.universe_id = %s AND i.id = %s", (universe_id, person_id)).fetchone()
+
+    def add_inhabitant(self, universe_id: str, site_id: int, person: dict, ties: list[dict]) -> int:
+        with self.pool.connection() as db:
+            person_id = db.execute(
+                """INSERT INTO inhabitants (universe_id, site_id, keeper, name, occupation, medium, persona)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id""",
+                (universe_id, site_id, person["keeper"], person["name"], person["occupation"], person["medium"],
+                 Jsonb(person["persona"]))).fetchone()["id"]
+            with db.cursor() as cursor:
+                cursor.executemany(
+                    """INSERT INTO ties (universe_id, inhabitant_id, name, relation, feeling) VALUES (%s, %s, %s, %s, %s)
+                       ON CONFLICT DO NOTHING""",
+                    [(universe_id, person_id, tie["name"], tie["relation"], tie["feeling"]) for tie in ties])
+            self._event(db, universe_id, "inhabitant.met", {"inhabitant": person_id, "name": person["name"]})
+            return person_id
+
+    def ties(self, universe_id: str, person_id: int) -> list[dict]:
+        with self.pool.connection() as db:
+            return db.execute("SELECT name, relation, feeling FROM ties WHERE universe_id = %s AND inhabitant_id = %s ORDER BY name",
+                              (universe_id, person_id)).fetchall()
+
+    def ties_to(self, universe_id: str, name: str) -> list[dict]:
+        """What people met so far have said of somebody."""
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT i.name AS who, t.relation, t.feeling FROM ties t JOIN inhabitants i ON i.id = t.inhabitant_id
+                   WHERE t.universe_id = %s AND lower(t.name) = lower(%s) ORDER BY i.id LIMIT 3""", (universe_id, name)).fetchall()
+
+    def unacquainted(self, universe_id: str, person_id: int) -> list[dict]:
+        """Facts it has not been decided about whether somebody knows them."""
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT f.id, f.subject, f.attribute, f.statement, f.page_id, p.site_id FROM facts f LEFT JOIN pages p ON p.id = f.page_id
+                   WHERE f.universe_id = %s AND NOT EXISTS (SELECT 1 FROM acquaintance a WHERE a.fact_id = f.id AND a.inhabitant_id = %s)
+                   ORDER BY f.id""", (universe_id, person_id)).fetchall()
+
+    def acquaint(self, universe_id: str, person_id: int, known: list[tuple[int, str]]) -> None:
+        with self.pool.connection() as db, db.cursor() as cursor:
+            cursor.executemany("INSERT INTO acquaintance VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                               [(universe_id, person_id, fact_id, how) for fact_id, how in known])
+
+    def acquaintance(self, universe_id: str, person_id: int) -> list[dict]:
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT f.id, f.subject, f.statement, a.how FROM acquaintance a JOIN facts f ON f.id = a.fact_id
+                   WHERE a.universe_id = %s AND a.inhabitant_id = %s ORDER BY f.id""", (universe_id, person_id)).fetchall()
+
+    def own_pages(self, universe_id: str, host: str, about: str, limit: int = 2) -> list[dict]:
+        """Opened pages of one site that have any of the words, best first."""
+        with self.pool.connection() as db:
+            return db.execute(
+                """WITH q AS (SELECT replace(plainto_tsquery('english', %(about)s)::text, '&', '|')::tsquery AS query)
+                   SELECT p.title, p.html FROM pages p JOIN sites s ON s.id = p.site_id, q,
+                          LATERAL (SELECT to_tsvector('english', p.title || ' ' || regexp_replace(p.html, '<[^>]*>', ' ', 'g')) AS words) t
+                   WHERE p.universe_id = %(u)s AND s.host = %(host)s AND t.words @@ q.query
+                   ORDER BY ts_rank(t.words, q.query, 1) DESC, p.id LIMIT %(n)s""",
+                {"u": universe_id, "host": host, "about": about, "n": limit}).fetchall()
+
+    def messages(self, universe_id: str, person_id: int, after: int = 0) -> list[dict]:
+        with self.pool.connection() as db:
+            return db.execute(
+                """SELECT id, from_visitor, text, signed, created_at FROM messages
+                   WHERE universe_id = %s AND inhabitant_id = %s AND id > %s ORDER BY id""", (universe_id, person_id, after)).fetchall()
+
+    def add_message(self, universe_id: str, person_id: int, from_visitor: bool, text: str, signed: str) -> dict:
+        with self.pool.connection() as db:
+            return db.execute(
+                """INSERT INTO messages (universe_id, inhabitant_id, from_visitor, text, signed) VALUES (%s, %s, %s, %s, %s)
+                   RETURNING id, from_visitor, text, signed, created_at""", (universe_id, person_id, from_visitor, text, signed)).fetchone()
+
+    def memories(self, universe_id: str, person_id: int) -> list[str]:
+        with self.pool.connection() as db:
+            return [row["text"] for row in db.execute(
+                "SELECT text FROM memories WHERE universe_id = %s AND inhabitant_id = %s ORDER BY id DESC LIMIT 60", (universe_id, person_id))]
+
+    def keep_memories(self, universe_id: str, person_id: int, summary: str, up_to: int, lines: list[str]) -> None:
+        with self.pool.connection() as db:
+            if db.execute("""UPDATE inhabitants SET summary = %s, summarized_to = %s
+                             WHERE universe_id = %s AND id = %s AND summarized_to < %s RETURNING 1""",
+                          (summary, up_to, universe_id, person_id, up_to)).fetchone():
+                self._remember(db, universe_id, person_id, lines)
+
+    @staticmethod
+    def _remember(db, universe_id: str, person_id: int, lines: list[str]) -> None:
+        with db.cursor() as cursor:
+            cursor.executemany("INSERT INTO memories (universe_id, inhabitant_id, text) VALUES (%s, %s, %s)",
+                               [(universe_id, person_id, line) for line in lines])
+
+    def learn(self, universe_id: str, person_id: int, visitor: str, lines: list[str]) -> None:
+        """What a visitor has just said of themselves, in their own words, and what to call them."""
+        with self.pool.connection() as db:
+            if visitor:
+                db.execute("UPDATE inhabitants SET visitor = %s WHERE universe_id = %s AND id = %s", (visitor, universe_id, person_id))
+            self._remember(db, universe_id, person_id, lines)
+
     # Spending
 
     def record_call(self, purpose: str, model: str, input_tokens: int, output_tokens: int, cost: Decimal,

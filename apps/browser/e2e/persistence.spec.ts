@@ -52,6 +52,7 @@ test.beforeAll(async () => {
 test.afterAll(stopNexus);
 
 const inside = (page: Page) => page.frameLocator("iframe");
+const sheetsOf = (page: Page) => page.getByRole("list", { name: "Correspondence" }).getByRole("listitem");
 const addressBar = (page: Page) => page.getByRole("combobox", { name: "Address" });
 
 async function markOf(page: Page, address: string) {
@@ -120,6 +121,20 @@ test("three linked sites survive closing everything", async ({}, info) => {
   await addressBar(page).press("Enter");
   await markOf(page, "dreamwatch.uni");
 
+  // Somebody answers for the site. Writing to them is private, and an answer comes back.
+  await page.getByRole("region", { name: "People here" }).getByRole("button").first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Placeholder /);
+  const person = await page.getByRole("heading", { level: 1 }).innerText();
+  const sheets = sheetsOf(page);
+  await page.locator("textarea").fill("Is anybody awake?");
+  await page.locator("textarea").press("Control+Enter");
+  await expect(sheets).toHaveCount(2);
+  await expect(sheets.last()).toContainText("You wrote: Is anybody awake?");
+  await expect(sheets.last()).toContainText(/[0-9a-f]{8}\./);
+  const answered = await sheets.last().innerText();
+  await page.getByRole("button", { name: "Back" }).click();
+  await markOf(page, "dreamwatch.uni");
+
   await browser.close();
   await stopNexus();
   compose("restart", "archive");
@@ -147,6 +162,14 @@ test("three linked sites survive closing everything", async ({}, info) => {
   expect(await markOf(page, "moon-ferries-museum.uni/notes")).toBe(marks["ferry"]);
   await addressBar(page).fill("dreambank.uni");
   await addressBar(page).press("Enter");
+  await markOf(page, "dreambank.uni");
+
+  // So are letters.
+  await page.getByRole("button", { name: "Letters" }).click();
+  await page.getByRole("complementary", { name: "Letters" }).getByRole("button", { name: person }).click();
+  await expect(sheetsOf(page)).toHaveCount(2);
+  expect(await sheetsOf(page).last().innerText()).toBe(answered);
+  await page.getByRole("button", { name: "Back" }).click();
   await markOf(page, "dreambank.uni");
 
   // A new edition reads differently, and the old one is still there.

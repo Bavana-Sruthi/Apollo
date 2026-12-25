@@ -9,6 +9,7 @@ Real model, own database. `e2e/offline.mjs` is the test with the whole computer 
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -156,8 +157,34 @@ def oracle(sealed: Sealed) -> None:
     print("ORACLE passed: found, written, and the same after a restart")
 
 
+def echo(sealed: Sealed) -> None:
+    at = "/universes/U-00001"
+
+    def write(person: int, text: str) -> str:
+        first, started = None, time.monotonic()
+        with sealed.client.stream("POST", f"{at}/inhabitants/{person}/messages", json={"text": text, "signed": "Ilse"}) as answer:
+            for line in answer.iter_lines():
+                said = json.loads(line)
+                if "piece" in said and first is None:
+                    first = time.monotonic() - started
+                assert "problem" not in said, said
+        print(f"{time.monotonic() - started:6.1f} s  an answer, its first sentence after {first:.1f} s: {said['done']['text'][:140]}")
+        return said["done"]["text"]
+
+    timed("a page", lambda: sealed.ask(f"{at}/visit", {"address": "dreambank.uni"}))
+    person = timed("meeting whoever answers for it", lambda: sealed.ask(f"{at}/inhabitants", {"address": "dreambank.uni"}))
+    print("         ", person["name"], "-", person["occupation"])
+    write(person["id"], "I keep bees on the harbour wall. Do you take honey as a deposit?")
+    before = sealed.ask(f"{at}/inhabitants/{person['id']}")
+    timed("restarting NEXUS", sealed.restart)
+    assert sealed.ask(f"{at}/inhabitants/{person['id']}") == before and len(before["messages"]) == 2
+    said = write(person["id"], "It is me again. Do you remember which animals I keep?")
+    assert re.search(r"\bbees?\b", said, re.I) and "I keep bees" not in said, said
+    print("ECHO passed: met, answered, and remembered after a restart")
+
+
 def main() -> None:
-    parts = {"oracle": oracle}
+    parts = {"oracle": oracle, "echo": echo}
     with Sealed() as sealed:
         for name in sys.argv[1:] or parts:
             parts[name](sealed)
