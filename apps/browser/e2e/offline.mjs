@@ -34,11 +34,13 @@ const reachable = (host, port) =>
 const online = async () =>
   (await Promise.all([reachable("1.1.1.1", 443), reachable("8.8.8.8", 53), reachable("ollama.com", 443)])).some(Boolean);
 
-if (await online()) {
+// A rehearsal goes through all of it with the internet still there, to see that the test itself works. It proves nothing else.
+const REHEARSAL = process.env.OFFLINE_REHEARSAL === "1";
+if (REHEARSAL) say("THIS IS A REHEARSAL. The internet may be there.");
+else if (await online()) {
   say("The internet is reachable. Disconnect first.");
   process.exit(2);
-}
-say("The internet is not reachable.");
+} else say("The internet is not reachable.");
 
 const sql = (statement) =>
   execFileSync("docker", ["compose", "exec", "-T", "archive", "psql", "-U", "elsewhere", "-c", statement], { cwd: ROOT, stdio: "pipe" });
@@ -179,8 +181,8 @@ try {
   if (JSON.stringify(await ask("/universes/U-00001/history")) !== dreams) throw new Error("The Dream Economy was touched");
   say(`After a restart of NEXUS, ${name} is exactly as it was, and the Dream Economy was not touched.`);
   if (strangers.size) throw new Error(`The browser asked for ${[...strangers]}`);
-  if (await online()) throw new Error("The internet came back during the test");
-  say("PASSED: still offline, and nothing was requested from anywhere else.");
+  if (!REHEARSAL && (await online())) throw new Error("The internet came back during the test");
+  say(REHEARSAL ? "The rehearsal went well. This is not a pass: disconnect, and run it again." : "PASSED: still offline, and nothing was requested from anywhere else.");
 } catch (error) {
   say("FAILED", error);
   process.exitCode = 1;

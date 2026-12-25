@@ -79,7 +79,7 @@ def main() -> None:
         packed.extractall(folder)
     home = folder / top
     check("no secrets", not (found := [name for name, text in texts.items() if SECRET.search(text)]), found or "")
-    check("nothing personal", not (found := [name for name, text in texts.items() if PERSONAL.search(text)]), found or "")
+    check("nothing personal", not (found := [name for name, text in texts.items() if PERSONAL.search(text) and name != "THIRD_PARTY_NOTICES.md"]), found or "authors in the notices aside")
     check("no settings, logs, backups or databases of anybody", not (found := [name for name in texts if re.search(r"(^|/)(\.env|\.run|backups|\.venv|\.vectors|node_modules)(/|$)", name)]), found or "")
     differs = [name for name, text in texts.items() if not name.startswith("apps/browser/out/") and name != "sbom.cdx.json" and
                text.replace(b"\r\n", b"\n") != subprocess.run(["git", "show", f"HEAD:{name}"], cwd=ROOT, capture_output=True).stdout.replace(b"\r\n", b"\n")]
@@ -200,7 +200,7 @@ def main() -> None:
         # Closing and opening
         before, mine = fingerprint(NAME, KEPT), pids()
         code, said, took = command("elsewhere-stop.cmd", "--keep-archive")
-        check("it closes", code == 0 and "has stopped" in said, f"{took} s, of which 3 are for reading")
+        check("it closes", code == 0 and "has stopped" in said, f"{took} s")
         left = {int(line) for line in shell("Get-Process | % Id")} & mine
         check("and leaves nothing running", not left and not listening_on(PORT), sorted(left) or "")
         code, said, took = command("elsewhere-start.cmd", "--no-window")
